@@ -2,6 +2,7 @@
 import json, math, os
 import numpy as np
 from PIL import Image, ImageDraw
+import motore
 from motore import PACK, NS, RES, Model, bake, save_item, flat, col, px, q, jitter, edge_dist
 from hud import LETTERE
 
@@ -10,6 +11,7 @@ SCALA = 3                            # pixel di texture per pixel di mondo, come
 
 FONT = {k: v for k, v in LETTERE.items()}
 FONT.update({
+    "/": "....#|....#|...#.|..#..|.#...|#....|#....",
     "F": "#####|#....|#....|####.|#....|#....|#....", "G": ".###.|#...#|#....|#.###|#...#|#...#|.###.",
     "L": "#....|#....|#....|#....|#....|#....|#####", "O": ".###.|#...#|#...#|#...#|#...#|#...#|.###.",
     "U": "#...#|#...#|#...#|#...#|#...#|#...#|.###.", "€": "..###|.#...|####.|.#...|####.|.#...|..###",
@@ -93,41 +95,92 @@ ROSSO, BIANCO, VERDE, GIALLO = "c01f1a", "e8e8e6", "2f9e56", "f0bd1c"
 NERO_V, CIANO = (12, 18, 22), (110, 232, 255)
 
 
+NETTO = 8                            # il frontale e' un vetro touch: 8 texel per pixel di mondo
+VETRO, SCHEDA, BORDO, TENUE = (13, 15, 20), (27, 31, 40), (48, 55, 68), (128, 138, 156)
+
+
+def scheda(d, riquadro, r=5, pieno=SCHEDA, bordo=BORDO):
+    d.rounded_rectangle(riquadro, r, fill=pieno + (255,), outline=bordo + (255,))
+
+
+def vetro(d, W, H):
+    d.rectangle([0, 0, W - 1, H - 1], fill=VETRO + (255,))
+    d.rectangle([0, 0, W - 1, H - 1], outline=(70, 78, 92, 255))
+
+
 def schermo(d, W, H):
-    d.rectangle([0, 0, W - 1, H - 1], fill=NERO_V + (255,))
-    d.rectangle([1, 1, W - 2, H - 2], outline=(60, 74, 86, 255))
-    for i, (sin, des, c) in enumerate((("€", "43,29", (130, 255, 160)), ("L", "23,40", CIANO), ("€", "1,85", (255, 206, 90)))):
-        y = 2 + i * 8
-        scrivi(d, 4, y, sin, tuple(v * 2 // 3 for v in c) + (255,))
-        scrivi(d, W - 4 - largo(des), y, des, c + (255,))
+    """importo in grande, litri e prezzo al litro."""
+    vetro(d, W, H)
+    scrivi(d, W // 2, 3, "EURO", TENUE + (255,), 1, True)
+    scrivi(d, W // 2, 13, "43,29", (255, 255, 255, 255), 3, True)
+    d.rectangle([7, 37, W - 8, 37], fill=BORDO + (255,))
+    for x0, nome, valore, c in ((3, "LITRI", "23,40", CIANO), (W // 2 + 1, "EURO/L", "1,85", (255, 206, 90))):
+        x1 = x0 + W // 2 - 5
+        scheda(d, [x0, 41, x1, H - 5], 4)
+        scrivi(d, (x0 + x1) // 2 + 1, 44, nome, TENUE + (255,), 1, True)
+        scrivi(d, (x0 + x1) // 2 + 1, 53, valore, c + (255,), 2 if largo(valore) * 2 <= x1 - x0 - 2 else 1, True)
+
+
+def frontale(d, W, H):
+    """schermo touch: due carburanti, lettore contactless e fessura scontrino."""
+    vetro(d, W, H)
+    for i, (nome, sotto, c) in enumerate((("SUPER", "SENZA PIOMBO", (46, 204, 113)), ("DIESEL", "GASOLIO", (240, 189, 28)))):
+        y = 6 + i * 31
+        scheda(d, [6, y, W - 7, y + 26], 6)
+        d.rounded_rectangle([10, y + 4, 14, y + 22], 2, fill=c + (255,))
+        scrivi(d, 21, y + 4, nome, (255, 255, 255, 255), 2)
+        scrivi(d, 21, y + 20 - 1, sotto, TENUE + (255,))
+    scheda(d, [6, 68, W - 7, 112], 8, (22, 38, 58), (62, 140, 220))          # contactless
+    cx, cy = 27, 90
+    for r in (6, 11, 16):
+        d.arc([cx - r, cy - r, cx + r, cy + r], -48, 48, fill=(120, 205, 255, 255), width=2)
+    d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=(120, 205, 255, 255))
+    scrivi(d, 51, 77, "PAGA", (255, 255, 255, 255), 2)
+    scrivi(d, 51, 96, "CARTA", (150, 190, 230, 255))
+    d.rounded_rectangle([24, 118, W - 25, 123], 2, fill=(3, 4, 6, 255), outline=BORDO + (255,))   # scontrino
+    d.rectangle([30, 120, W - 31, 121], fill=(90, 230, 130, 255))
+    d.rectangle([1, H - 8, W - 2, H - 6], fill=(240, 189, 28, 255))
+    d.rectangle([1, H - 5, W - 2, H - 2], fill=(192, 31, 26, 255))
+
+
+def davanti():
+    """i pannelli del frontale, a parte perche' hanno piu' texel del resto della pompa."""
+    global SCALA
+    m = Model(ALTA)
+    SCALA = NETTO
+    for f in (1, -1):
+        decalco(m, -7.4, 7.4, 4.2, 21.4, f * 4.35, frontale, lucido=True)
+        decalco(m, -7.4, 7.4, 22.6, 31.6, f * 4.65, schermo, lucido=True)
+    SCALA = 3
+    return m
+
+
+def cuoci(fn):
+    """atlante unico: la pompa a densita' normale e il frontale in alta."""
+    img, parti = bake(fn(), 256)
+    base = motore.RES
+    motore.RES = float(NETTO)
+    try:
+        alto, parti_alte = bake(davanti(), 512)
+    finally:
+        motore.RES = base
+    H = img.shape[0]
+    lato = 1
+    while lato < max(H + alto.shape[0], alto.shape[1], img.shape[1]):
+        lato *= 2
+    tela = np.zeros((lato, lato, 4), np.uint8)
+    tela[:H, :img.shape[1]] = img
+    tela[H:H + alto.shape[0], :alto.shape[1]] = alto
+    for p in parti_alte:
+        x0, y0, x1, y1 = p["px"]
+        p["px"] = (x0, y0 + H, x1, y1 + H)
+    return tela, parti + parti_alte
 
 
 def insegna(d, W, H):
     scrivi(d, W // 2 + 1, H // 2 - 6 + 1, "SCIROCCA", (110, 14, 12, 255), 1, True)
     scrivi(d, W // 2, H // 2 - 6, "SCIROCCA", (255, 255, 255, 255), 1, True)
     d.rectangle([8, H // 2 + 3, W - 9, H // 2 + 3], fill=(240, 189, 28, 255))
-
-
-def frontale(d, W, H):
-    """selettori del carburante, tastierino, lettore carte, griglia e fascia rossa."""
-    for i, (nome, c, t) in enumerate((("SUPER", (47, 158, 86), (255, 255, 255)), ("DIESEL", (26, 27, 31), (240, 189, 28)))):
-        y = 2 + i * 11
-        d.rectangle([2, y, W - 3, y + 9], fill=c + (255,))
-        d.line([2, y, W - 3, y], fill=tuple(min(255, v + 60) for v in c) + (255,))
-        d.line([2, y + 9, W - 3, y + 9], fill=tuple(v // 2 for v in c) + (255,))
-        scrivi(d, W // 2, y + 1, nome, t + (255,), 1, True)
-    d.rectangle([3, 25, 22, 42], fill=(38, 39, 44, 255))                      # tastierino
-    for r in range(4):
-        for k in range(3):
-            c = ((192, 31, 26), (240, 189, 28), (47, 158, 86))[k] if r == 3 else (200, 202, 208)
-            d.rectangle([5 + k * 6, 27 + r * 4, 8 + k * 6, 29 + r * 4], fill=c + (255,))
-    d.rectangle([26, 25, W - 4, 42], fill=(120, 124, 134, 255))               # lettore carte
-    d.rectangle([28, 27, W - 6, 32], fill=(30, 110, 150, 255)); d.rectangle([29, 29, W - 9, 30], fill=CIANO + (255,))
-    d.rectangle([28, 36, W - 6, 37], fill=(12, 12, 14, 255)); d.rectangle([30, 39, W - 8, 40], fill=(90, 230, 130, 255))
-    for y in range(45, 49, 2):
-        d.rectangle([8, y, W - 9, y], fill=(90, 92, 98, 255))
-    d.rectangle([0, H - 7, W - 1, H - 1], fill=(192, 31, 26, 255))
-    d.rectangle([0, H - 9, W - 1, H - 8], fill=(240, 189, 28, 255))
 
 
 def corpo(con_destra=True):
@@ -144,13 +197,12 @@ def corpo(con_destra=True):
         m.box(lato * 7.4, lato * 9, 4, 32, -4.9, 4.9, flat("silver"))
         m.box(lato * 8, lato * 8.5, 5, 31, -5.05, 5.05, flat("chrome", rim=False))
     m.box(-7.6, 7.6, 22, 32, -4.5, 4.5, flat("gloss"))
-    m.box(-7.8, 7.8, 21.6, 22.4, -4.9, 4.9, flat("chrome"))           # mensola sotto il display
+    m.box(-7.8, 7.8, 21.6, 22.4, -4.9, 4.9, flat("dark"))             # mensola sotto il display
+    m.box(-6.4, 6.4, 21.85, 22.15, -5.0, 5.0, flat("62b4ff", rim=False))   # filo di luce
     m.box(-9.6, 9.6, 32, 32.8, -5.4, 5.4, flat(BIANCO))
     m.box(-9.4, 9.4, 32.8, 37.4, -5.2, 5.2, flat(ROSSO))
     m.box(-8.6, 8.6, 37.4, 38.2, -4.4, 4.4, flat("silver"))
     for f in (1, -1):
-        decalco(m, -7, 7, 4.2, 21.4, f * 4.35, frontale)
-        decalco(m, -7, 7, 22.8, 31.4, f * 4.65, schermo, lucido=True)
         decalco(m, -9, 9, 32.9, 37.3, f * 5.35, insegna)
     for lato, colore in ((1, "1d1d1f"), (-1, VERDE)):
         u = lato * 10.5
@@ -212,7 +264,7 @@ MOSTRA = {
 def genera():
     """salva i modelli accanto a quelli delle auto e le voci "rp:" che usano i plugin."""
     for nome, fn, mostra in (("pompa", corpo, "pompa"), ("pompa_presa", lambda: corpo(False), "pompa"), ("pistola", pistola, "pistola")):
-        save_item(nome, *bake(fn(), 256))
+        save_item(nome, *(bake(fn(), 256) if nome == "pistola" else cuoci(fn)))
         percorso = f"{PACK}/assets/{NS}/models/item/{nome}.json"
         j = json.load(open(percorso))
         j["display"] = MOSTRA[mostra]
