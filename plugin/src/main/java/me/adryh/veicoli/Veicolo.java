@@ -250,7 +250,8 @@ public final class Veicolo {
         }
         if (lampo % 48 == 0) {
             String suono = tipo.categoria().equals("soccorso") ? "veicoli:sirena.ambulanza" : "veicoli:sirena.polizia";
-            base.getWorld().playSound(base, suono, SoundCategory.MASTER, 3.0f, 1.0f);
+            // i suoni partono dalla scocca: l'armor stand e' silent e il client li scarterebbe
+            corpo.getWorld().playSound(corpo, suono, SoundCategory.MASTER, 3.0f, 1.0f);
         }
         lampo++;
     }
@@ -361,7 +362,7 @@ public final class Veicolo {
 
         aggiornaModelli();
         effetti(p);
-        motore.tick(base, p, in != null && (in.isForward() || in.isBackward()), eta);
+        motore.tick(corpo, p, in != null && (in.isForward() || in.isBackward()), eta);
     }
 
     /** Terreno sotto il centro dell'auto e sotto le ruote: {altezza, davanti, dietro}. */
