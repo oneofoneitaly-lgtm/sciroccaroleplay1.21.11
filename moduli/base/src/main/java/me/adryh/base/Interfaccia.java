@@ -184,7 +184,7 @@ final class Interfaccia implements Listener {
                 .append(Testo.n(base.getServer().getOnlinePlayers().size() + "/" + base.getServer().getMaxPlayers(), Testo.VERDE))
                 .append(Component.newline())
                 .append(Testo.t("discord ", Testo.AZZURRO))
-                .append(Testo.n(testo("discord", "da impostare"), NamedTextColor.WHITE))
+                .append(Testo.n(testo("discord", "da impostare").replace("https://", ""), NamedTextColor.WHITE))
                 .append(Component.newline())
                 .append(Testo.t("store ", Testo.ORO))
                 .append(Testo.n(testo("store", "da impostare"), NamedTextColor.WHITE))

@@ -46,7 +46,7 @@ TARGHETTE = [
     ("presidente", "PRESIDENTE", (214, 160, 20)), ("segretario", "MUNICIPIO", (24, 160, 200)),
     ("carabinieri", "CARABINIERI", (34, 48, 120)), ("polizia", "POLIZIA", (44, 92, 214)),
     ("finanza", "FINANZA", (214, 184, 20)), ("militare", "ESERCITO", (92, 112, 44)), ("ambulanza", "118", (214, 58, 58)),
-    ("meccanico", "MECCANICO", (34, 36, 44)), ("concessionario", "CONCESSIONARIA", (96, 102, 118)),
+    ("banca", "BANCA", (50, 150, 220)), ("meccanico", "MECCANICO", (34, 36, 44)), ("concessionario", "CONCESSIONARIA", (96, 102, 118)),
     ("iliad", "ILIAD", (170, 24, 48)), ("ristorante", "RISTORANTE", (150, 66, 52)), ("trattoria", "TRATTORIA", (210, 122, 30)),
     ("taxi", "TAXI", (222, 176, 24)), ("benzinaio", "BENZINAIO", (34, 148, 76)), ("cittadino", "CITTADINO", (108, 112, 124)),
 ]
@@ -242,44 +242,11 @@ def _lunga(testo):
 
 
 def insegna():
-    """citta' sul mare con il nostro logo davanti, 208x64 di schermo."""
-    base = Image.new("RGBA", (208, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(base)
-    nero = (10, 14, 30, 255)
-
-    def palazzo(x, y, w, colore, vetro):
-        d.rectangle([x, y, x + w, 52], fill=colore + (255,), outline=nero)
-        for yy in range(y + 3, 46, 4):
-            for xx in range(x + 3, x + w - 2, 4):
-                d.rectangle([xx, yy, xx + 1, yy + 1], fill=vetro + (255,))
-
-    palazzo(46, 14, 20, (52, 96, 170), (176, 226, 255))
-    palazzo(68, 4, 22, (86, 176, 190), (225, 252, 255))
-    palazzo(92, 10, 24, (38, 64, 128), (255, 214, 110))
-    palazzo(119, 1, 18, (96, 150, 220), (232, 244, 255))
-    palazzo(140, 16, 22, (62, 84, 150), (255, 190, 90))
-    d.rectangle([73, 1, 84, 3], fill=(196, 204, 218, 255), outline=nero)
-
-    def palma(x, y, verso):
-        for i in range(24):
-            xx = x + verso * (i // 8)
-            d.rectangle([xx, y + 24 - i, xx + 3, y + 24 - i], fill=(126, 80, 44, 255) if i % 4 else (92, 56, 30, 255))
-        cima = (x + verso * 3 + 1, y)
-        for dx, dy in ((-12, 3), (-9, -5), (0, -8), (10, -5), (13, 3)):
-            m = (cima[0] + dx // 2, cima[1] + dy - 2)
-            d.line([cima, m, (cima[0] + dx, cima[1] + dy)], fill=(40, 132, 62, 255), width=3)
-            d.line([cima, m], fill=(112, 214, 84, 255), width=1)
-
-    palma(24, 24, 1)
-    palma(180, 28, -1)
-    d.ellipse([6, 44, 70, 60], fill=(250, 200, 96, 255))
-    d.ellipse([138, 44, 202, 60], fill=(250, 200, 96, 255))
-    d.rectangle([2, 50, 205, 63], fill=(88, 170, 250, 255), outline=nero)
-    d.rectangle([3, 51, 204, 54], fill=(180, 228, 255, 255))
-    d.rectangle([3, 61, 204, 62], fill=(44, 102, 198, 255))
-    img = base.resize((208 * T, 64 * T), Image.NEAREST)
+    """il nostro logo sopra i pulsanti, 208x64 di schermo."""
+    img = Image.new("RGBA", (208 * T, 64 * T), (0, 0, 0, 0))
     logo = Image.open(os.path.join(ROOT, "tools", "logo_scirocca.png")).convert("RGBA")
-    w = 156 * T
+    h = 60 * T
+    w = min(204 * T, round(logo.width * h / logo.height))
     logo = logo.resize((w, round(logo.height * w / logo.width)), Image.LANCZOS)
     img.alpha_composite(logo, ((208 * T - w) // 2, 64 * T - logo.height - 2 * T))
     return img

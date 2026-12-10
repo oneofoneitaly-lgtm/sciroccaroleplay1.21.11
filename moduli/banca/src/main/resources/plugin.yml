@@ -1,0 +1,9 @@
+name: SciroccaBanca
+version: 1.0.0
+main: me.adryh.banca.BancaPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase]
+commands:
+  conto: { description: "Banchiere: apri un conto con carta e PIN" }
+  atm: { description: Piazza o rimuovi un ATM, permission: scirocca.admin }

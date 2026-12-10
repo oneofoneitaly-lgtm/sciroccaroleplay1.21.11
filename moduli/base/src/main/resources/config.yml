@@ -15,7 +15,7 @@ listini:
 tab:
   attiva: true
   benvenuto: "Benvenuto su Scirocca Roleplay"
-  discord: "da impostare"
+  discord: "https://discord.gg/ngCS62CgH"
   store: "da impostare"
 
 # --- targhette colorate dei lavori (TAB, sopra la testa, chat). Staff e vip: permesso scirocca.tag.founder,
@@ -29,7 +29,6 @@ sete:
   attiva: true
   secondi-per-mezza-goccia: 60   # correndo scende il doppio
   bottiglia: 8                   # mezze gocce date da una bottiglia
-  bottiglie-di-benvenuto: 4
 
 # --- riquadri sullo schermo: meteo, data, posizione, contanti e banca
 hud:

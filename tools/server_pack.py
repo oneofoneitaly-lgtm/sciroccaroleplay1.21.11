@@ -41,9 +41,18 @@ MENU = {
     "freni": dict(righe=6, barra=list(range(18, 27)), progresso=[3, 4, 5], stop=[39, 40, 41], chiudi=[49]),
     "bulloni": dict(righe=6, bulloni=[13, 20, 24, 39, 41], chiudi=[53]),
     "cavi": dict(righe=6, sinistra=[10, 19, 28, 37], destra=[16, 25, 34, 43], chiudi=[49]),
-    "lavori": dict(righe=6, elenco=[11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33],
+    "lavori": dict(righe=6, elenco=[11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24, 25, 29, 30, 31, 32, 33, 34],
                    servizio=[39, 40, 41], stato=[37], chiudi=[49]),
 }
+# scelta del cibo e della bevanda preferiti: quattro schede 3x3
+for _nome in ("cibo", "bevanda"):
+    MENU[_nome] = dict(righe=6, **{f"s{i}": [r * 9 + c for r in range(r0, r0 + 3) for c in range(c0, c0 + 3)]
+                                   for i, (r0, c0) in enumerate(((0, 1), (0, 5), (3, 1), (3, 5)))})
+# l'ATM: tastierino a destra (1-9, X, 0, O) e display in alto a destra
+for _nome in ("atm_pin", "atm_home", "atm_preleva", "atm_deposita", "atm_nuovo"):
+    MENU[_nome] = dict(righe=6, tasti=[24, 25, 26, 33, 34, 35, 42, 43, 44, 51, 52, 53], display=[16],
+                       preleva=[9, 10, 11, 18, 19, 20], deposita=[12, 13, 14, 21, 22, 23],
+                       cambia=[27, 28, 29, 36, 37, 38], esci=[30, 31, 32, 39, 40, 41])
 for i, k in enumerate(MENU):
     MENU[k]["carattere"] = 0xE000 + i * 4
 
@@ -126,6 +135,12 @@ STOP = ["###.###.###.###", "#....#..#.#.#.#", "###..#..#.#.###", "..#..#..#.#.#.
 
 
 def sfondo(nome):
+    if nome.startswith("atm_"):
+        import banca_pack
+        return banca_pack.sfondo(nome)
+    if nome in ("cibo", "bevanda"):
+        import cibi_pack
+        return cibi_pack.sfondo(nome)
     m = MENU[nome]; righe = m["righe"]; H = 114 + 18 * righe
     img = Image.new("RGBA", (176, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -702,8 +717,12 @@ def genera():
     scrivi(f"{RP}/font/gui.json", {"providers": fornitori})
     for nome, img in icone().items():
         piatto(nome, img, tinta=nome == "campione")
-    for nome, fn in MODELLI.items():
-        display = DISPLAY
+    import banca_pack
+    banca_pack.display()
+    import cibi_pack
+    cibi_pack.grandi()
+    for nome, fn in [*MODELLI.items(), *banca_pack.MODELLI.items(), *cibi_pack.MODELLI.items()]:
+        display = cibi_pack.DISPLAY if nome in cibi_pack.MODELLI else DISPLAY
         m = fn()
         scrivi(f"{RP}/textures/item/{nome}.png", m.tex)
         scrivi(f"{RP}/models/item/{nome}.json", {"textures": {"t": f"rp:item/{nome}", "particle": f"rp:item/{nome}"},

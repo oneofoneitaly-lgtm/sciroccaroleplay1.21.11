@@ -51,6 +51,12 @@ lavori:
     stipendio: 320
     libero: false
     gradi: ["Soccorritore", "Infermiere", "Medico", "Primario"]
+  banca:
+    nome: "Banca"
+    descrizione: "Apre conti, carte e PIN"
+    stipendio: 300
+    libero: false
+    gradi: ["Cassiere", "Consulente", "Direttore"]
   meccanico:
     nome: "Meccanico"
     descrizione: "Diagnosi, riparazioni e vernice"

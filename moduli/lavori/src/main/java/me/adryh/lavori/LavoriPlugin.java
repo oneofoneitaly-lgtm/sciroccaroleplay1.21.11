@@ -46,6 +46,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        aggiungiLavoriNuovi();
         base = BasePlugin.get();
         archivio = new File(getDataFolder(), "impieghi.yml");
         YamlConfiguration y = YamlConfiguration.loadConfiguration(archivio);
@@ -70,6 +71,15 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         });
         long ogni = Math.max(1, getConfig().getLong("stipendio-ogni-minuti", 20)) * 20 * 60;
         getServer().getScheduler().runTaskTimer(this, this::stipendi, ogni, ogni);
+    }
+
+    /** I lavori arrivati dopo il primo avvio vanno aggiunti al config che c'e' gia'. */
+    private void aggiungiLavoriNuovi() {
+        if (getConfig().isSet("lavori.banca") || getConfig().getDefaults() == null) return;
+        ConfigurationSection banca = getConfig().getDefaults().getConfigurationSection("lavori.banca");
+        if (banca == null) return;
+        banca.getValues(false).forEach((k, v) -> getConfig().set("lavori.banca." + k, v));
+        saveConfig();
     }
 
     private List<Listino.Voce> multe() {

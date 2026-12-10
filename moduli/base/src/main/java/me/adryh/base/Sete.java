@@ -70,24 +70,32 @@ public final class Sete implements Listener {
         if (v > 0) corsa(p, false);
     }
 
-    /** La bottiglia d'acqua col modello 3D. */
-    public static ItemStack bottiglia(int quante) {
+    /** Una bevanda col suo modello 3D (acqua, cola, aranciata, caffe). */
+    public static ItemStack bevanda(String modello, String nome, int quante) {
         ItemStack item = new ItemStack(Material.POTION);
         PotionMeta m = (PotionMeta) item.getItemMeta();
         m.setBasePotionType(PotionType.WATER);
-        m.setItemModel(new NamespacedKey("rp", "acqua"));
-        m.setMaxStackSize(16);
-        m.displayName(Testo.t("bottiglia d'acqua", NamedTextColor.WHITE));
+        m.setItemModel(new NamespacedKey("rp", modello));
+        m.setMaxStackSize(64);
+        m.displayName(Testo.t(nome, NamedTextColor.WHITE));
         m.lore(List.of(Testo.t("tieni premuto il destro per bere", Testo.GRIGIO)));
         m.addItemFlags(ItemFlag.values());
         m.getPersistentDataContainer().set(ACQUA, PersistentDataType.BYTE, (byte) 1);
         item.setItemMeta(m);
-        item.setAmount(Math.max(1, Math.min(16, quante)));
+        item.setAmount(Math.max(1, Math.min(64, quante)));
         return item;
     }
 
+    public static ItemStack bottiglia(int quante) {
+        return bevanda("acqua", "bottiglia d'acqua", quante);
+    }
+
     public static void dai(Player p, int quante) {
-        p.getInventory().addItem(bottiglia(quante)).values()
+        dai(p, bottiglia(quante));
+    }
+
+    static void dai(Player p, ItemStack item) {
+        p.getInventory().addItem(item).values()
                 .forEach(resto -> p.getWorld().dropItemNaturally(p.getLocation(), resto));
     }
 
@@ -172,7 +180,6 @@ public final class Sete implements Listener {
     public void onEntra(PlayerJoinEvent e) {
         Player p = e.getPlayer();
         corsa(p, false);
-        if (!p.hasPlayedBefore()) dai(p, base.getConfig().getInt("sete.bottiglie-di-benvenuto", 4));
     }
 
     @EventHandler

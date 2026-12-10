@@ -32,6 +32,8 @@ public final class BasePlugin extends JavaPlugin implements Listener {
     private Contanti contanti;
     private Interfaccia interfaccia;
     private Sete sete;
+    private Preferiti preferiti;
+    private Cassa cassa;
     /** lavoro -> cosa apre il suo POS. */
     private final Map<String, Consumer<Player>> pos = new HashMap<>();
 
@@ -48,9 +50,18 @@ public final class BasePlugin extends JavaPlugin implements Listener {
         fatture = new Fatture(this);
         fatture.gestore("listino", (f, cliente) -> List.of());
         getServer().getPluginManager().registerEvents(this, this);
+        // il link vero al posto del segnaposto rimasto nei config gia' creati
+        if ("da impostare".equals(getConfig().getString("tab.discord"))) {
+            getConfig().set("tab.discord", "https://discord.gg/ngCS62CgH");
+            saveConfig();
+        }
         contanti = new Contanti(this);
         sete = new Sete(this);
         getServer().getPluginManager().registerEvents(sete, this);
+        preferiti = new Preferiti(this);
+        getServer().getPluginManager().registerEvents(preferiti, this);
+        cassa = new Cassa(this);
+        getServer().getPluginManager().registerEvents(cassa, this);
         interfaccia = new Interfaccia(this);
         getServer().getPluginManager().registerEvents(interfaccia, this);
     }
@@ -106,7 +117,7 @@ public final class BasePlugin extends JavaPlugin implements Listener {
 
     // ------------------------------------------------------------------ POS
 
-    private Consumer<Player> appPos(Player p) {
+    Consumer<Player> appPos(Player p) {
         String lavoro = lavoro(p);
         Consumer<Player> app = pos.get(lavoro);
         if (app == null) {
@@ -188,6 +199,14 @@ public final class BasePlugin extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
         if (cmd.getName().equals("acqua")) return sete.comando(s, a);
+        if (cmd.getName().equals("cassa")) {
+            if (s instanceof Player p) cassa.comando(p, a);
+            return true;
+        }
+        if (cmd.getName().equals("preferiti")) {
+            if (s instanceof Player p) preferiti.comando(p);
+            return true;
+        }
         if (cmd.getName().equals("discord")) {
             String link = getConfig().getString("tab.discord", "da impostare");
             s.sendMessage(Testo.msg("discord: ", Testo.AZZURRO).append(Testo.n(link, NamedTextColor.WHITE)
@@ -232,20 +251,6 @@ public final class BasePlugin extends JavaPlugin implements Listener {
                     fatture.rifiuta(p, a[1]);
                 } else {
                     fatture.ricorda(p);
-                }
-            }
-            case "preleva", "deposita" -> {
-                double v = a.length == 1 ? numero(a[0]) : 0;
-                boolean preleva = cmd.getName().equals("preleva");
-                if (v < 0.01) {
-                    p.sendMessage(Testo.msg("uso: /" + cmd.getName() + " <euro>", Testo.GRIGIO));
-                } else if (preleva ? !banca.preleva(p.getUniqueId(), v) : !contanti.togli(p.getUniqueId(), v)) {
-                    p.sendMessage(Testo.msg("soldi insufficienti", Testo.ROSSO));
-                } else {
-                    if (preleva) contanti.aggiungi(p.getUniqueId(), v);
-                    else banca.versa(p.getUniqueId(), v);
-                    p.sendMessage(Testo.msg(preleva ? "hai prelevato " : "hai depositato ", Testo.VERDE)
-                            .append(Testo.n(Testo.euro(v), Testo.ORO)));
                 }
             }
             case "contanti" -> {
