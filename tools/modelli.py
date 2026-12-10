@@ -349,7 +349,7 @@ def da_glb(vid, nome, cat, prezzo, s, build):
     dati = json.load(open(cache))
     kmh, scatto = PRESTAZIONI[vid]
     larg, alt, lung = dati["misure"]
-    ruote = [f"      - [{u/16:.4f}, {y/16:.4f}, {f/16:.4f}, {str(bool(f > 0)).lower()}]" for u, y, f in dati["centri"]]
+    ruote = [f"      - [{u/16:.4f}, {y/16:.4f}, {f/16:.4f}, {str(bool(f > 0)).lower()}]" for u, y, f in sorted(dati["centri"], key=lambda c: -c[2])]
     sedile = DA_GLB[vid]
     return [f"  {vid}:", f"    nome: \"{nome}\"", f"    categoria: {cat}", f"    prezzo: {prezzo}", "    moto: false",
             f"    velocita: {kmh}", f"    scatto: {scatto}", "    sirena: false", f"    suono: {suono.motore_di(vid)}",

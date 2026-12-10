@@ -51,7 +51,13 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
         return !colore.isEmpty();
     }
 
+    /** Interasse. Non dipende dall'ordine delle ruote: se venisse negativo l'auto si ribalterebbe. */
     double passo() {
-        return ruote.get(0).f() - ruote.get(ruote.size() - 1).f();
+        double avanti = -1e9, dietro = 1e9;
+        for (Ruota r : ruote) {
+            avanti = Math.max(avanti, r.f());
+            dietro = Math.min(dietro, r.f());
+        }
+        return Math.max(0.5, avanti - dietro);
     }
 }
