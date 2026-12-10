@@ -637,7 +637,7 @@ def rendi(m, w, h, yaw, pitch, scala=None):
     for e in m.elementi:
         for f, face in e["faces"].items():
             pts = [(np.array(p, float) - 8) / 16 for p in face_corners(f, e["from"], e["to"])]
-            u0, v0, u1, v1 = [v * 8 for v in face["uv"]]
+            u0, v0, u1, v1 = [v * tex.shape[1] / 16 for v in face["uv"]]
             quads.append((pts, (u0, v0, u1, v1), None, tex))
     ys = [v for e in m.elementi for v in (e["from"][1], e["to"][1])]
     cy = ((min(ys) + max(ys)) / 2 - 8) / 16

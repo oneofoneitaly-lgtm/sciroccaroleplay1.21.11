@@ -1,5 +1,6 @@
 """Banca: sfondi dell'ATM e del suo tastierino, carta di credito, contratto, ATM in 3D e le cifre dello schermo."""
-from PIL import Image, ImageDraw
+import math
+from PIL import Image, ImageDraw, ImageFont
 import server_pack as sp
 import interfaccia as I
 
@@ -150,33 +151,193 @@ def carta(tipo="carta"):
 
 
 # colori che aiutano a riconoscerle; il disegno e' tutto di Scirocca (sole, palma, mare)
-TAGLI = {5: (124, 136, 150), 10: (196, 66, 66), 20: (50, 112, 196), 50: (222, 130, 36), 100: (58, 150, 82),
-         200: (200, 168, 40), 500: (134, 78, 168)}
+FONT = "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf"
+FONT_TITOLO = "/usr/share/fonts/truetype/google-fonts/ofl/crimsontext/CrimsonText-Bold.ttf"
+TAGLI = {5: (104, 122, 140), 10: (186, 52, 66), 20: (36, 100, 190), 50: (214, 112, 20), 100: (34, 138, 80),
+         200: (176, 138, 14), 500: (122, 60, 160)}
+K = 3                                                   # si disegna 3 volte piu grande e poi si riduce
+BW, BH = 256, 128                                       # una faccia della banconota nella texture
+
+
+def _mix(a, b, t):
+    return tuple(int(a[i] * (1 - t) + b[i] * t) for i in range(3)) + (255,)
+
+
+class _Tela:
+    """disegno vettoriale ad alta risoluzione in coordinate 256x128."""
+
+    def __init__(self, col):
+        self.img = Image.new("RGBA", (BW * K, BH * K))
+        self.d = ImageDraw.Draw(self.img)
+        chiaro_, medio = _mix(col, (255, 252, 238), .90), _mix(col, (255, 252, 238), .62)
+        for x in range(BW * K):                                          # fondo sfumato
+            self.d.line([x, 0, x, BH * K], fill=_mix(chiaro_, medio, (x / (BW * K)) ** 1.4))
+
+    def p(self, punti):
+        return [(x * K, y * K) for x, y in punti]
+
+    def poli(self, punti, c):
+        self.d.polygon(self.p(punti), fill=c)
+
+    def rett(self, x0, y0, x1, y1, c=None, bordo=None, w=1):
+        self.d.rectangle([x0 * K, y0 * K, x1 * K, y1 * K], fill=c, outline=bordo, width=max(1, int(w * K)))
+
+    def linea(self, punti, c, w=1):
+        self.d.line(self.p(punti), fill=c, width=max(1, int(w * K)), joint="curve")
+
+    def cerchio(self, x, y, r, c=None, bordo=None, w=1):
+        self.d.ellipse([(x - r) * K, (y - r) * K, (x + r) * K, (y + r) * K], fill=c, outline=bordo,
+                       width=max(1, int(w * K)))
+
+    def testo(self, x, y, s, corpo, c, ancora="mm", font=FONT, contorno=None, spesso=0):
+        self.d.text((x * K, y * K), s, font=ImageFont.truetype(font, int(corpo * K)), fill=c, anchor=ancora,
+                    stroke_width=int(spesso * K), stroke_fill=contorno)
+
+    def fine(self):
+        return self.img.resize((BW, BH), Image.LANCZOS)
+
+
+def _onde(t, y0, n, ampiezza, colore, fase=0.0, w=.6, x0=8, x1=248):
+    """intreccio di sinusoidi, come le filigrane delle banconote."""
+    for i in range(n):
+        t.linea([(x, y0 + math.sin(x / 13 + fase + i * .55) * ampiezza + i * .9) for x in range(x0, x1 + 1, 3)], colore, w)
+
+
+def _scena(t, taglio, c, s, luce):
+    """un panorama diverso per ogni taglio; suolo a y=96, centro x=108."""
+    if taglio == 5:                                     # faro sullo scoglio
+        t.poli([(78, 96), (90, 84), (104, 80), (122, 86), (138, 96)], s)
+        t.poli([(98, 82), (101, 42), (113, 42), (116, 82)], c)
+        for y in (50, 66):
+            t.poli([(100.4, y), (113.6, y), (114.2, y + 8), (99.8, y + 8)], luce)
+        t.rett(99, 35, 115, 42, s); t.rett(103, 36, 111, 41, luce); t.poli([(99, 35), (107, 27), (115, 35)], s)
+        for dy in (-9, 0, 9):
+            t.linea([(120, 38), (146, 38 + dy)], c, 1.4)
+    elif taglio == 10:                                  # arco antico
+        t.rett(74, 42, 142, 96, c); t.rett(70, 36, 146, 44, s); t.rett(76, 30, 140, 36, c)
+        t.cerchio(108, 68, 18, luce); t.rett(90, 68, 126, 96, luce)
+        for x in (78, 132):
+            t.rett(x, 48, x + 6, 96, s)
+        for x in range(80, 138, 8):
+            t.rett(x, 31.5, x + 4, 34.5, s)
+    elif taglio == 20:                                  # barca a vela
+        t.linea([(106, 30), (106, 84)], s, 2)
+        t.poli([(108, 32), (140, 78), (108, 78)], c); t.poli([(104, 40), (80, 78), (104, 78)], _mix(c, luce, .35))
+        t.poli([(74, 82), (146, 82), (132, 95), (88, 95)], s); t.rett(82, 84, 138, 86, luce)
+        t.poli([(106, 30), (120, 34), (106, 38)], s)
+    elif taglio == 50:                                  # ponte a tre arcate
+        t.rett(66, 58, 154, 96, c); t.rett(64, 53, 156, 59, s)
+        for x in (82, 110, 138):
+            t.cerchio(x, 82, 11, luce); t.rett(x - 11, 82, x + 11, 96, luce)
+        for x in range(68, 154, 8):
+            t.rett(x, 47, x + 2, 53, s)
+        t.rett(66, 46, 154, 48, s)
+    elif taglio == 100:                                 # tempio
+        t.poli([(68, 46), (108, 24), (148, 46)], s); t.poli([(80, 43), (108, 29), (136, 43)], luce)
+        t.cerchio(108, 38, 4, c)
+        t.rett(70, 46, 146, 53, c)
+        for x in range(76, 142, 13):
+            t.rett(x, 53, x + 7, 88, c); t.linea([(x + 2.5, 55), (x + 2.5, 86)], luce, 1)
+        t.rett(72, 88, 144, 92, s); t.rett(66, 92, 150, 96, s)
+    elif taglio == 200:                                 # castello
+        t.rett(84, 56, 132, 96, c)
+        for x, h in ((68, 40), (130, 40), (97, 30)):
+            t.rett(x, h, x + 20, 96, s if h == 40 else c)
+            for m in range(3):
+                t.rett(x + m * 7.5, h - 6, x + m * 7.5 + 5, h, s if h == 40 else c)
+            t.rett(x + 8, h + 9, x + 12, h + 18, luce)
+        t.cerchio(108, 80, 8, s); t.rett(100, 80, 116, 96, s)
+        t.linea([(107, 24), (107, 16)], s, 1.4); t.poli([(108, 15), (120, 18), (108, 21)], c)
+    else:                                               # vulcano sul mare
+        t.poli([(62, 96), (96, 44), (104, 50), (112, 42), (122, 48), (156, 96)], c)
+        t.poli([(96, 44), (104, 50), (112, 42), (122, 48), (118, 64), (110, 56), (105, 74), (101, 58), (92, 60)], s)
+        for x, y, r in ((108, 32, 7), (118, 25, 9), (132, 23, 7), (142, 26, 5)):
+            t.cerchio(x, y, r, _mix(c, luce, .55))
+
+
+def _palma(t, x, y, c):
+    t.linea([(x, y), (x + 2, y - 14), (x + 1, y - 28)], c, 2.6)
+    for punti in ([(-16, 4), (-9, -4), (0, 0)], [(-12, -8), (-4, -10), (0, 0)], [(2, -13), (5, -6), (0, 0)],
+                  [(15, -7), (7, -9), (0, 0)], [(17, 5), (10, -3), (0, 0)]):
+        t.poli([(x + 1 + dx, y - 28 + dy) for dx, dy in punti], c)
+
+
+def _cornice(t, c, s, luce):
+    t.rett(0, 0, 255.7, 127.7, bordo=s, w=4)
+    t.rett(6, 6, 249.5, 121.5, bordo=c, w=1.2)
+    for x in range(10, 248, 6):                         # merletto
+        t.cerchio(x, 5, 1.2, luce); t.cerchio(x, 123, 1.2, luce)
+
+
+def _fronte(taglio):
+    col = TAGLI[taglio]
+    c, s = col + (255,), _mix(col, (8, 10, 24), .48)
+    luce = _mix(col, (255, 252, 238), .90)
+    t = _Tela(col)
+    _onde(t, 20, 9, 5, _mix(col, (255, 255, 255), .52))
+    _onde(t, 100, 9, 4, _mix(col, (255, 255, 255), .45), 2.0)
+    for r in range(34, 8, -4):                          # sole con raggiera
+        t.cerchio(70, 52, r, bordo=_mix(col, (255, 248, 220), .45), w=.7)
+    t.cerchio(70, 52, 15, _mix(col, (255, 214, 90), .55))
+    _scena(t, taglio, c, s, luce)
+    _palma(t, 52, 96, s)
+    t.rett(6, 96, 168, 108, c)                          # mare
+    for i, y in enumerate((99, 103, 106)):
+        t.linea([(x, y + math.sin(x / 5 + i) * 1.1) for x in range(7, 168, 2)], luce, .7)
+    t.rett(171, 7, 184, 121, _mix(col, (255, 255, 255), .30))          # striscia olografica
+    for i, y in enumerate(range(14, 120, 15)):
+        t.cerchio(177.5, y, 4.6, _mix(((120, 220, 255), (255, 180, 230), (255, 236, 140))[i % 3], col, .15))
+        t.cerchio(177.5, y, 2, s)
+    t.testo(12, 18, "BANCA DI SCIROCCA", 10.5, s, "lm", FONT_TITOLO)
+    t.testo(12, 116, "SC %03d %07d" % (taglio, taglio * 48611 % 10**7), 7, s, "lm")
+    t.testo(221, 21, str(taglio), 20 if taglio < 100 else 18, s)
+    lungo = len(str(taglio))
+    t.testo(217, 72, str(taglio), {1: 64, 2: 46, 3: 30}[lungo], c, contorno=(255, 255, 255, 255), spesso=2.4)
+    t.testo(217, 108, "EURO", 14, s)
+    _cornice(t, c, s, luce)
+    return t.fine()
+
+
+def _retro(taglio):
+    col = TAGLI[taglio]
+    c, s = col + (255,), _mix(col, (8, 10, 24), .48)
+    luce = _mix(col, (255, 252, 238), .90)
+    t = _Tela(col)
+    for k in range(18):                                  # rosone
+        a = k * math.pi / 9
+        t.cerchio(176 + math.cos(a) * 16, 62 + math.sin(a) * 16, 22, bordo=_mix(col, (255, 255, 255), .35), w=.7)
+    _onde(t, 98, 12, 6, _mix(col, (255, 255, 255), .40), 1.0)
+    t.cerchio(176, 62, 24, luce, bordo=s, w=1.5)         # rosa dei venti
+    for k in range(8):
+        a, r = k * math.pi / 4, 22 if k % 2 == 0 else 13
+        punta = (176 + math.cos(a) * r, 62 + math.sin(a) * r)
+        for lato, tono in ((.5, c), (-.5, s)):
+            t.poli([(176, 62), (176 + math.cos(a + lato) * 6, 62 + math.sin(a + lato) * 6), punta], tono)
+    lungo = len(str(taglio))
+    t.testo(64, 58, str(taglio), {1: 74, 2: 62, 3: 50}[lungo], c, contorno=(255, 255, 255, 255), spesso=2.4)
+    t.testo(64, 100, "EURO", 18, s)
+    t.testo(128, 18, "SCIROCCA", 17, s, "mm", FONT_TITOLO)
+    t.testo(232, 108, str(taglio), 15, s)
+    _cornice(t, c, s, luce)
+    return t.fine()
+
+
+class _Foglio:
+    """modello piatto con una texture 256x256: fronte sopra, retro sotto."""
+
+    def __init__(self, taglio):
+        self.tex = Image.new("RGBA", (256, 256))
+        self.tex.paste(_fronte(taglio), (0, 0))
+        self.tex.paste(_retro(taglio), (0, BH))
+        bordo = [.05, .05, .2, .2]                       # i fianchi prendono il colore della cornice
+        facce = {f: {"uv": bordo, "texture": "#t"} for f in ("east", "west", "up", "down")}
+        facce["south"] = {"uv": [0, 0, 16, 8], "texture": "#t"}
+        facce["north"] = {"uv": [0, 8, 16, 16], "texture": "#t"}
+        self.elementi = [{"from": [0, 4, 7.9], "to": [16, 12, 8.1], "faces": facce}]
 
 
 def banconota(taglio):
-    col = TAGLI[taglio]
-    m = sp.Cubi()
-    d = m.d
-    chiaro_ = sp.chiaro(col, .55)
-    d.rectangle([0, 0, 55, 29], fill=col + (255,))
-    d.rectangle([2, 2, 53, 27], fill=chiaro_ + (255,))
-    d.rectangle([3, 22, 52, 26], fill=sp.chiaro(col, .3) + (255,))                   # mare
-    for x in range(4, 50, 6):
-        d.line([x, 24, x + 2, 24], fill=chiaro_ + (255,))
-    d.ellipse([3, 4, 9, 10], fill=sp.chiaro(col, .15) + (255,))                     # sole
-    d.rectangle([49, 11, 49, 22], fill=col + (255,))                                # palma
-    for dx, dy in ((-4, 2), (-3, -2), (0, -4), (3, -2), (3, 2)):
-        d.line([49, 11, 49 + dx, 11 + dy], fill=col + (255,))
-    scuro_ = tuple(int(v * .45) for v in col)
-    _testo(m.tex, str(taglio), 27, 1, scuro_, 2)
-    _testo(m.tex, "EURO", 27, 15, scuro_)
-    d.rectangle([0, 32, 55, 61], fill=col + (255,))                                  # retro
-    d.rectangle([2, 34, 53, 59], fill=chiaro_ + (255,))
-    _testo(m.tex, str(taglio), 27, 34, scuro_, 2)
-    _testo(m.tex, "SCIROCCA", 27, 48, scuro_)
-    m.box((.5, 4, 7.85), (15.5, 12, 8.15), col, south=(0, 0, 56, 30), north=(0, 32, 56, 62))
-    return m
+    return _Foglio(taglio)
 
 
 def contratto():
