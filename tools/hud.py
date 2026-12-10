@@ -152,7 +152,7 @@ def shader():
         color.rgb = VEICOLI_TINTE[code.b];
     }
 
-    sphericalVertexDistance""" % (len(TINTE), W/2 + 6, SU)
+    sphericalVertexDistance""" % (len(TINTE), W + 6, SU)
     assert "\n    sphericalVertexDistance" in base
     return base.replace("\n    sphericalVertexDistance", ramo, 1)
 
