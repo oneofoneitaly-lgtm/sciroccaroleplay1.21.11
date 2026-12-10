@@ -40,8 +40,11 @@ public class Menu implements InventoryHolder {
 
     public Menu(String id, String titolo) {
         forma = layout.getConfigurationSection(id);
+        // lo sfondo HD e' diviso in 4 riquadri: le spaziature del font li rimettono insieme
+        char c = (char) forma.getInt("carattere");
+        String riquadri = "\uF808" + c + "\uF80A" + (char) (c + 1) + "\uF80B" + (char) (c + 2) + "\uF80A" + (char) (c + 3) + "\uF809";
         Component sfondo = Component.text()
-                .append(Component.text("" + (char) forma.getInt("carattere") + "")
+                .append(Component.text(riquadri)
                         .font(Key.key("rp", "gui")).color(NamedTextColor.WHITE).shadowColor(ShadowColor.none()))
                 .append(Component.text(Testo.sc(titolo), NamedTextColor.WHITE))
                 .build();

@@ -9,14 +9,14 @@ conferma:
   centro: [13]
   'no': [28, 29, 30, 37, 38, 39]
   si: [32, 33, 34, 41, 42, 43]
-  carattere: 57345
+  carattere: 57348
 listino:
   righe: 6
   elenco: *id001
   indietro: [45]
   avanti: [53]
   chiudi: [49]
-  carattere: 57346
+  carattere: 57352
 garage:
   righe: 6
   carte: [9, 12, 15, 27, 30, 33]
@@ -26,66 +26,66 @@ garage:
   indietro: [45]
   avanti: [53]
   chiudi: [49]
-  carattere: 57347
+  carattere: 57356
 libretto:
   righe: 6
   centro: [13]
   voci: [28, 29, 30, 32, 33, 34]
   chiudi: [49]
-  carattere: 57348
+  carattere: 57360
 togli:
   righe: 3
   centro: [13]
   libretto: [26]
-  carattere: 57349
+  carattere: 57364
 catalogo:
   righe: 6
   elenco: *id001
   indietro: [45]
   avanti: [53]
   chiudi: [49]
-  carattere: 57350
+  carattere: 57368
 diagnosi:
   righe: 6
   centro: [4]
   parti: [19, 22, 25, 37, 40, 43]
   chiudi: [53]
-  carattere: 57351
+  carattere: 57372
 colori:
   righe: 6
   centro: [4]
   elenco: [11, 12, 13, 14, 15, 29, 30, 31, 32, 33]
   fabbrica: [40]
   chiudi: [49]
-  carattere: 57352
+  carattere: 57376
 candele:
   righe: 6
   cilindri: [20, 21, 23, 24, 29, 30, 32, 33]
   progresso: [0, 1, 2, 3, 5, 6, 7, 8]
   chiudi: [49]
-  carattere: 57353
+  carattere: 57380
 freni:
   righe: 6
   barra: [18, 19, 20, 21, 22, 23, 24, 25, 26]
   progresso: [3, 4, 5]
   stop: [39, 40, 41]
   chiudi: [49]
-  carattere: 57354
+  carattere: 57384
 bulloni:
   righe: 6
   bulloni: [13, 20, 24, 39, 41]
   chiudi: [53]
-  carattere: 57355
+  carattere: 57388
 cavi:
   righe: 6
   sinistra: [10, 19, 28, 37]
   destra: [16, 25, 34, 43]
   chiudi: [49]
-  carattere: 57356
+  carattere: 57392
 lavori:
   righe: 6
   elenco: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33]
   servizio: [39, 40, 41]
   stato: [37]
   chiudi: [49]
-  carattere: 57357
+  carattere: 57396

@@ -3,7 +3,7 @@ Tutto finisce nel namespace "rp" del resource pack."""
 import hashlib, json, math, os, shutil, zipfile
 import numpy as np
 import yaml
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from motore import face_corners
 from modelli import ROOT, PACK
 
@@ -45,7 +45,7 @@ MENU = {
                    servizio=[39, 40, 41], stato=[37], chiudi=[49]),
 }
 for i, k in enumerate(MENU):
-    MENU[k]["carattere"] = 0xE000 + i
+    MENU[k]["carattere"] = 0xE000 + i * 4
 
 
 def centro_casella(s):
@@ -56,7 +56,263 @@ def angolo(s):
     return 7 + 18 * (s % 9), 17 + 18 * (s // 9)
 
 
-# ---------------------------------------------------------------- sfondi
+# ---------------------------------------------------------------- sfondi HD
+K = 8                                   # si disegna a 8x e si riduce a 2x (bordi morbidi)
+
+
+class Tavola:
+    """disegno in coordinate della GUI (pixel di Minecraft), con sfumature, ombre e bagliori."""
+
+    def __init__(self, w, h):
+        self.img = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
+
+    def _maschera(self, forma):
+        m = Image.new("L", self.img.size, 0)
+        forma(ImageDraw.Draw(m))
+        return m
+
+    def stendi(self, maschera, alto, basso=None, alfa=255):
+        """colora la maschera con una sfumatura verticale."""
+        box = maschera.getbbox()
+        if not box:
+            return
+        x0, a, x1, b = box
+        m = np.array(maschera.crop(box), float)
+        t = np.linspace(0, 1, b - a)[:, None]
+        col = (np.array(alto) * (1 - t) + np.array(basso or alto) * t).astype(np.uint8)
+        rgba = np.zeros((b - a, x1 - x0, 4), np.uint8)
+        rgba[..., :3] = col[:, None, :]
+        rgba[..., 3] = (m * alfa / 255).astype(np.uint8)
+        self.img.alpha_composite(Image.fromarray(rgba, "RGBA"), (x0, a))
+
+    def box(self, b, r, alto, basso=None, alfa=255, bordo=None, sp=.5):
+        xy = [b[0] * K, b[1] * K, b[2] * K - 1, b[3] * K - 1]
+        if bordo:
+            self.stendi(self._maschera(lambda d: d.rounded_rectangle(xy, r * K, fill=255)), bordo, alfa=alfa)
+            xy = [xy[0] + sp * K, xy[1] + sp * K, xy[2] - sp * K, xy[3] - sp * K]
+            r = max(0, r - sp)
+        self.stendi(self._maschera(lambda d: d.rounded_rectangle(xy, r * K, fill=255)), alto, basso, alfa)
+
+    def ombra(self, b, r, forza=120, sfoca=2.0, giu=1.2, colore=(0, 0, 0)):
+        m = self._maschera(lambda d: d.rounded_rectangle([b[0] * K, (b[1] + giu) * K, b[2] * K, (b[3] + giu) * K], r * K, fill=255))
+        self.stendi(m.filter(ImageFilter.GaussianBlur(sfoca * K)), colore, alfa=forza)
+
+    def cerchio(self, cx, cy, r, alto, basso=None, alfa=255):
+        self.stendi(self._maschera(lambda d: d.ellipse([(cx - r) * K, (cy - r) * K, (cx + r) * K, (cy + r) * K], fill=255)), alto, basso, alfa)
+
+    def poli(self, pts, alto, basso=None, alfa=255):
+        self.stendi(self._maschera(lambda d: d.polygon([(x * K, y * K) for x, y in pts], fill=255)), alto, basso, alfa)
+
+    def linea(self, pts, colore, sp=1.0, alfa=255):
+        def forma(d):
+            d.line([(x * K, y * K) for x, y in pts], fill=255, width=int(sp * K), joint="curve")
+            for x, y in (pts[0], pts[-1]):
+                d.ellipse([(x - sp / 2) * K, (y - sp / 2) * K, (x + sp / 2) * K, (y + sp / 2) * K], fill=255)
+        self.stendi(self._maschera(forma), colore, alfa=alfa)
+
+    # pezzi comuni
+    def carta(self, b, r=3.5, tinta=None, acc=None):
+        self.ombra(b, r, 110, 1.4)
+        alto, basso = tinta or ((52, 59, 84), (34, 39, 57))
+        self.box(b, r, alto, basso, bordo=(84, 95, 132))
+        self.box([b[0] + 1.5, b[1] + .6, b[2] - 1.5, b[1] + 1.1], .2, (150, 165, 215), alfa=70)
+        if acc:
+            self.box([b[0] + 5, b[3] - 2, b[2] - 5, b[3] - 1], .5, acc)
+
+    def pulsante(self, b, colore, r=4):
+        self.ombra(b, r, 130, 1.8, 1.5, scuro(colore, .35))
+        self.box(b, r, scuro(colore, .5))
+        self.box([b[0], b[1], b[2], b[3] - 1.4], r, chiaro(colore, .18), scuro(colore, .86), bordo=chiaro(colore, .35))
+        self.box([b[0] + 2.5, b[1] + 1.2, b[2] - 2.5, b[1] + (b[3] - b[1]) * .42], r * .6, (255, 255, 255), alfa=38)
+
+    def finale(self, w, h):
+        return self.img.resize((w * 2, h * 2), Image.LANCZOS)
+
+
+def tessera(t, s, r=17, tinta=None, acc=None):
+    cx, cy = centro_casella(s)
+    t.carta([cx - r, cy - r, cx + r, cy + r], 4 if r > 10 else 2.5, tinta, acc)
+
+
+ACCENTI = {"giocatori": BLU, "conferma": ORO, "listino": VERDE, "garage": BLU, "libretto": ORO, "togli": ROSSO,
+           "catalogo": ORO, "diagnosi": VERDE, "colori": VIOLA, "candele": ORO, "freni": ROSSO, "bulloni": BLU,
+           "cavi": VERDE, "lavori": BLU}
+
+
+def sfondo(nome):
+    m = MENU[nome]; righe = m["righe"]; H = 114 + 18 * righe; acc = ACCENTI[nome]
+    t = Tavola(176, H)
+    # finestra: angoli come il contenitore di Minecraft, cosi' sotto non si vede niente
+    t.box([0, 0, 176, H], 3, (12, 13, 19))
+    t.box([1, 1, 175, H - 1], 2.5, (33, 37, 54), (18, 20, 30), bordo=(78, 88, 124))
+    # testata con sfumatura del colore del menu
+    t.box([2.5, 2.5, 173.5, 16.5], 2.5, (46, 52, 76), (36, 40, 59))
+    forma = t._maschera(lambda d: d.rounded_rectangle([2.5 * K, 2.5 * K, 110 * K, 16.5 * K], 2.5 * K, fill=255))
+    sfuma = np.clip(1 - (np.arange(t.img.width) - 2.5 * K) / (100 * K), 0, 1)
+    t.stendi(Image.fromarray((np.array(forma, float) * sfuma[None, :]).astype(np.uint8)), acc, alfa=95)
+    t.box([3.8, 5, 5.4, 14], .8, chiaro(acc, .3), acc)
+    t.box([5, 16.2, 171, 18.8], 1.2, acc, alfa=55)
+    t.box([3, 16.8, 173, 17.6], .4, acc)
+    for k, c in enumerate((ROSSO, ORO, VERDE)):
+        t.cerchio(157 + k * 5.5, 9.5, 1.5, chiaro(c, .25), c)
+
+    if nome in ("giocatori", "listino", "catalogo"):
+        for s in m["elenco"]:
+            tessera(t, s, 17, acc=scuro(acc, .85))
+    elif nome == "conferma":
+        t.carta([56, 20, 120, 68], 5)
+        for x in range(60, 116, 6):                                   # bordo strappato dello scontrino
+            t.poli([(x, 68), (x + 3, 64.5), (x + 6, 68)], (28, 31, 46))
+        t.pulsante([25, 72, 79, 106], (232, 70, 82), 6)
+        t.pulsante([97, 72, 151, 106], (46, 196, 112), 6)
+        t.linea([(44, 80), (60, 96)], BIANCO, 3.6); t.linea([(60, 80), (44, 96)], BIANCO, 3.6)
+        t.linea([(114, 89), (121, 96), (135, 80)], BIANCO, 3.8)
+    elif nome == "garage":
+        t.pulsante([8, 19.5, 79, 33.5], (44, 140, 222))
+        t.pulsante([97, 19.5, 168, 33.5], (214, 152, 32))
+        t.poli([(36, 25.5), (43.5, 20.8), (51, 25.5)], BIANCO)
+        t.box([38.5, 25, 48.5, 30.5], .6, BIANCO)
+        t.box([41.5, 26.8, 45.5, 30.5], .4, (30, 90, 150))
+        t.box([125.5, 26, 139.5, 30], 1.2, BIANCO)
+        t.box([129, 22, 132.6, 26.5], 1.2, (255, 80, 90)); t.box([132.6, 22, 136.2, 26.5], 1.2, (80, 160, 255))
+        for s in m["carte"]:
+            x, y = angolo(s)
+            t.carta([x + .7, y + .4, x + 53.3, y + 35.8], 4)
+            t.box([x + 2, y + 1.6, x + 52, y + 18], 3, (66, 76, 108), (44, 51, 75))
+            t.box([x + 7, y + 17.4, x + 47, y + 18.2], .4, BLU, alfa=170)
+    elif nome == "libretto":
+        t.carta([42, 19.5, 134, 62], 6, ((60, 66, 94), (36, 40, 60)), ORO)
+        for s in m["voci"]:
+            tessera(t, s, 8.7, ((58, 66, 94), (38, 43, 64)))
+    elif nome == "togli":
+        cx, cy = centro_casella(13)
+        for r, a in ((24, 28), (19, 45), (15.5, 70)):
+            t.cerchio(cx, cy + 2, r, ROSSO, alfa=a)
+        tessera(t, m["libretto"][0], 9.5)
+    elif nome == "diagnosi":
+        t.carta([53, 18.8, 123, 42], 4, ((22, 40, 44), (14, 24, 30)))
+        for x0, verso in ((8, 1), (168, -1)):
+            pts = [(x0 + verso * a, b) for a, b in ((0, 31), (12, 31), (16, 24), (21, 38), (25, 31), (40, 31))]
+            t.linea(pts, VERDE, 3.2, 55); t.linea(pts, (150, 255, 190), 1)
+        for s in m["parti"]:
+            tessera(t, s, 14)
+    elif nome == "colori":
+        t.carta([58, 18.8, 118, 34.6], 5)
+        for s in m["elenco"]:
+            tessera(t, s, 9, ((64, 72, 104), (44, 50, 74)))
+        t.pulsante([64, 89, 112, 108], (70, 80, 116), 5)
+    elif nome == "candele":
+        t.carta([5, 18.8, 171, 35.2], 4)
+        t.ombra([24, 45, 152, 92], 6, 150, 2.5)
+        t.box([24, 45, 152, 92], 6, (112, 120, 138), (58, 63, 78), bordo=(150, 158, 176))
+        for x in range(30, 146, 8):                                   # alette di raffreddamento
+            t.box([x, 85, x + 4, 90], 1, (40, 44, 56))
+        for x, y in ((29, 49), (147, 49), (29, 80), (147, 80), (88, 49), (88, 80)):
+            t.cerchio(x, y, 2.2, (180, 188, 206), (90, 96, 112)); t.cerchio(x, y, .8, (50, 54, 68))
+        for s in m["cilindri"]:
+            tessera(t, s, 8.8, ((24, 27, 38), (40, 44, 60)))
+    elif nome == "freni":
+        t.carta([57, 18.8, 119, 36], 5)
+        t.carta([4, 49.5, 172, 72], 5, ((28, 31, 45), (44, 49, 70)))
+        t.cerchio(88, 61, 15, VERDE, alfa=22)
+        t.pulsante([61, 89, 115, 106], (232, 70, 82), 6)
+        t.box([82, 91.5, 94, 102.5], 2, BIANCO)
+    elif nome == "bulloni":
+        cx, cy = 88, 73
+        t.cerchio(cx, cy + 2, 51, (0, 0, 0), alfa=90)
+        t.cerchio(cx, cy, 49.5, (44, 46, 54), (16, 17, 22))
+        for k in range(36):                                           # battistrada
+            a = k * math.pi / 18
+            t.linea([(cx + 45.5 * math.cos(a), cy + 45.5 * math.sin(a)), (cx + 49 * math.cos(a), cy + 49 * math.sin(a))], (10, 10, 14), 1.8)
+        t.cerchio(cx, cy, 43.5, (30, 32, 40))
+        t.cerchio(cx, cy, 41, (232, 236, 246), (126, 134, 154))
+        t.cerchio(cx, cy, 36, (52, 56, 70), (88, 94, 112))
+        t.cerchio(cx, cy, 13, (180, 30, 36), (120, 16, 22))
+        for k in range(5):
+            a = -math.pi / 2 + k * 2 * math.pi / 5 + math.pi / 5
+            c, s_ = math.cos(a), math.sin(a)
+            t.poli([(cx - 6 * s_, cy + 6 * c), (cx + 37 * c - 3.4 * s_, cy + 37 * s_ + 3.4 * c),
+                    (cx + 37 * c + 3.4 * s_, cy + 37 * s_ - 3.4 * c), (cx + 6 * s_, cy - 6 * c)], (214, 220, 234), (140, 148, 168))
+        t.cerchio(cx, cy, 9, (240, 244, 252), (150, 158, 178))
+        t.cerchio(cx, cy, 4, (70, 78, 100))
+        for s in m["bulloni"]:
+            bx, by = centro_casella(s)
+            t.cerchio(bx, by, 9.6, (30, 33, 44))
+    elif nome == "cavi":
+        for x0, x1, c in ((55, 70, (232, 66, 72)), (106, 121, (46, 48, 58))):
+            t.box([x0, 33, x1, 43], 2, chiaro(c, .25), c)
+        t.ombra([46, 40, 130, 106], 6, 150, 2.5)
+        t.box([46, 40, 130, 106], 6, (66, 72, 90), (28, 31, 42), bordo=(112, 122, 148))
+        t.box([49, 55, 127, 80], 2, (255, 206, 60), (224, 150, 20))
+        for x in range(56, 122, 12):
+            t.poli([(x, 55), (x + 5, 55), (x - 2, 80), (x - 7, 80)], (255, 230, 140), alfa=60)
+        t.poli([(93, 45), (78, 71), (87, 71), (82, 98), (99, 63), (89, 63)], (255, 255, 255), (255, 232, 150))
+        for s in m["sinistra"] + m["destra"]:
+            tessera(t, s, 9, ((64, 72, 104), (42, 48, 72)))
+    elif nome == "lavori":
+        for s in m["elenco"]:
+            tessera(t, s, 8.6, ((66, 76, 110), (42, 48, 72)))
+        t.pulsante([61, 89, 115, 106], (44, 140, 222), 6)
+        t.poli([(83, 92.5), (96, 97), (83, 101.5)], BIANCO)
+        tessera(t, m["stato"][0], 9.5)
+
+    # inventario: l'etichetta "Inventario" la scrive Minecraft in grigio scuro, serve una targhetta chiara
+    y0 = 18 * righe + 17
+    t.box([3, y0 + 1.5, 173, H - 3], 3, (24, 27, 40), (19, 21, 31))
+    t.box([8, y0 + 1.5, 168, y0 + 2.1], .3, acc, alfa=120)
+    t.box([5.5, H - 96.2, 62, H - 85], 3, (214, 220, 236), (170, 178, 204))
+    slot = [(7 + 18 * c, 18 * righe + 30 + 18 * r) for r in range(3) for c in range(9)]
+    slot += [(7 + 18 * c, 18 * righe + 88) for c in range(9)]
+    for x, y in slot:
+        t.box([x + .5, y + .5, x + 17.5, y + 17.5], 3, (13, 14, 21), (28, 32, 46), bordo=(54, 62, 90))
+    return t.finale(176, H)
+
+
+# ---------------------------------------------------------------- icone 32x32
+class Pennello:
+    """ImageDraw in unita' da 1/32 di icona, disegnato a 8x."""
+
+    def __init__(self, img, k=8.0, off=0.0):
+        self.d = ImageDraw.Draw(img); self.k = k; self.off = off
+
+    def _box(self, b):
+        x0, y0, x1, y1 = b
+        k, o = self.k, self.off
+        return [o + x0 * k, o + y0 * k, o + (x1 + 1) * k - 1, o + (y1 + 1) * k - 1]
+
+    def _pt(self, pts):
+        if pts and not isinstance(pts[0], (tuple, list)):
+            pts = list(zip(pts[0::2], pts[1::2]))
+        return [(self.off + (x + .5) * self.k, self.off + (y + .5) * self.k) for x, y in pts]
+
+    def rectangle(self, b, fill=None, outline=None):
+        bb = self._box(b)
+        r = max(0, min(self.k * .8, (bb[2] - bb[0]) / 2.5, (bb[3] - bb[1]) / 2.5))
+        self.d.rounded_rectangle(bb, r, fill=fill, outline=outline, width=int(self.k))
+
+    def ellipse(self, b, fill=None, outline=None):
+        self.d.ellipse(self._box(b), fill=fill, outline=outline, width=int(self.k))
+
+    def polygon(self, pts, fill=None):
+        self.d.polygon(self._pt(pts), fill=fill)
+
+    def line(self, pts, fill=None, width=1):
+        p = self._pt(pts); w = max(1, int(width * self.k * 1.1))
+        self.d.line(p, fill=fill, width=w, joint="curve")
+        for x, y in (p[0], p[-1]):
+            self.d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=fill)
+
+    def arc(self, b, a0, a1, fill=None, width=1):
+        self.d.arc(self._box(b), a0, a1, fill=fill, width=int(width * self.k))
+
+    def pieslice(self, b, a0, a1, fill=None):
+        self.d.pieslice(self._box(b), a0, a1, fill=fill)
+
+    def point(self, xy, fill=None):
+        x, y = xy
+        self.rectangle([x, y, x + .4, y + .4], fill=fill)
+
+
 def pannello(d, box, pieno=PANEL, bordo=BORDO, luce=True):
     x0, y0, x1, y1 = box
     d.rectangle([x0 + 1, y0, x1 - 1, y1], fill=bordo)
@@ -64,13 +320,6 @@ def pannello(d, box, pieno=PANEL, bordo=BORDO, luce=True):
     d.rectangle([x0 + 1, y0 + 1, x1 - 1, y1 - 1], fill=pieno)
     if luce:
         d.line([x0 + 2, y0 + 1, x1 - 2, y0 + 1], fill=chiaro(pieno, .09))
-
-
-def bottone(d, box, colore):
-    x0, y0, x1, y1 = box
-    pannello(d, box, colore, scuro(colore, .45), False)
-    d.line([x0 + 2, y0 + 1, x1 - 2, y0 + 1], fill=chiaro(colore, .45))
-    d.rectangle([x0 + 2, y1 - 2, x1 - 2, y1 - 1], fill=scuro(colore, .72))
 
 
 def croce(d, cx, cy, r, colore, sp=3):
@@ -85,149 +334,50 @@ def spunta(d, cx, cy, r, colore, sp=3):
         d.line([cx - r // 3, cy + r - 2 + k, cx + r, cy - r + 2 + k], fill=colore)
 
 
-def tessera(d, s, r=17, pieno=PANEL, bordo=BORDO):
-    cx, cy = centro_casella(s)
-    pannello(d, [cx - r, cy - r, cx + r - 1, cy + r - 1], pieno, bordo)
-
-
-def incavo(d, x, y):
-    d.rectangle([x, y, x + 17, y + 17], fill=(17, 19, 26))
-    d.rectangle([x + 1, y + 1, x + 17, y + 17], fill=(46, 51, 68))
-    d.rectangle([x + 1, y + 1, x + 16, y + 16], fill=(29, 33, 44))
-
-
-ACCENTI = {"giocatori": BLU, "conferma": ORO, "listino": VERDE, "garage": BLU, "libretto": ORO, "togli": ROSSO,
-           "catalogo": ORO, "diagnosi": VERDE, "colori": VIOLA, "candele": ORO, "freni": ROSSO, "bulloni": BLU,
-           "cavi": VERDE, "lavori": BLU}
-
-
-def sfondo(nome):
-    m = MENU[nome]; righe = m["righe"]; H = 114 + 18 * righe; acc = ACCENTI[nome]
-    img = Image.new("RGBA", (176, H), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    pannello(d, [0, 0, 175, H - 1], BG, NERO, False)
-    d.rectangle([2, 2, 173, 15], fill=PANEL2)
-    d.rectangle([2, 16, 173, 16], fill=acc)
-    d.rectangle([2, 2, 3, 15], fill=acc)
-
-    if nome in ("giocatori", "listino", "catalogo"):
-        for s in m["elenco"]:
-            tessera(d, s)
-            cx, cy = centro_casella(s)
-            d.line([cx - 10, cy + 14, cx + 9, cy + 14], fill=scuro(acc, .8))
-    elif nome == "conferma":
-        pannello(d, [58, 20, 117, 70], PANEL)
-        for x in range(64, 113, 6):                                # bordo strappato dello scontrino
-            d.polygon([(x, 70), (x + 3, 67), (x + 6, 70)], fill=BG)
-        bottone(d, [25, 71, 79, 106], ROSSO); croce(d, 52, 88, 9, BIANCO, 4)
-        bottone(d, [97, 71, 151, 106], VERDE); spunta(d, 124, 87, 11, BIANCO, 4)
-    elif nome == "garage":
-        bottone(d, [8, 18, 78, 33], scuro(BLU, .75)); bottone(d, [98, 18, 168, 33], scuro(ORO, .7))
-        # icona garage e sirena sulle due linguette
-        d.polygon([(36, 25), (43, 20), (50, 25)], fill=BIANCO); d.rectangle([38, 25, 48, 30], fill=BIANCO)
-        d.rectangle([41, 27, 45, 30], fill=scuro(BLU, .5))
-        d.rectangle([128, 26, 138, 29], fill=BIANCO); d.rectangle([130, 22, 133, 25], fill=ROSSO)
-        d.rectangle([134, 22, 136, 25], fill=BLU)
-        for s in m["carte"]:
-            x, y = angolo(s)
-            pannello(d, [x + 1, y, x + 52, y + 35])
-            d.rectangle([x + 2, y + 1, x + 51, y + 17], fill=PANEL2)
-            d.line([x + 3, y + 18, x + 50, y + 18], fill=scuro(BLU, .7))
-    elif nome == "libretto":
-        pannello(d, [44, 18, 131, 62], PANEL)
-        for s in m["voci"]:
-            tessera(d, s, 9, PANEL2)
-    elif nome == "togli":
-        cx, cy = centro_casella(13)
-        d.ellipse([cx - 21, cy - 18, cx + 20, cy + 23], fill=scuro(ROSSO, .35))
-    elif nome == "diagnosi":
-        pannello(d, [52, 18, 123, 45], PANEL)
-        for i, s in enumerate(m["parti"]):
-            tessera(d, s, 17)
-        # linea del cardiogramma
-        pts = [(8, 33), (20, 33), (24, 26), (29, 40), (33, 33), (47, 33)]
-        d.line(pts, fill=VERDE); d.line([(175 - x, y) for x, y in pts], fill=VERDE)
-    elif nome == "colori":
-        pannello(d, [44, 18, 131, 45], PANEL)
-        for s in m["elenco"]:
-            tessera(d, s, 9, PANEL2)
-        bottone(d, [64, 89, 111, 108], PANEL2)
-    elif nome == "candele":
-        pannello(d, [27, 45, 148, 90], (58, 62, 74), LUCE)          # blocco motore
-        for x in range(32, 146, 8):
-            d.line([x, 70, x + 3, 70], fill=(34, 37, 46))
-        for s in m["cilindri"]:
-            tessera(d, s, 9, (30, 33, 42), (96, 104, 124))
-        pannello(d, [6, 17, 169, 35], PANEL)
-    elif nome == "freni":
-        pannello(d, [5, 49, 170, 71], PANEL2)
-        pannello(d, [58, 19, 117, 36], PANEL)
-        bottone(d, [61, 88, 114, 106], ROSSO)
-        for x in (74, 82, 90, 98):
-            d.rectangle([x, 94, x + 4, 100], fill=BIANCO)
-    elif nome == "bulloni":
-        cx, cy = 88, 73
-        d.ellipse([cx - 52, cy - 49, cx + 52, cy + 49], fill=(16, 16, 20))
-        d.ellipse([cx - 46, cy - 45, cx + 46, cy + 45], fill=(54, 58, 70))
-        d.ellipse([cx - 41, cy - 40, cx + 41, cy + 40], fill=(168, 174, 188))
-        for k in range(5):
-            a = -math.pi / 2 + k * 2 * math.pi / 5 + math.pi / 5
-            d.line([cx, cy, cx + 38 * math.cos(a), cy + 38 * math.sin(a)], fill=(120, 126, 142), width=7)
-        d.ellipse([cx - 9, cy - 9, cx + 9, cy + 9], fill=(90, 96, 112))
-    elif nome == "cavi":
-        pannello(d, [48, 40, 127, 100], (44, 48, 58), LUCE)        # batteria
-        d.rectangle([56, 34, 68, 40], fill=ROSSO); d.rectangle([107, 34, 119, 40], fill=(30, 30, 36))
-        d.rectangle([50, 56, 125, 76], fill=scuro(ORO, .8))
-        d.polygon([(92, 44), (78, 69), (87, 69), (82, 92), (98, 62), (89, 62)], fill=ORO)
-        for s in m["sinistra"] + m["destra"]:
-            tessera(d, s, 9, PANEL2)
-    elif nome == "lavori":
-        for s in m["elenco"]:
-            tessera(d, s, 9, PANEL2)
-        bottone(d, [61, 88, 114, 106], scuro(BLU, .8))
-        d.rectangle([80, 95, 96, 99], fill=BIANCO)
-        d.polygon([(91, 91), (99, 97), (91, 103)], fill=BIANCO)
-
-    # inventario del giocatore
-    y0 = 18 * righe + 17
-    d.rectangle([2, y0 + 2, 173, H - 3], fill=PANEL)
-    d.line([2, y0 + 2, 173, y0 + 2], fill=scuro(acc, .7))
-    for r in range(3):
-        for c in range(9):
-            incavo(d, 7 + 18 * c, 18 * righe + 30 + 18 * r)
-    for c in range(9):
-        incavo(d, 7 + 18 * c, 18 * righe + 88)
-    return img
-
-
-# ---------------------------------------------------------------- icone 32x32
 def tela():
-    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
-    return img, ImageDraw.Draw(img)
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    return img, Pennello(img)
 
 
 def tondo(colore):
-    img, d = tela()
-    d.ellipse([2, 3, 29, 30], fill=scuro(colore, .45))
-    d.ellipse([2, 1, 29, 28], fill=colore)
-    d.arc([4, 3, 27, 26], 200, 340, fill=chiaro(colore, .55))
-    return img, d
+    """riquadro moderno: ombra, sfumatura, bordo chiaro e riflesso in alto."""
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+
+    def m(box, r):
+        k = Image.new("L", (256, 256), 0)
+        ImageDraw.Draw(k).rounded_rectangle(box, r, fill=255)
+        return k
+
+    def sfuma(maschera, alto, basso, alfa=255):
+        t = np.linspace(0, 1, 256)[:, None]
+        a = np.zeros((256, 256, 4), np.uint8)
+        a[..., :3] = (np.array(alto) * (1 - t) + np.array(basso) * t).astype(np.uint8)[:, None, :]
+        a[..., 3] = (np.array(maschera, float) * alfa / 255).astype(np.uint8)
+        img.alpha_composite(Image.fromarray(a, "RGBA"))
+    sfuma(m([14, 26, 242, 254], 62).filter(ImageFilter.GaussianBlur(7)), (0, 0, 0), (0, 0, 0), 120)
+    sfuma(m([10, 10, 246, 244], 62), chiaro(colore, .45), scuro(colore, .6))
+    sfuma(m([18, 17, 238, 236], 55), chiaro(colore, .12), scuro(colore, .78))
+    sfuma(m([30, 24, 226, 108], 42), (255, 255, 255), (255, 255, 255), 34)
+    return img, Pennello(img, 6.6, 22.0)
 
 
 def icone():
     out = {}
 
+    FONDI = {"lib_targa": (62, 104, 200), "lib_telaio": (98, 108, 140), "lib_persona": (60, 150, 190), "lib_data": (190, 80, 96),
+             "lib_venditore": (196, 146, 44), "voce_ristorante": (176, 126, 52), "voce_trattoria": (168, 76, 52),
+             "voce_iliad": (188, 44, 56), "voce_ambulanza": (206, 112, 48), "voce_segretario": (74, 112, 184),
+             "voce_multa": (176, 60, 72), "voce_taxi": (92, 98, 124), "voce_benzinaio": (52, 138, 98), "fattura": (206, 156, 48)}
+
     def nuovo(nome, dis, base=None):
+        base = base or FONDI.get(nome)
         img, d = tondo(base) if base else tela()
         dis(d)
         out[nome] = img
 
     nuovo("btn_x", lambda d: croce(d, 15, 14, 7, BIANCO, 4), ROSSO)
 
-    def x_grande(d):
-        pannello(d, [1, 1, 30, 30], ROSSO, scuro(ROSSO, .4), False)
-        d.line([3, 2, 28, 2], fill=chiaro(ROSSO, .5)); d.rectangle([3, 27, 28, 29], fill=scuro(ROSSO, .7))
-        croce(d, 15, 15, 9, BIANCO, 5)
-    nuovo("btn_x_grande", x_grande)
+    nuovo("btn_x_grande", lambda d: croce(d, 15, 15, 8, BIANCO, 5), (232, 66, 80))
     nuovo("btn_info", lambda d: (d.rectangle([14, 6, 17, 9], fill=BIANCO), d.rectangle([14, 12, 17, 23], fill=BIANCO)), BLU)
     nuovo("btn_indietro", lambda d: d.polygon([(8, 14), (19, 5), (19, 23)], fill=BIANCO), scuro(BLU, .8))
     nuovo("btn_avanti", lambda d: d.polygon([(23, 14), (12, 5), (12, 23)], fill=BIANCO), scuro(BLU, .8))
@@ -395,7 +545,6 @@ def icone():
 
     def chiave_inglese(d):
         d.line([20, 28, 27, 21], fill=GRIGIO, width=3); d.ellipse([24, 17, 31, 24], fill=GRIGIO)
-        d.rectangle([28, 17, 31, 20], fill=(0, 0, 0, 0))
 
     def tricolore(d):
         d.polygon([(6, 20), (11, 18), (25, 31), (20, 31)], fill=(40, 160, 80))
@@ -431,8 +580,12 @@ def icone():
     def auto_mini(d):
         d.polygon([(19, 24), (21, 20), (27, 20), (29, 24)], fill=ORO); d.rectangle([17, 24, 31, 28], fill=ORO)
         d.rectangle([19, 28, 21, 30], fill=NERO); d.rectangle([27, 28, 29, 30], fill=NERO)
+    COLORI = {"cittadino": (74, 118, 190), "polizia": (46, 84, 190), "carabinieri": (150, 40, 52), "finanza": (118, 124, 134),
+              "militare": (98, 118, 62), "ambulanza": (214, 100, 40), "meccanico": (58, 110, 170), "concessionario": (184, 140, 44),
+              "segretario": (122, 96, 168), "presidente": (60, 70, 120), "iliad": (190, 40, 52), "trattoria": (170, 84, 52),
+              "ristorante": (140, 52, 66), "taxi": (214, 164, 30), "benzinaio": (46, 140, 98)}
     for nome, fn in LAVORI.items():
-        img, d = tela(); fn(d); out["lavoro_" + nome] = img
+        img, d = tondo(scuro(COLORI[nome], .82)); fn(d); out["lavoro_" + nome] = img
 
     # voci dei listini
     def piatto(d, cibo):
@@ -460,6 +613,7 @@ def icone():
                                        d.line([17, 4, 16, 9], fill=GRIGIO)))
     nuovo("fattura", lambda d: (foglio(d, ORO), d.rectangle([18, 21, 20, 26], fill=BIANCO)))
 
+    out = {k: v.resize((64, 64), Image.LANCZOS) for k, v in out.items()}
     out["vuoto"] = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     return out
 
@@ -582,47 +736,7 @@ def diagnosi():
     return m
 
 
-def pompa():
-    m = Cubi(); d = m.d
-    d.rectangle([0, 0, 55, 39], fill=(12, 20, 34))
-    d.rectangle([3, 3, 52, 15], fill=(26, 52, 40)); righe_testo(d, 8, 8, 48, 1, 3, VERDE, 4)
-    d.rectangle([3, 19, 52, 27], fill=(26, 44, 62)); righe_testo(d, 8, 22, 48, 1, 3, BLU, 5)
-    for i, c in enumerate((VERDE, ORO, NERO)):
-        d.rectangle([5 + i * 17, 31, 17 + i * 17, 37], fill=c)
-    d.rectangle([64, 0, 119, 23], fill=(206, 38, 48))                      # insegna: goccia
-    d.polygon([(92, 3), (84, 15), (100, 15)], fill=BIANCO); d.ellipse([84, 9, 100, 21], fill=BIANCO)
-    rosso, bianco, grigio = (206, 38, 48), (236, 238, 244), (54, 60, 76)
-    m.box((2, 0, 4), (14, 1, 12), (150, 156, 170))                         # isola
-    m.box((4, 1, 5.5), (12, 11, 10.5), bianco)
-    m.box((4, 1, 5.4), (12, 3, 10.6), rosso)
-    m.box((3.6, 11, 5.2), (12.4, 16, 10.8), rosso)
-    for z0, z1, lato in ((10.8, 11.0, "south"), (5.0, 5.2, "north")):
-        m.box((4.6, 11.4, z0), (11.4, 15.6, z1), NERO, **{lato: (0, 0, 56, 40)})
-        zz = (10.5, 10.7) if lato == "south" else (5.3, 5.5)
-        m.box((5.2, 6, zz[0]), (10.8, 9, zz[1]), rosso, **{lato: (64, 0, 120, 24)})
-        m.box((5.6, 3.6, zz[0]), (10.4, 5, zz[1]), grigio)
-    m.box((12, 6, 6.8), (13.2, 10, 9.2), grigio)                           # alloggio pistola
-    m.box((13.2, 7.4, 7.4), (14.4, 9.6, 8.6), ORO); m.box((14, 8.6, 7.7), (15.4, 9.4, 8.3), (180, 186, 198))
-    m.box((13.2, 2, 7.7), (13.8, 7.4, 8.3), NERO); m.box((12, 2, 7.7), (13.2, 2.6, 8.3), NERO)   # tubo
-    return m
-
-
-def pistola():
-    m = Cubi()
-    oro, scuro_, metallo = ORO, (40, 44, 56), (192, 198, 210)
-    m.box((5, 2, 7), (8, 9, 9), scuro_)                                    # impugnatura
-    m.box((5.4, 2.6, 6.9), (7.6, 8, 7), (62, 68, 86))
-    m.box((8, 3, 7.4), (10.4, 3.7, 8.6), oro); m.box((9.7, 3.7, 7.4), (10.4, 8.5, 8.6), oro)   # paramano
-    m.box((8, 6.4, 7.6), (9.2, 8.6, 8.4), ROSSO)                           # grilletto
-    m.box((3.5, 9, 6.6), (11, 12.4, 9.4), oro)                             # corpo
-    m.box((3.4, 10, 6.5), (6, 11.4, 9.5), (46, 160, 90))
-    m.box((11, 10, 7.2), (14, 11.8, 8.8), metallo); m.box((13.4, 8.2, 7.3), (14.8, 11.4, 8.7), metallo)  # becco
-    m.box((14, 6.6, 7.5), (14.8, 8.2, 8.5), metallo)
-    m.box((5.6, 0, 7.2), (7.4, 2, 8.8), NERO)                              # attacco del tubo
-    return m
-
-
-MODELLI = {"pos": pos, "scontrino": scontrino, "diagnosi": diagnosi, "pompa": pompa, "pistola": pistola}
+MODELLI = {"pos": pos, "scontrino": scontrino, "diagnosi": diagnosi}
 
 
 # ---------------------------------------------------------------- anteprima dei modelli
@@ -703,20 +817,19 @@ def definizione(nome, tinta=False):
 
 def genera():
     shutil.rmtree(RP, ignore_errors=True)
-    # menu: sfondo come carattere del font + spaziature
-    fornitori = [{"type": "space", "advances": {"": -8, "": -169}}]
+    # menu: sfondo HD come 4 caratteri del font (un carattere puo' essere al massimo 256 pixel) + spaziature
+    fornitori = [{"type": "space", "advances": {"\uf808": -8, "\uf809": -169, "\uf80a": -1, "\uf80b": -177}}]
     for nome, m in MENU.items():
-        scrivi(f"{RP}/textures/gui/{nome}.png", sfondo(nome))
-        fornitori.append({"type": "bitmap", "file": f"rp:gui/{nome}.png", "ascent": 13,
-                          "height": 114 + 18 * m["righe"], "chars": [chr(m["carattere"])]})
+        intero = sfondo(nome); meta = intero.height // 2; H = 114 + 18 * m["righe"]
+        for i, (x, y) in enumerate(((0, 0), (176, 0), (0, meta), (176, meta))):
+            scrivi(f"{RP}/textures/gui/{nome}_{i}.png", intero.crop((x, y, x + 176, y + meta)))
+            fornitori.append({"type": "bitmap", "file": f"rp:gui/{nome}_{i}.png", "ascent": 13 - (H // 2 if y else 0),
+                              "height": H // 2, "chars": [chr(m["carattere"] + i)]})
     scrivi(f"{RP}/font/gui.json", {"providers": fornitori})
     for nome, img in icone().items():
         piatto(nome, img, scala=1.7 if nome == "btn_x_grande" else 1.0, tinta=nome == "campione")
     for nome, fn in MODELLI.items():
-        if nome == "pompa":
-            display = dict(DISPLAY, gui={"rotation": [14, -24, 0], "scale": [.9, .9, .9]})
-        else:
-            display = DISPLAY
+        display = DISPLAY
         m = fn()
         scrivi(f"{RP}/textures/item/{nome}.png", m.tex)
         scrivi(f"{RP}/models/item/{nome}.json", {"textures": {"t": f"rp:item/{nome}", "particle": f"rp:item/{nome}"},
@@ -727,6 +840,8 @@ def genera():
         img = icona_veicolo(vid)
         piatto("auto_" + vid, img, scala=2.35, giu=2)
         piatto("mini_" + vid, img, scala=1.9)
+    import pompa as distributore_3d
+    distributore_3d.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)

@@ -3,7 +3,7 @@ import math
 from PIL import Image, ImageDraw
 import server_pack as sp
 from server_pack import MENU, RP
-from render import font, render, Cam, Ry, solid
+from render import font, render, Cam, Ry, solid, instance
 from anteprime import OUT, CFG, vehicle
 
 S = 4
@@ -46,8 +46,11 @@ def testa(seme):
 
 def menu(nome, titolo, cose, mouse=None, suggerimento=None, mano=("pos",)):
     """cose = [(casella, 'nome icona' | immagine, scala)]"""
-    bg = Image.open(f"{RP}/textures/gui/{nome}.png").convert("RGBA")
-    W, H = bg.width * S, bg.height * S
+    pezzi = [Image.open(f"{RP}/textures/gui/{nome}_{i}.png").convert("RGBA") for i in range(4)]
+    bg = Image.new("RGBA", (352, pezzi[0].height * 2))
+    for p, xy in zip(pezzi, ((0, 0), (176, 0), (0, pezzi[0].height), (176, pezzi[0].height))):
+        bg.paste(p, xy)
+    W, H = bg.width * S // 2, bg.height * S // 2
     img = bg.resize((W, H), Image.NEAREST)
     righe = MENU[nome]["righe"]
 
@@ -69,7 +72,7 @@ def menu(nome, titolo, cose, mouse=None, suggerimento=None, mano=("pos",)):
         metti(16 + 18 * i, 18 * righe + 96, pezzo, 1.0)
     d = ImageDraw.Draw(img)
     scritta(d, (8 * S, 5 * S), sc(titolo), BIA)
-    scritta(d, (8 * S, (18 * righe + 20) * S), sc("inventario"), GRI)
+    d.text((8 * S, (18 * righe + 19.2) * S), "Inventario", font=font(8 * S - 4), fill=(52, 52, 58))
     if suggerimento:
         casella = mouse
         cx, cy = sp.centro_casella(casella)
@@ -225,50 +228,59 @@ def chat():
 
 
 def modelli3d():
-    nomi = [("pos", "POS (in mano)"), ("scontrino", "scontrino 3D"), ("diagnosi", "apparecchio di diagnosi"),
-            ("pompa", "pompa di benzina"), ("pistola", "pistola della pompa")]
+    nomi = [("pos", "POS (in mano)"), ("scontrino", "scontrino 3D"), ("diagnosi", "apparecchio di diagnosi")]
     out = []
     for n, titolo in nomi:
         m = sp.MODELLI[n]()
-        a = sp.rendi(m, 380, 420, 28, 16); b = sp.rendi(m, 200, 220, -50 if n != "pistola" else 150, 24)
+        a = sp.rendi(m, 380, 420, 28, 16); b = sp.rendi(m, 200, 220, -50, 24)
         t = Image.new("RGBA", (560, 430), (30, 33, 44, 255))
         t.alpha_composite(a, (0, 5)); t.alpha_composite(b, (360, 200))
         out.append((titolo, t))
     foglio(out, "modelli 3D", f"{OUT}/modelli_server.png", 3)
 
 
-def distributore():
-    """pompa e auto in scena, alla stessa scala del gioco (pompa alta 2,4 blocchi)."""
+def pompe():
+    """la pompa e la pistola, disegnate con lo stesso rasterizzatore delle auto."""
     import numpy as np
-    m = sp.pompa(); tex = np.array(m.tex)
+    fondo = (58, 62, 76)
 
-    def pompa_in(x, z, yaw):
-        quads = []
-        for e in m.elementi:
-            for f, face in e["faces"].items():
-                pts = [Ry(yaw) @ ((np.array(p, float) - 8) / 16 * 2.4) + [x, 1.2, z] for p in sp.face_corners(f, e["from"], e["to"])]
-                u0, v0, u1, v1 = [v * 8 for v in face["uv"]]
-                quads.append((pts, (u0, v0, u1, v1), None, tex))
-        return quads
-    cam = Cam(1300, 720, 30, 16, 112, (0.2, 1.55, -.8))
-    q = vehicle("rs6", x=0, z=0, yaw=math.pi / 2)
-    q += pompa_in(-1.2, -2.6, 0) + pompa_in(2.4, -2.6, 0)
-    q += solid((-4.4, -.15, -3.9), (5.0, 0, 2.4), (62, 64, 72))
-    # tubo dalla pompa al bocchettone
-    a, b = np.array([-1.2, 1.2, -2.2]), np.array([-1.0, 1.0, -1.0])
-    for i in range(30):
-        t = i / 29
-        p = a + (b - a) * t + [0, -math.sin(math.pi * t) * .55, 0]
-        q += solid(tuple(p - .035), tuple(p + .035), (20, 22, 28))
-    img = render(cam, q, bg=(120, 168, 214))
+    def scena(nome, w, h, yaw, pitch, scala, cy):
+        return render(Cam(w, h, yaw, pitch, scala, (0, cy, 0)), instance(nome, np.eye(3), np.zeros(3)), bg=fondo)
+    img = Image.new("RGB", (1500, 1000), (13, 14, 19)); d = ImageDraw.Draw(img)
+    d.text((28, 20), sc("pompa di benzina - stile delle auto"), font=font(40), fill=(245, 245, 245))
+    img.paste(scena("pompa", 640, 900, 205, 12, 310, 0), (10, 85))
+    img.paste(scena("pompa", 400, 440, 180, 4, 150, 0), (660, 85))
+    img.paste(scena("pompa", 420, 440, 245, 18, 140, 0), (1070, 85))
+    img.paste(scena("pistola", 400, 445, 90, 8, 200, 0), (660, 540))
+    img.paste(scena("pistola", 420, 445, 140, 24, 200, 0), (1070, 540))
+    for xy, t in (((24, 950), "3/4"), ((674, 495), "davanti"), ((1084, 495), "di lato"), ((674, 955), "pistola in mano")):
+        d.text(xy, t, font=font(22), fill=(190, 196, 210))
+    img.save(f"{OUT}/pompa_3d.png")
+
+
+def distributore():
+    """pompe e auto in scena, alla stessa scala del gioco."""
+    import numpy as np
+    cam = Cam(1400, 800, 210, 17, 150, (0, 1.05, 0))
+    q = vehicle("rs6", x=0, z=1.2, yaw=math.pi / 2)
+    for x in (-2.2, 2.4):
+        q += instance("pompa_presa" if x < 0 else "pompa", Ry(math.pi), np.array([x, 19 / 16, -1.7]))
+    q += solid((-5.4, -.16, -3.6), (5.4, -.02, 3.6), (70, 72, 80))
+    for x in range(-5, 5):
+        q += solid((x + .1, -.02, 2.7), (x + .7, 0, 2.85), (236, 190, 40))
+    a, b = np.array([-1.55, .5, -1.75]), np.array([-1.2, 1.0, .3])
+    for i in range(50):
+        t = i / 49
+        p = a + (b - a) * t + [0, -math.sin(math.pi * t) * .42, 0]
+        q += solid(tuple(p - .04), tuple(p + .04), (20, 22, 28))
+    img = render(cam, q, bg=(122, 170, 216))
     d = ImageDraw.Draw(img)
     t = "23,40 L   43,29 €   " + "▮" * 13 + "▯" * 7 + " 65%"
-    w = d.textlength(t, font=font(26))
-    scritta(d, ((img.width - w) / 2, img.height - 60), t, VERDE, 26)
-    scritta(d, (24, 18), sc("distributore - click sulla pompa, poi sull'auto"), BIA, 28)
+    w = d.textlength(t, font=font(28))
+    scritta(d, ((img.width - w) / 2, img.height - 60), t, VERDE, 28)
     img.save(f"{OUT}/distributore.png")
 
 
 if __name__ == "__main__":
-    garage(); concessionario(); officina(); lavori(); chat(); modelli3d(); distributore()
+    garage(); concessionario(); officina(); lavori(); chat(); modelli3d(); pompe(); distributore()
     print("ok")

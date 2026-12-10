@@ -102,14 +102,14 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
         String id = UUID.randomUUID().toString();
         centro.getWorld().spawn(centro, ItemDisplay.class, d -> {
             d.setItemStack(Oggetti.icona("pompa", null));
-            // modello alto 2,4 blocchi: scala 2.4, appoggiato a terra
-            d.setTransformation(new Transformation(new Vector3f(0, 1.2f, 0), new Quaternionf(),
-                    new Vector3f(2.4f, 2.4f, 2.4f), new Quaternionf()));
+            // stessa scala delle auto; il centro del modello sta 19 pixel sopra terra
+            d.setTransformation(new Transformation(new Vector3f(0, 19f / 16f, 0), new Quaternionf(),
+                    new Vector3f(2f, 2f, 2f), new Quaternionf()));
             d.getPersistentDataContainer().set(chiave, PersistentDataType.STRING, id);
         });
         centro.getWorld().spawn(centro, Interaction.class, i -> {
-            i.setInteractionWidth(1.1f);
-            i.setInteractionHeight(2.3f);
+            i.setInteractionWidth(1.25f);
+            i.setInteractionHeight(2.4f);
             i.setResponsive(true);
             i.getPersistentDataContainer().set(chiave, PersistentDataType.STRING, id);
         });
@@ -136,6 +136,16 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
         p.sendMessage(Testo.msg("pompa rimossa", Testo.VERDE));
     }
 
+    /** La pompa mostra la pistola mancante mentre qualcuno la sta usando. */
+    private void aspetto(Location pompa) {
+        boolean presa = aperti.values().stream().anyMatch(r -> r.pompa.equals(pompa));
+        for (Entity e : pompa.getWorld().getNearbyEntities(pompa, 0.4, 0.4, 0.4)) {
+            if (e instanceof ItemDisplay d && d.getPersistentDataContainer().has(chiave, PersistentDataType.STRING)) {
+                d.setItemStack(Oggetti.icona(presa ? "pompa_presa" : "pompa", null));
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ pistola
 
     @EventHandler
@@ -156,6 +166,7 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
                     Testo.t("click destro sul veicolo per erogare", Testo.GRIGIO),
                     Testo.t("click destro sulla pompa per pagare", Testo.GRIGIO)));
             p.getWorld().playSound(i.getLocation(), Sound.ITEM_ARMOR_EQUIP_IRON, 1f, 1.2f);
+            aspetto(i.getLocation());
         }
     }
 
@@ -189,6 +200,7 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
             if ("pistola".equals(Oggetti.tipo(cose[i]))) p.getInventory().setItem(i, null);
         }
         if (r == null) return;
+        aspetto(r.pompa);
         p.getWorld().playSound(r.pompa, Sound.ITEM_ARMOR_EQUIP_CHAIN, 1f, 0.8f);
         double totale = Math.round(r.litri * prezzoLitro() * 100) / 100.0;
         if (totale <= 0) return;
