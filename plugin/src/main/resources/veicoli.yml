@@ -10,7 +10,7 @@ veicoli:
     sirena: false
     suono: rs3
     marce: 6
-    colore: "c10000"
+    colore: "b80000"
     sterzo: 32
     pivot: 0.5111
     raggio-ruota: 0.3861
@@ -56,7 +56,7 @@ veicoli:
     sirena: false
     suono: m4
     marce: 6
-    colore: "6c7780"
+    colore: "6a757e"
     sterzo: 32
     pivot: 0.5502
     raggio-ruota: 0.4252
@@ -125,7 +125,7 @@ veicoli:
     sirena: false
     suono: urus
     marce: 6
-    colore: "ffcd00"
+    colore: "ffc900"
     sterzo: 32
     pivot: 0.5678
     raggio-ruota: 0.4428

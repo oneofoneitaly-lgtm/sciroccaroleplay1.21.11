@@ -11,6 +11,8 @@ def Rz(a): c,s=math.cos(a),math.sin(a); return np.array([[c,-s,0],[s,c,0],[0,0,1
 SHADE = {"up":1.0, "down":.55, "north":.84, "south":.84, "east":.68, "west":.68}
 
 LIGHT = np.array([.35, .85, .4]); LIGHT = LIGHT/np.linalg.norm(LIGHT)
+MC = False
+LUCI_MC = [np.array(l)/np.linalg.norm(l) for l in ((.2, 1, -.7), (-.2, 1, .7))]
 
 @functools.lru_cache(None)
 def load(name, colore=None):
@@ -34,11 +36,18 @@ def load(name, colore=None):
         M = Rz(math.radians(r["z"])) @ Ry(math.radians(r["y"])) @ Rx(math.radians(r["x"]))
         pts = [F@((o + M@(np.array(p,float)-o) - 8)/16)*2 for p in face_corners("south", e["from"], e["to"])]
         u0,v0,u1,v1 = [v*n/16 for v in e["faces"]["south"]["uv"]]
+        nn = e["faces"].get("north")
+        if nn and (sorted(nn["uv"]) != sorted(e["faces"]["south"]["uv"])):      # due facce diverse: ognuna dal suo lato
+            ns = F @ M @ np.array([0., 0, 1])
+            quads.append((pts, (u0,v0,u1,v1), None, vern if "tintindex" in e["faces"]["south"] else tex, ns))
+            a1,b0,a0,b1 = [v*n/16 for v in nn["uv"]]
+            quads.append((pts, (a0,b0,a1,b1), None, vern if "tintindex" in nn else tex, -ns))
+            continue
         quads.append((pts, (u0,v0,u1,v1), None, vern if "tintindex" in e["faces"]["south"] else tex))
     return quads
 
 def instance(name, R, t, colore=None):
-    return [([R@p + t for p in pts], uv, sh, tex) for pts, uv, sh, tex in load(name, colore)]
+    return [([R@p + t for p in q[0]], *q[1:4], *[R@n for n in q[4:]]) for q in load(name, colore)]
 
 def solid(a, b, color, R=np.eye(3), t=np.zeros(3)):
     tex = np.zeros((1,1,4), np.uint8); tex[0,0] = (*color, 255)
@@ -65,13 +74,17 @@ def render(cam, quads, bg=(21,21,23), ground=None):
     img = np.zeros((cam.H, cam.W, 3), np.uint8); img[:] = bg
     if ground: ground(img, cam)
     z = np.full((cam.H, cam.W), 1e9)
-    for pts, (u0,v0,u1,v1), sh, tex in quads:
+    for pts, (u0,v0,u1,v1), sh, tex, *verso in quads:
+        if verso and np.dot(verso[0], cam.M[2]) >= 0: continue
         P0, P1, P2 = [cam.project(p) for p in pts]
         e1, e2 = P1-P0, P2-P0
         if sh is None:
             nw = np.cross(pts[1]-pts[0], pts[2]-pts[0]); nw = nw/(np.linalg.norm(nw)+1e-12)
             if np.dot(nw, cam.M[2]) > 0: nw = -nw
-            sh = .66 + .38*max(0, float(np.dot(nw, LIGHT)))
+            if MC:      # la luce che Minecraft da' alle entita'
+                sh = min(1.0, .4 + .6*sum(max(0.0, float(np.dot(nw, l))) for l in LUCI_MC))
+            else:
+                sh = .66 + .38*max(0, float(np.dot(nw, LIGHT)))
         det = e1[0]*e2[1] - e1[1]*e2[0]
         if abs(det) < 1e-6: continue
         P3 = P1 + e2

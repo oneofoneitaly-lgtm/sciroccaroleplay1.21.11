@@ -197,7 +197,7 @@ PROFILI = {
         toppe=[(1.0, 13.4, 15.0, 44.0)], scuri=["ManufacturerPlateA_Material"],
         # nello stesso materiale ci sono stemma, scritte e le strisce tricolori: restano solo le strisce
         uv_via={"BadgeA_Material": lambda u, v: ((u < .52) & (v < .53)) | (v > .655) | ((u > .55) & (v > .19) & (v < .525))},
-        tinte={}, cerchi={}),
+        tinte={}, cerchi={"Wheel3A_Material": (2.2, 34)}),
 }
 
 
@@ -741,7 +741,7 @@ def componi(pezzi, pivot, gruppo="Body", vernice=True):
 
 
 # ------------------------------------------------------------------ auto completa
-def converti(path):
+def converti(path, grezzo=False):
     """-> dict con corpo, ruota, misure."""
     m, mats, nomi, extra = carica(path)
     titolo = extra.get("title", "")
@@ -804,6 +804,10 @@ def converti(path):
         # la carrozzeria resta tutta (un triangolo sottile scartato diventava un buco): si sfoltisce solo l'abitacolo
         vis = visibili(corpo, mats, TEX, alfa[corpo.mat] < 255) | ~interno_c
         corpo, interno_c = corpo.parte(vis), interno_c[vis]
+        if grezzo:
+            aperto = corpo.mat != cerca("windows1")
+            vetri_mesh = corpo.parte(~aperto)
+            corpo, interno_c = corpo.parte(aperto), interno_c[aperto]
     else:
         pezzo_via = np.array([any(s in n for s in prof.get("via_pezzi", ())) for n in nomi])
         via = np.isin(m.mat, [i for i, x in enumerate(mats) if x["nome"].endswith(tuple(prof["via"]))])
@@ -820,10 +824,28 @@ def converti(path):
         toccati = np.zeros(vid.max()+1, bool); toccati[vid[tieni & np.isin(tutto.mat, vernice[0])]] = True
         tieni |= toccati[vid].any(1) & np.isin(tutto.mat, vernice[0]) & fuori_v
         corpo, interno_c = tutto.parte(tieni), ~fuori_v[tieni]
+        vetri_mesh = tutto.parte(vetro)
     print("triangoli visibili", len(corpo.V), "di cui abitacolo", int(interno_c.sum()))
 
     gruppi = []
     solido = alfa[corpo.mat] == 255
+    if grezzo:                              # liscio.py: servono solo le mesh ripulite
+        linee = fughe(corpo, nomi) if rs3 else fughe(corpo, nomi, vernice[0])
+        c = centri[max(range(len(centri)), key=lambda i: centri[i][0] + centri[i][2])]
+        r = m.parte(ruota_t & (np.linalg.norm(m.V.mean(1) - c, axis=1) < R*1.3))
+        r = Mesh(r.V - c, r.uv, r.N, r.mat, r.pezzo)
+        fuori = r.parte(r.V.mean(1)[:, 0] > -.25)
+        s = np.array([-1, 1, 1])
+        ruota = Mesh.unisci(fuori, Mesh(fuori.V*s, fuori.uv, fuori.N*s, fuori.mat, fuori.pezzo))
+        TEXr = TEX.copy()
+        for i, x in enumerate(mats):
+            for suff, (k, piu) in ({"wheel1": (1.9, 62)} if rs3 else prof["cerchi"]).items():
+                if x["nome"].endswith(suff):
+                    TEXr[i, ..., :3] = np.clip(TEXr[i, ..., :3].astype(float)*k + piu, 0, 255).astype(np.uint8)
+        ruota = ruota.parte(visibili(ruota, mats, TEXr, np.zeros(len(ruota.V), bool)))
+        P3 = m.V.reshape(-1, 3)
+        return {"vetri_mesh": vetri_mesh, "corpo_mesh": corpo, "interno": interno_c, "mats": mats, "TEX": TEX, "TEXr": TEXr, "vernice": vernice,
+                "linee": linee, "ruota_mesh": ruota, "R": R, "centri": centri, "misure": np.ptp(P3, axis=0), "extra": extra}
     stemma = np.zeros(len(corpo.V), bool)
     for comp, n_, p0_ in (stemmi(corpo, [cerca("badges1"), cerca("misc1")], cerca("ext1")) if rs3 else []):
         stemma[comp] = True
@@ -901,6 +923,9 @@ def scrivi(nome, img, parti, colore=None):
         facce = {"south": {"uv": [u0, v0, u1, v1], "texture": "#t"}, "north": {"uv": [u1, v0, u0, v1], "texture": "#t"}}
         if p["tinto"]:
             for f in facce.values(): f["tintindex"] = 0
+        if "dentro" in p:                      # t x v guarda fuori: la faccia "south" e' quella interna
+            a0, b0, a1, b1 = [round(float(v*s), 5) for v in p["dentro"]]
+            facce["south"] = {"uv": [a0, b0, a1, b1], "texture": "#t"}
         els.append({"from": p["from"], "to": p["to"], "rotation": {"origin": p["origin"], "x": rx, "y": ry, "z": rz},
                     "faces": facce})
     Image.fromarray(img).save(f"{root}/textures/item/{nome}.png", optimize=True)

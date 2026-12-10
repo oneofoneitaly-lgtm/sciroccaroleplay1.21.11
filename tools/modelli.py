@@ -336,9 +336,10 @@ def main(only=()):
 def da_glb(vid, nome, cat, prezzo, s, build):
     """pack e righe di veicoli.yml per un'auto convertita dal GLB."""
     import glbauto
+    import liscio
     cache = f"{ROOT}/modelli3d/{vid}.json"
     if build:
-        d = glbauto.converti(f"{ROOT}/modelli3d/{vid}.glb")
+        d = liscio.converti(f"{ROOT}/modelli3d/{vid}.glb")
         dati = {"colore": glbauto.salva(vid, d), "R": float(d["R"]), "pivot": float(d["pivot"]),
                 "misure": [float(x) for x in d["misure"]], "centri": [[float(x) for x in c] for c in d["centri"]]}
         json.dump(dati, open(cache, "w"))
