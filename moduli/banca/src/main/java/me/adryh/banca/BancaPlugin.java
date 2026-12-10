@@ -1,6 +1,7 @@
 package me.adryh.banca;
 
 import me.adryh.base.BasePlugin;
+import me.adryh.base.Menu;
 import me.adryh.base.Oggetti;
 import me.adryh.base.Scelte;
 import me.adryh.base.Testo;
@@ -44,6 +45,7 @@ public final class BancaPlugin extends JavaPlugin implements Listener {
 
     @Override
     public void onEnable() {
+        saveDefaultConfig();
         base = BasePlugin.get();
         carte = new Carte(this);
         atm = new Atm(base, carte);
@@ -57,11 +59,13 @@ public final class BancaPlugin extends JavaPlugin implements Listener {
 
     private ItemStack carta(Player p) {
         UUID id = p.getUniqueId();
-        ItemStack item = Oggetti.attrezzo("carta", Testo.t("carta di credito", Testo.AZZURRO),
+        Tipo tipo = Tipo.da(carte.tipo(id));
+        ItemStack item = Oggetti.attrezzo("carta", Testo.t("carta " + tipo.id, tipo.colore),
                 Testo.t("intestata a ", Testo.GRIGIO).append(Testo.n(p.getName(), NamedTextColor.WHITE)),
                 Testo.n(carte.numero(id), Testo.GRIGIO),
                 Testo.t("click destro su un atm", Testo.VERDE));
         ItemMeta m = item.getItemMeta();
+        m.setItemModel(new NamespacedKey("rp", tipo.modello));
         m.getPersistentDataContainer().set(titolare, PersistentDataType.STRING, id.toString());
         m.getPersistentDataContainer().set(serie, PersistentDataType.INTEGER, carte.serie(id));
         item.setItemMeta(m);
@@ -71,7 +75,7 @@ public final class BancaPlugin extends JavaPlugin implements Listener {
     private ItemStack contratto(Player p, String banchiere) {
         UUID id = p.getUniqueId();
         return Oggetti.icona("contratto", Testo.t("contratto con la banca", Testo.ORO),
-                Testo.t("banca scirocca - conto corrente", Testo.GRIGIO),
+                Testo.t("banca scirocca - conto " + carte.tipo(id), Tipo.da(carte.tipo(id)).colore),
                 Testo.t("intestatario: ", Testo.GRIGIO).append(Testo.n(p.getName(), NamedTextColor.WHITE)),
                 Testo.t("carta: ", Testo.GRIGIO).append(Testo.n(carte.numero(id), NamedTextColor.WHITE)),
                 Testo.t("pin: ", Testo.GRIGIO).append(Testo.n(carte.pin(id), Testo.ORO)),
@@ -80,8 +84,8 @@ public final class BancaPlugin extends JavaPlugin implements Listener {
     }
 
     /** Apre (o rinnova) il conto: nuova carta, nuovo PIN e contratto. */
-    private void consegna(Player p, String banchiere) {
-        carte.nuova(p.getUniqueId());
+    private void consegna(Player p, String banchiere, Tipo tipo) {
+        carte.nuova(p.getUniqueId(), tipo.id);
         for (ItemStack item : List.of(carta(p), contratto(p, banchiere))) {
             p.getInventory().addItem(item).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
         }
@@ -98,7 +102,7 @@ public final class BancaPlugin extends JavaPlugin implements Listener {
         Player p = e.getPlayer();
         if (carte.esiste(p.getUniqueId())) return;
         getServer().getScheduler().runTaskLater(this, () -> {
-            if (p.isOnline() && !carte.esiste(p.getUniqueId())) consegna(p, "primo accesso");
+            if (p.isOnline() && !carte.esiste(p.getUniqueId())) consegna(p, "primo accesso", Tipo.BASE);
         }, 50L);
     }
 
@@ -108,17 +112,45 @@ public final class BancaPlugin extends JavaPlugin implements Listener {
         return p.hasPermission("scirocca.admin") || base.fa(p, "banca");
     }
 
+    private int prezzo(Tipo t) {
+        return Math.max(0, getConfig().getInt("conti." + t.id, t.prezzo));
+    }
+
+    /** Il cliente sceglie il conto tra quattro schede, poi firma il contratto e paga. */
     private void proponi(Player banchiere, Player cliente) {
+        Menu m = new Menu("conto", "");
+        Tipo[] tipi = Tipo.values();
+        for (int i = 0; i < tipi.length; i++) {
+            Tipo t = tipi[i];
+            Component nome = Testo.t("conto " + t.id, t.colore);
+            Component costo = Testo.t("costo: ", Testo.GRIGIO).append(Testo.n(Testo.euro(prezzo(t)), Testo.ORO));
+            List<Integer> caselle = m.zona("s" + i);
+            for (int k = 0; k < caselle.size(); k++) {
+                ItemStack icona = k == 4 ? Oggetti.icona("grande_" + t.modello, nome, costo) : Oggetti.vuoto(nome, costo);
+                m.metti(caselle.get(k), icona, c -> firma(banchiere, cliente, t));
+            }
+        }
+        banchiere.sendMessage(Testo.msg(cliente.getName() + " sta scegliendo il conto", Testo.VERDE));
+        m.apri(cliente);
+    }
+
+    private void firma(Player banchiere, Player cliente, Tipo t) {
+        int costo = prezzo(t);
         List<Component> righe = List.of(
                 Testo.t("conto con carta di credito e pin", Testo.GRIGIO),
+                Testo.t("costo: ", Testo.GRIGIO).append(Testo.n(Testo.euro(costo), Testo.ORO))
+                        .append(Testo.t(" dal tuo conto", Testo.GRIGIO)),
                 Testo.t("le carte di prima non valgono piu'", Testo.GRIGIO),
                 Testo.t("banchiere: ", Testo.GRIGIO).append(Testo.n(banchiere.getName(), NamedTextColor.WHITE)));
-        banchiere.sendMessage(Testo.msg("contratto mostrato a " + cliente.getName(), Testo.VERDE));
-        Scelte.conferma(cliente, "contratto", "contratto", Testo.t("contratto con la banca", Testo.ORO), righe,
-                "firma il contratto", () -> {
-                    consegna(cliente, banchiere.getName());
+        Scelte.conferma(cliente, "contratto", "contratto", Testo.t("contratto conto " + t.id, t.colore), righe,
+                "firma e paga " + Testo.euro(costo), () -> {
+                    if (costo > 0 && !base.banca().preleva(cliente.getUniqueId(), costo)) {
+                        cliente.sendMessage(Testo.msg("non hai abbastanza soldi in banca", Testo.ROSSO));
+                        return;
+                    }
+                    consegna(cliente, banchiere.getName(), t);
                     if (banchiere.isOnline()) {
-                        banchiere.sendMessage(Testo.msg(cliente.getName() + " ha firmato", Testo.VERDE));
+                        banchiere.sendMessage(Testo.msg(cliente.getName() + " ha aperto il conto " + t.id, Testo.VERDE));
                     }
                 });
     }

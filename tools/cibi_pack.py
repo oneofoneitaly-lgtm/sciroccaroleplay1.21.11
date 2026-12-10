@@ -126,7 +126,9 @@ MODELLI = {f.__name__: f for f in (hamburger, pizza, hotdog, taco, cola, arancia
 SCHEDE = {"cibo": ("IL TUO CIBO PREFERITO", [("hamburger", "BURGER", (224, 120, 48)), ("pizza", "PIZZA", (206, 66, 56)),
                                              ("hotdog", "HOT DOG", (214, 160, 40)), ("taco", "TACO", (86, 160, 66))]),
           "bevanda": ("LA TUA BEVANDA", [("acqua", "ACQUA", (48, 130, 220)), ("cola", "COLA", (186, 40, 48)),
-                                         ("aranciata", "ARANCIA", (232, 126, 30)), ("caffe", "CAFFE'", (130, 86, 56))])}
+                                         ("aranciata", "ARANCIA", (232, 126, 30)), ("caffe", "CAFFE'", (130, 86, 56))]),
+          "conto": ("SCEGLI IL TUO CONTO", [("carta", "BASE", (40, 100, 200)), ("carta_plus", "PLUS", (20, 140, 124)),
+                                            ("carta_gold", "GOLD", (196, 146, 36)), ("carta_platino", "PLATINO", (104, 112, 130))])}
 ANGOLI = [(25, 17), (97, 17), (25, 71), (97, 71)]          # schede 54x54 (3x3 caselle)
 
 

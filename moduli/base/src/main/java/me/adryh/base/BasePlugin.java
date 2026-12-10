@@ -56,6 +56,7 @@ public final class BasePlugin extends JavaPlugin implements Listener {
             saveConfig();
         }
         contanti = new Contanti(this);
+        getServer().getPluginManager().registerEvents(contanti, this);
         sete = new Sete(this);
         getServer().getPluginManager().registerEvents(sete, this);
         preferiti = new Preferiti(this);
@@ -259,10 +260,10 @@ public final class BasePlugin extends JavaPlugin implements Listener {
                 if (a.length == 0) {
                     p.sendMessage(Testo.msg("contanti: ", NamedTextColor.WHITE)
                             .append(Testo.n(Testo.euro(contanti.saldo(p.getUniqueId())), Testo.ORO)));
-                } else if (t == null || t.equals(p) || v < 0.01 || !Scelte.vicini(p, t)) {
-                    p.sendMessage(Testo.msg("uso: /contanti <giocatore vicino> <euro>", Testo.GRIGIO));
+                } else if (t == null || t.equals(p) || v < 5 || v % 5 != 0 || !Scelte.vicini(p, t)) {
+                    p.sendMessage(Testo.msg("uso: /contanti <giocatore vicino> <euro a multipli di 5>", Testo.GRIGIO));
                 } else if (!contanti.togli(p.getUniqueId(), v)) {
-                    p.sendMessage(Testo.msg("contanti insufficienti", Testo.ROSSO));
+                    p.sendMessage(Testo.msg("servono banconote a sufficienza (multipli di 5)", Testo.ROSSO));
                 } else {
                     contanti.aggiungi(t.getUniqueId(), v);
                     p.sendMessage(Testo.msg("hai dato a " + t.getName() + " ", Testo.VERDE).append(Testo.n(Testo.euro(v), Testo.ORO)));

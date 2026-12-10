@@ -84,7 +84,7 @@ def sfondo(nome):
         etichetta("BANCA SCIROCCA", 61, 20)
     else:
         righe = {"atm_pin": ("INSERIRE PIN", "POI PREMI O"), "atm_nuovo": ("NUOVO PIN", "4 CIFRE E POI O"),
-                 "atm_preleva": ("PRELIEVO", "SCRIVI E PREMI O"), "atm_deposita": ("DEPOSITO", "SCRIVI E PREMI O")}[nome]
+                 "atm_preleva": ("PRELIEVO", "MULTIPLI DI 5"), "atm_deposita": ("DEPOSITO", "MULTIPLI DI 5")}[nome]
         etichetta(righe[0], 61, 50)
         _testo(img, righe[1], 61, 70, SCRITTA)
     return img.resize((352, 444), Image.NEAREST)
@@ -120,27 +120,62 @@ def display():
 
 
 # ------------------------------------------------------------------ oggetti in 3D
-def carta():
+# sfondo, fascia, banda in rilievo e scritta del tipo di conto
+CARTE = {"carta": ((28, 74, 168), (40, 108, 214), (120, 180, 255), "BASE"),
+         "carta_plus": ((12, 110, 100), (24, 156, 136), (126, 232, 206), "PLUS"),
+         "carta_gold": ((164, 116, 24), (214, 164, 46), (255, 226, 130), "GOLD"),
+         "carta_platino": ((52, 56, 70), (122, 130, 146), (222, 228, 238), "PLATINO")}
+
+
+def carta(tipo="carta"):
+    fondo, fascia, luce, scritta = CARTE[tipo]
     m = sp.Cubi()
     d = m.d
-    # faccia davanti disegnata (48x30 pixel di texture)
-    d.rectangle([0, 0, 47, 29], fill=(28, 74, 168, 255))
-    d.polygon([(26, 0), (47, 0), (47, 29), (12, 29)], fill=(40, 108, 214, 255))
-    d.rectangle([0, 0, 47, 1], fill=(120, 180, 255, 255))
+    d.rectangle([0, 0, 47, 29], fill=fondo + (255,))                    # davanti, 48x30
+    d.polygon([(26, 0), (47, 0), (47, 29), (12, 29)], fill=fascia + (255,))
+    d.rectangle([0, 0, 47, 1], fill=luce + (255,))
     _testo(m.tex, "SCIROCCA", 24, 1, (255, 255, 255))
     d.rectangle([4, 10, 12, 16], fill=(236, 190, 70, 255), outline=(150, 108, 30, 255))
     d.line([4, 13, 12, 13], fill=(150, 108, 30, 255)); d.line([8, 10, 8, 16], fill=(150, 108, 30, 255))
     for g in range(4):
         for i in range(4):
-            d.point((4 + g * 11 + i * 2, 21), fill=(236, 242, 255, 255)); d.point((4 + g * 11 + i * 2, 22), fill=(236, 242, 255, 255))
-    d.rectangle([4, 25, 20, 26], fill=(190, 214, 255, 255))
-    d.ellipse([33, 22, 39, 28], fill=(240, 90, 40, 255)); d.ellipse([37, 22, 43, 28], fill=(255, 180, 40, 255))
-    # retro con banda magnetica
-    d.rectangle([48, 0, 95, 29], fill=(34, 86, 184, 255))
+            d.rectangle([4 + g * 11 + i * 2, 18, 4 + g * 11 + i * 2, 19], fill=(236, 242, 255, 255))
+    _testo(m.tex, scritta, 4 + (sum(I.larghezza(c) for c in scritta) - 1) // 2, 20, (255, 255, 255))
+    d.rectangle([48, 0, 95, 29], fill=fascia + (255,))                  # retro con banda magnetica
     d.rectangle([48, 4, 95, 10], fill=(16, 18, 26, 255))
     d.rectangle([52, 15, 80, 20], fill=(232, 236, 244, 255))
-    m.box((1, 3.5, 7.7), (15, 12.5, 8.3), (28, 74, 168), south=(0, 0, 48, 30), north=(48, 0, 96, 30))
-    m.box((2.6, 7.1, 8.3), (4.9, 8.9, 8.5), (236, 190, 70))         # chip in rilievo
+    m.box((1, 3.5, 7.7), (15, 12.5, 8.3), fondo, south=(0, 0, 48, 30), north=(48, 0, 96, 30))
+    m.box((2.6, 7.1, 8.3), (4.9, 8.9, 8.5), (236, 190, 70))
+    return m
+
+
+# colori che aiutano a riconoscerle; il disegno e' tutto di Scirocca (sole, palma, mare)
+TAGLI = {5: (124, 136, 150), 10: (196, 66, 66), 20: (50, 112, 196), 50: (222, 130, 36), 100: (58, 150, 82),
+         200: (200, 168, 40), 500: (134, 78, 168)}
+
+
+def banconota(taglio):
+    col = TAGLI[taglio]
+    m = sp.Cubi()
+    d = m.d
+    chiaro_ = sp.chiaro(col, .55)
+    d.rectangle([0, 0, 55, 29], fill=col + (255,))
+    d.rectangle([2, 2, 53, 27], fill=chiaro_ + (255,))
+    d.rectangle([3, 22, 52, 26], fill=sp.chiaro(col, .3) + (255,))                   # mare
+    for x in range(4, 50, 6):
+        d.line([x, 24, x + 2, 24], fill=chiaro_ + (255,))
+    d.ellipse([3, 4, 9, 10], fill=sp.chiaro(col, .15) + (255,))                     # sole
+    d.rectangle([49, 11, 49, 22], fill=col + (255,))                                # palma
+    for dx, dy in ((-4, 2), (-3, -2), (0, -4), (3, -2), (3, 2)):
+        d.line([49, 11, 49 + dx, 11 + dy], fill=col + (255,))
+    scuro_ = tuple(int(v * .45) for v in col)
+    _testo(m.tex, str(taglio), 27, 1, scuro_, 2)
+    _testo(m.tex, "EURO", 27, 15, scuro_)
+    d.rectangle([0, 32, 55, 61], fill=col + (255,))                                  # retro
+    d.rectangle([2, 34, 53, 59], fill=chiaro_ + (255,))
+    _testo(m.tex, str(taglio), 27, 34, scuro_, 2)
+    _testo(m.tex, "SCIROCCA", 27, 48, scuro_)
+    m.box((.5, 4, 7.85), (15.5, 12, 8.15), col, south=(0, 0, 56, 30), north=(0, 32, 56, 62))
     return m
 
 
@@ -222,4 +257,6 @@ def cassa():
     return m
 
 
-MODELLI = {"carta": carta, "contratto": contratto, "atm": atm, "cassa": cassa}
+MODELLI = {"contratto": contratto, "atm": atm, "cassa": cassa,
+           **{t: (lambda t=t: carta(t)) for t in CARTE},
+           **{f"euro_{v}": (lambda v=v: banconota(v)) for v in TAGLI}}

@@ -140,10 +140,15 @@ final class Atm {
         Component nome = Testo.t((preleva ? "saldo: " : "contanti in tasca: ") + Testo.euro(disponibile), Testo.ORO);
         digita(p, preleva ? "atm_preleva" : "atm_deposita", 7, false, nome, scritto -> {
             int euro = Integer.parseInt(scritto);
+            if (euro % 5 != 0 || preleva && euro > 10_000) {
+                suono(p, false);
+                p.sendMessage(Testo.msg(euro % 5 != 0 ? "solo multipli di 5" : "massimo 10.000 euro a prelievo", Testo.ROSSO));
+                return;
+            }
             boolean fatto = preleva ? base.banca().preleva(titolare, euro) : base.contanti().togli(p.getUniqueId(), euro);
             if (!fatto) {
                 suono(p, false);
-                p.sendMessage(Testo.msg(preleva ? "saldo insufficiente" : "non hai abbastanza contanti", Testo.ROSSO));
+                p.sendMessage(Testo.msg(preleva ? "saldo insufficiente" : "non hai abbastanza banconote", Testo.ROSSO));
                 return;
             }
             if (preleva) base.contanti().aggiungi(p.getUniqueId(), euro);

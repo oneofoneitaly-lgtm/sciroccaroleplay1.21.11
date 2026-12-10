@@ -26,13 +26,18 @@ final class Carte {
     }
 
     /** Nuova carta con PIN a caso: quella di prima non vale piu'. */
-    void nuova(UUID chi) {
+    String tipo(UUID chi) {
+        return dati.getString(chi + ".tipo", "base");
+    }
+
+    void nuova(UUID chi, String tipo) {
         ThreadLocalRandom caso = ThreadLocalRandom.current();
         String k = chi.toString();
         dati.set(k + ".serie", serie(chi) + 1);
         dati.set(k + ".pin", String.format("%04d", caso.nextInt(10000)));
         dati.set(k + ".numero", String.format("5200 %04d %04d %04d", caso.nextInt(10000), caso.nextInt(10000), caso.nextInt(10000)));
         dati.set(k + ".bloccata", false);
+        dati.set(k + ".tipo", tipo);
         salva();
     }
 

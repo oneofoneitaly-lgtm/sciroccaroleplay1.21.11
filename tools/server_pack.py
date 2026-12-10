@@ -45,7 +45,7 @@ MENU = {
                    servizio=[39, 40, 41], stato=[37], chiudi=[49]),
 }
 # scelta del cibo e della bevanda preferiti: quattro schede 3x3
-for _nome in ("cibo", "bevanda"):
+for _nome in ("cibo", "bevanda", "conto"):
     MENU[_nome] = dict(righe=6, **{f"s{i}": [r * 9 + c for r in range(r0, r0 + 3) for c in range(c0, c0 + 3)]
                                    for i, (r0, c0) in enumerate(((0, 1), (0, 5), (3, 1), (3, 5)))})
 # l'ATM: tastierino a destra (1-9, X, 0, O) e display in alto a destra
@@ -138,7 +138,7 @@ def sfondo(nome):
     if nome.startswith("atm_"):
         import banca_pack
         return banca_pack.sfondo(nome)
-    if nome in ("cibo", "bevanda"):
+    if nome in ("cibo", "bevanda", "conto"):
         import cibi_pack
         return cibi_pack.sfondo(nome)
     m = MENU[nome]; righe = m["righe"]; H = 114 + 18 * righe

@@ -1,0 +1,6 @@
+# prezzo per aprire ogni conto (tolto dal saldo in banca del cliente)
+conti:
+  base: 50
+  plus: 250
+  gold: 1000
+  platino: 5000
