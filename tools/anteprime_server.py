@@ -5,10 +5,20 @@ import server_pack as sp
 from server_pack import MENU, RP
 from render import font, render, Cam, Ry, solid, instance
 from anteprime import OUT, CFG, vehicle
+from pompa import FONT
 
 S = 4
 ORO, VERDE, ROSSO, AZZ, GRI, BIA = (255, 210, 63), (98, 222, 134), (255, 92, 95), (63, 193, 255), (169, 178, 196), (255, 255, 255)
+EXTRA = {"?": "###.|...#|..#.|.#..|.#..|....|.#..", "'": "#|#|.|.|.|.|.", ":": ".|#|.|.|#|.|.", "-": "...|...|...|###|...|...|...",
+         "+": "...|...|.#.|###|.#.|...|...", "_": "....|....|....|....|....|....|####", "#": ".#.#.|#####|.#.#.|.#.#.|#####|.#.#.|.....",
+         "(": ".#|#.|#.|#.|#.|#.|.#", ")": "#.|.#|.#|.#|.#|.#|#.", "J": "..###|...#.|...#.|...#.|#..#.|#..#.|.##..",
+         "Q": ".###.|#...#|#...#|#...#|#.#.#|#..#.|.##.#", "W": "#...#|#...#|#...#|#.#.#|#.#.#|##.##|#...#",
+         "X": "#...#|.#.#.|..#..|..#..|..#..|.#.#.|#...#", "Y": "#...#|.#.#.|..#..|..#..|..#..|..#..|..#.."}
+BASSE = {"M": "#...#|##.##|#.#.#|#...#|#...#", "V": "#...#|#...#|#...#|.#.#.|..#..", "K": "#..#|#.#.|##..|#.#.|#..#"}
 PICCOLE = dict(zip("abcdefghijklmnopqrstuvwxyz", "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡxʏᴢ"))
+
+
+INVERSE = {v: k for k, v in PICCOLE.items() if v != k}
 
 
 def sc(t):
@@ -44,6 +54,34 @@ def testa(seme):
     return img
 
 
+def pixel(d, x, y, testo, colore, k, ombra=True):
+    """testo a pixel come quello di Minecraft (maiuscole piene, minuscole in maiuscoletto)."""
+    for giro in ((1, 0) if ombra else (0,)):
+        cx = x + giro * k
+        for ch in testo:
+            c = INVERSE.get(ch, ch)
+            alto = 7
+            piccola = ch in INVERSE or c.islower()
+            c = c.upper()
+            glifo = FONT.get(c) or EXTRA.get(c) or EXTRA["?"]
+            righe = glifo.split("|")
+            if piccola:
+                righe = BASSE[c].split("|") if c in BASSE else [righe[i] for i in (0, 2, 3, 4, 6)]
+                alto = 5
+            col = tuple(v // 4 for v in colore) if giro else colore
+            for j, r in enumerate(righe):
+                for i, b in enumerate(r):
+                    if b == "#":
+                        px, py = cx + i * k, y + giro * k + (7 - alto + j) * k
+                        d.rectangle([px, py, px + k - 1, py + k - 1], fill=col)
+            cx += (len(righe[0]) + 1) * k
+    return (cx - x) - giro * k
+
+
+def largo_pixel(testo, k):
+    return pixel(ImageDraw.Draw(Image.new("RGB", (1, 1))), 0, 0, testo, (0, 0, 0), k, False)
+
+
 def menu(nome, titolo, cose, mouse=None, suggerimento=None, mano=("pos",)):
     """cose = [(casella, 'nome icona' | immagine, scala)]"""
     pezzi = [Image.open(f"{RP}/textures/gui/{nome}_{i}.png").convert("RGBA") for i in range(4)]
@@ -71,19 +109,19 @@ def menu(nome, titolo, cose, mouse=None, suggerimento=None, mano=("pos",)):
         pezzo = sp.rendi(sp.MODELLI[cosa](), 64, 64, 24, 14) if cosa in sp.MODELLI else icona(cosa)
         metti(16 + 18 * i, 18 * righe + 96, pezzo, 1.0)
     d = ImageDraw.Draw(img)
-    scritta(d, (8 * S, 5 * S), sc(titolo), BIA)
-    d.text((8 * S, (18 * righe + 19.2) * S), "Inventario", font=font(8 * S - 4), fill=(52, 52, 58))
+    pixel(d, 8 * S, 6 * S, sc(titolo), (64, 64, 64), S, False)
+    pixel(d, 8 * S, (18 * righe + 20) * S, "Inventario".replace("nventario", sc("nventario")), (64, 64, 64), S, False)
     if suggerimento:
         casella = mouse
         cx, cy = sp.centro_casella(casella)
-        f = font(8 * S - 6)
-        w = int(max(d.textlength(t, font=f) for t, _ in suggerimento)) + 8 * S
+        k = S - 1
+        w = max(largo_pixel(t, k) for t, _ in suggerimento) + 8 * S
         h = len(suggerimento) * 10 * S + 4 * S
         x = int(min(cx * S + 6 * S, W - w - 2 * S)); y = int(min(cy * S - 4 * S, H - h - 2 * S))
         d.rectangle([x, y, x + w, y + h], fill=(18, 6, 28, 255))
         d.rectangle([x + S, y + S, x + w - S, y + h - S], outline=(80, 20, 190), width=S)
         for i, (t, c) in enumerate(suggerimento):
-            scritta(d, (x + 4 * S, y + 3 * S + i * 10 * S), t, c, 8 * S - 6)
+            pixel(d, x + 4 * S, y + 3 * S + i * 10 * S, t, c, k)
         mx, my = cx * S, cy * S
         d.polygon([(mx, my), (mx, my + 11 * S), (mx + 3 * S, my + 8 * S), (mx + 8 * S, my + 8 * S)], fill=BIA, outline=(0, 0, 0))
     return img
