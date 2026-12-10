@@ -4,7 +4,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,7 +11,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /** documenti.yml: anagrafiche ed espulsioni. */
 final class Archivio {
     private final File file;
-    private final Map<UUID, Persona> persone = new HashMap<>();
+    private final Map<UUID, Persona> persone = new ConcurrentHashMap<>();
     /** Letto anche dal thread del login. */
     final Map<UUID, Long> espulsi = new ConcurrentHashMap<>();
 

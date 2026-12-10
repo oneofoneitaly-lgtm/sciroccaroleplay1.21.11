@@ -1,5 +1,6 @@
 package me.adryh.documenti;
 
+import me.adryh.base.Anagrafe;
 import me.adryh.base.BasePlugin;
 import me.adryh.base.Menu;
 import me.adryh.base.Oggetti;
@@ -28,6 +29,7 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -43,7 +45,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Carta d'identita', passaporto, visto, controlli di polizia e governo - @Adryh01 */
-public final class DocumentiPlugin extends JavaPlugin implements Listener {
+public final class DocumentiPlugin extends JavaPlugin implements Listener, Anagrafe {
     private static final long GIORNO = 24L * 60 * 60 * 1000, MINUTO = 60_000;
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
             .withZone(ZoneId.of("Europe/Rome"));
@@ -68,6 +70,7 @@ public final class DocumentiPlugin extends JavaPlugin implements Listener {
         archivio = new Archivio(new File(getDataFolder(), "documenti.yml"));
         registrazione = new Registrazione(this);
         interazioni = new Interazioni(this, base);
+        getServer().getServicesManager().register(Anagrafe.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(registrazione, this);
         getServer().getPluginManager().registerEvents(interazioni, this);
@@ -78,6 +81,12 @@ public final class DocumentiPlugin extends JavaPlugin implements Listener {
     public void onDisable() {
         if (interazioni != null) interazioni.spegni();
         if (registrazione != null) registrazione.spegni();
+    }
+
+    @Override
+    public String[] dati(UUID chi) {
+        Persona x = archivio.di(chi);
+        return x == null ? null : new String[]{x.completo(), x.sesso};
     }
 
     static Component riga(String cosa, String valore) {

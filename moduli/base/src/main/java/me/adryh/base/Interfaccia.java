@@ -80,15 +80,21 @@ final class Interfaccia implements Listener {
         if (t != null && t.getName().startsWith("sc")) t.removeEntry(e.getPlayer().getName());
     }
 
-    /** In chat: targhetta, nome, messaggio. */
+    /** In chat: targhetta, nome e cognome dei documenti, sesso, messaggio. Il nick si vede passandoci sopra. */
     @EventHandler(ignoreCancelled = true)
     public void onChat(AsyncChatEvent e) {
         if (!base.getConfig().getBoolean("tag.chat", true)) return;
         Team t = squadre().getEntryTeam(e.getPlayer().getName());
-        if (t == null || !t.getName().startsWith("sc")) return;
-        Component targa = t.prefix();
+        Component targa = t != null && t.getName().startsWith("sc") ? t.prefix() : Component.empty();
+        Anagrafe anagrafe = base.getServer().getServicesManager().load(Anagrafe.class);
+        String[] dati = anagrafe == null ? null : anagrafe.dati(e.getPlayer().getUniqueId());
+        String nick = e.getPlayer().getName();
+        Component chiParla = dati == null ? Component.text(nick, NamedTextColor.WHITE)
+                : Component.text().append(Component.text(dati[0], NamedTextColor.WHITE))
+                        .append(Component.text(" [" + dati[1] + "]", "F".equals(dati[1]) ? TextColor.color(0xFF8AC4) : Testo.AZZURRO))
+                        .build().hoverEvent(Testo.n(nick, Testo.GRIGIO));
         e.renderer((da, nome, messaggio, chi) -> Component.text().append(targa)
-                .append(Component.text(da.getName(), NamedTextColor.WHITE))
+                .append(chiParla)
                 .append(Component.text(" » ", Testo.GRIGIO))
                 .append(messaggio.colorIfAbsent(NamedTextColor.WHITE)).build());
     }
