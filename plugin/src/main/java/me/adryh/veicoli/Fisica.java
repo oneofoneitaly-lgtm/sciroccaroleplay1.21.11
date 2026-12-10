@@ -21,7 +21,9 @@ public final class Fisica {
     /** 1 blocco = 1 metro, 20 tick al secondo: km/h -> blocchi per tick. */
     public static final double KMH = 1.0 / 72.0;
     /** Aderenza e frenata in blocchi/tick^2 (0.025 = 1 g). */
-    private static final double GRIP = 0.036, FRENO = 0.028;
+    private static final double GRIP = 0.052, FRENO = 0.028;
+    /** Quanto sterzano in piu' rispetto al valore "sterzo" di veicoli.yml. */
+    private static final double AGILITA = 1.35;
 
     /** Accelerazione (blocchi/tick^2) che porta da 0 a 100 km/h in "scatto" secondi con la curva usata in tick(). */
     public static double accelerazione(double kmh, double scatto) {
@@ -68,9 +70,9 @@ public final class Fisica {
 
         double ratio = Math.min(1, Math.abs(vf) / maxSpeed);
         double input = (d ? 1 : 0) - (a ? 1 : 0);
-        double target = input * maxSteer * (space ? 1.0 : 1.0 - 0.65 * ratio);
+        double target = input * maxSteer * AGILITA * (space ? 1.0 : 1.0 - 0.5 * ratio);
         // il volante gira piano quando si sterza e torna dritto un po' piu' in fretta
-        double passo = Math.abs(target) > Math.abs(steer) && target * steer >= 0 ? 2.5 : 4.5;
+        double passo = Math.abs(target) > Math.abs(steer) && target * steer >= 0 ? 4.5 : 7;
         steer += clamp(target - steer, -passo, passo);
 
         // in derapata conta la velocita' totale, non solo quella lungo il muso
@@ -80,7 +82,7 @@ public final class Fisica {
         double yawRate = giro / wheelBase * Math.tan(Math.toRadians(steer));   // modello a bicicletta
         if (space) yawRate *= 1.2;
         // oltre il limite delle gomme la curva si allarga (sottosterzo), come un'auto vera
-        double limite = Math.min(Math.toRadians(space ? 5 : 6), GRIP * aderenza * (space ? 1.8 : 1) / Math.max(0.01, Math.abs(giro)));
+        double limite = Math.min(Math.toRadians(space ? 7 : 8.5), GRIP * aderenza * (space ? 1.8 : 1) / Math.max(0.01, Math.abs(giro)));
         yawRate = clamp(yawRate, -limite, limite);
         imbardata += (yawRate - imbardata) * (space ? 0.25 : 0.4);            // il peso non cambia direzione di colpo
         if (Math.abs(vf) < 0.01 && !space) imbardata = 0;

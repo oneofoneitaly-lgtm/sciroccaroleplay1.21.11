@@ -206,6 +206,8 @@ def _posto(d, x, y, numero=None):
 
 
 def hotbar():
+    global K
+    prima, K = K, 2                                 # sprite piccoli: 364x44 invece di 728x88
     def tela(w, h):
         img = Image.new("RGBA", (w * K, h * K), (0, 0, 0, 0))
         return img, ImageDraw.Draw(img)
@@ -222,6 +224,7 @@ def hotbar():
         img, d = tela(29, 24)
         _posto(d, x, 3)
         out[nome] = img
+    K = prima
     return out
 
 
@@ -355,7 +358,7 @@ def genera():
     menu_uscita()
     # tre altezze: in alto (boss bar), in basso accanto alla hotbar, e una riga sopra (il lavoro).
     # Il testo della boss bar sta a y=3; lo shader porta in fondo le scritte con colore speciale.
-    for nome, base in (("barra", 7), ("soldi", -12), ("lavoro", 6)):
+    for nome, base in (("barra", 7), ("soldi", -12), ("lavoro", -12)):
         _font(nome, [(c, img, file, base - scost, img.height) for c, img, file, scost in _pezzi()])
     _font("tag", [(chr(0xE300 + i), targhetta(t, col), f"tag/{n}", 8, 9) for i, (n, t, col) in enumerate(TARGHETTE)])
 
@@ -377,6 +380,8 @@ def genera():
     inventario().save(f"{gui}/container/inventory.png")
     for nome, img in hotbar().items():
         img.save(f"{gui}/sprites/hud/{nome}.png")
+        with open(f"{gui}/sprites/hud/{nome}.png.mcmeta", "w") as f:
+            json.dump({"gui": {"scaling": {"type": "stretch"}}}, f)
 
     # la barra rosa della boss bar diventa invisibile: restano solo i riquadri
     spr = os.path.join(PACK, "assets", "minecraft", "textures", "gui", "sprites", "boss_bar")

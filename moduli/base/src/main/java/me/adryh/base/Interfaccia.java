@@ -46,8 +46,8 @@ final class Interfaccia implements Listener {
             FONT_LAVORO = Key.key("rp", "lavoro"), FONT_LOGO = Key.key("rp", "logo"), FONT_TAG = Key.key("rp", "tag"),
             FONT_SETE = Key.key("rp", "sete");
     private static final int SU = 0, GIU = 1, ANGOLO = 2;
-    /** meta' hotbar (91) piu' lo spazio: a sinistra c'e' anche la casella della seconda mano. */
-    private static final int A_SINISTRA = 91 + 32, A_DESTRA = 91 + 28;
+    /** meta' hotbar (91) piu' lo spazio; con qualcosa nella seconda mano a sinistra serve posto per la sua casella. */
+    private static final int A_SINISTRA = 91 + 5, SECONDA_MANO = 29, A_DESTRA = 91 + 5;
 
     private record Riquadro(int icona, String testo, int tinta) {}
 
@@ -226,7 +226,8 @@ final class Interfaccia implements Listener {
             x += larghezza(q) + 3;
         }
         int centro = totale / 2;
-        disegna(penna, conto, centro - A_SINISTRA - larghezza(conto), GIU);
+        int sinistra = A_SINISTRA + (p.getInventory().getItemInOffHand().getType().isAir() ? 0 : SECONDA_MANO);
+        disegna(penna, conto, centro - sinistra - larghezza(conto), GIU);
         disegna(penna, tasca, centro + A_DESTRA, GIU);
 
         String mio = lavoro(p);
