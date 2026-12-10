@@ -53,6 +53,10 @@ public final class Oggetti {
 
     /** Attrezzo da tenere in mano, riconoscibile con {@link #tipo}. */
     public static ItemStack attrezzo(String tipo, Component nome, Component... righe) {
+        return attrezzo(tipo, nome, List.of(righe));
+    }
+
+    public static ItemStack attrezzo(String tipo, Component nome, List<Component> righe) {
         ItemStack item = icona(tipo, nome, righe);
         ItemMeta m = item.getItemMeta();
         m.getPersistentDataContainer().set(TIPO, PersistentDataType.STRING, tipo);
