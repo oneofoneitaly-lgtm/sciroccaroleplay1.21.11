@@ -174,7 +174,7 @@ final class Interfaccia implements Listener {
         Component logo = Component.text("\uE200\uF810\uE201\uF810\uE202\uF810\uE203", NamedTextColor.WHITE)
                 .font(FONT_LOGO).shadowColor(ShadowColor.none());
         Component testa = Component.text().append(Component.newline()).append(logo)
-                .append(Component.text("\n\n\n\n\n\n\n\n"))
+                .append(Component.text("\n\n\n\n"))
                 .append(Testo.t(testo("benvenuto", "Benvenuto su Scirocca Roleplay"), Testo.ORO))
                 .append(Component.text(" "))
                 .append(Testo.n(p.getName(), NamedTextColor.WHITE))

@@ -139,6 +139,9 @@ def goccia(stato):
             elif stato == 2 or stato == 1 and x >= 4: col = pieni[c]
             else: col = (30, 36, 52)
             img.putpixel((x, y), col + (255,))
+    # il gioco misura il glifo dall'ultima colonna disegnata: questo punto quasi invisibile lo tiene largo 9,
+    # altrimenti ogni goccia sposta di un pixel tutta la HUD
+    img.putpixel((8, 18), (0, 0, 0, 1))
     return img
 
 
@@ -362,7 +365,7 @@ def genera():
         _font(nome, [(c, img, file, base - scost, img.height) for c, img, file, scost in _pezzi()])
     _font("tag", [(chr(0xE300 + i), targhetta(t, col), f"tag/{n}", 8, 9) for i, (n, t, col) in enumerate(TARGHETTE)])
 
-    # logo della lista TAB: quattro pezzi da 56x64 (texture a 3x, nitida con la scala GUI 3)
+    # logo della lista TAB: quattro pezzi da 28x32 a schermo (texture a 6x, nitida anche in grande)
     logo = Image.open(os.path.join(ROOT, "tools", "logo_scirocca.png")).convert("RGBA")
     tela = Image.new("RGBA", (672, 192), (0, 0, 0, 0))
     tela.alpha_composite(logo, (0, (192 - logo.height) // 2))
@@ -370,7 +373,7 @@ def genera():
     for i in range(4):
         p = tela.crop((i * 168, 0, (i + 1) * 168, 192))
         if p.getpixel((167, 0))[3] == 0: p.putpixel((167, 0), (0, 0, 0, 1))   # tiene larghi 56 tutti i pezzi
-        pezzi.append((chr(0xE200 + i), p, f"logo/{i}", 8, 64))
+        pezzi.append((chr(0xE200 + i), p, f"logo/{i}", 8, 32))
     _font("logo", pezzi)
 
     _font("sete", [(chr(0xE400 + s), goccia(s), f"sete/{s}", 19, 19) for s in range(3)])
