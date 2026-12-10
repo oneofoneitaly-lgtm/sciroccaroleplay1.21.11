@@ -27,7 +27,7 @@ Se in gioco le auto risultano girate al contrario, segnalalo: e' una riga in `Ve
 Solo il posto guida (niente passeggeri), niente benzina o danni.
 I modelli si modificano in `tools/modelli.py` (python3 + Pillow + numpy; il catalogo è lì, la geometria in `auto.py`, `moto.py` e `musi.py`, le livree in `livree.py`), che rigenera pack e `veicoli.yml`.
 
-## Veicoli (39)
+## Veicoli (40)
 
 ### Sportivi
 
@@ -64,6 +64,7 @@ I modelli si modificano in `tools/modelli.py` (python3 + Pillow + numpy; il cata
 | `ford` | Ford F-150 Raptor | 148 | 6.0 |
 | `ram` | Dodge RAM 1500 | 145 | 6.7 |
 | `classev` | Mercedes Classe V | 165 | 8.8 |
+| `panda` | Fiat Panda | 155 | 12.0 |
 
 ### Polizia
 
@@ -125,3 +126,7 @@ Polizia, Carabinieri, Finanza, ambulanza e automedica: mentre guidi premi **CTRL
 Il suono e i lampeggianti hanno bisogno del resource pack.
 
 I file `.bbmodel` per Blockbench sono in `blockbench/`. Ogni auto ha circa 800 elementi: prova le prestazioni con molte auto vicine.
+
+## Posti passeggeri
+
+La Classe V ha 6 posti veri (guidatore + 5). Chi ha le chiavi sale al volante cliccando il van; gli altri cliccando salgono come passeggeri. SHIFT per scendere.

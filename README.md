@@ -19,3 +19,5 @@ Render dei modelli (non screenshot dal gioco).
 ![Finanza](anteprime/9_finanza.png)
 ![Militari e soccorso](anteprime/10_militari_soccorso.png)
 ![Van](anteprime/11_van.png)
+![Classe V a 6 posti](anteprime/12_classev_posti.png)
+![Fiat Panda](anteprime/13_panda.png)

@@ -4,7 +4,7 @@ solo-proprietario: true
 # Se carichi Veicoli-ResourcePack.zip su un link diretto, mettilo qui e verra' inviato all'ingresso
 resource-pack:
   url: "https://raw.githubusercontent.com/oneofoneitaly-lgtm/sciroccaroleplay1.21.11/main/Veicoli-ResourcePack.zip"
-  sha1: "930dc795a10d520e2f1981bff84eb5fdf224e293"
+  sha1: "7e415eb7f405e3ee8ed6963b000311c7d2cef454"
   obbligatorio: false
 
 # --- prestazioni: velocita in km/h (massimo 200) e secondi da 0 a 100. Modificale e riavvia.
@@ -38,6 +38,7 @@ prestazioni:
   finanza_alfa: { velocita: 198, scatto: 4.8 }
   finanza_panda: { velocita: 138, scatto: 11.0 }
   finanza_jeep: { velocita: 165, scatto: 8.4 }
+  panda: { velocita: 155, scatto: 12.0 }
   sprinter: { velocita: 130, scatto: 12.5 }
   classev: { velocita: 165, scatto: 8.8 }
   militare_jeep: { velocita: 135, scatto: 8.5 }

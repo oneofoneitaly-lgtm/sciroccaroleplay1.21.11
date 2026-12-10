@@ -25,9 +25,9 @@ def vehicle(vid, x=0, z=0, yaw=0, pitch=0, roll=0, steer=0, spin=0, y=0):
         quads += instance("ruota_" + vid, R @ Rx(spin), pos)
     return quads
 
-def driver(vid, x=0, z=0, yaw=0, pitch=0, roll=0, y=0):
+def driver(vid, x=0, z=0, yaw=0, pitch=0, roll=0, y=0, posto=None):
     """omino a blocchi per far capire le proporzioni (alto come un player)."""
-    c = CFG[vid]; u, h, f = c["sedile"]; Y = Ry(-yaw); piv = np.array([0, c["pivot"], 0])
+    c = CFG[vid]; u, h, f = posto or c["sedile"]; Y = Ry(-yaw); piv = np.array([0, c["pivot"], 0])
     px = 0.9375/16
     R = Y @ Rx(-pitch) @ Rz(roll)
     t = np.array([x,y,z]) + piv + R @ (np.array([-u, h, f]) - piv)
@@ -57,6 +57,8 @@ def shot(vid, yaw, pitch, w=640, h=400, scale=None, driver_on=False):
     c = CFG[vid]; L = c["lunghezza"]; H = c["altezza"]
     cam = Cam(w, h, yaw, pitch, scale or min(w/(L*1.16 if not c["moto"] else L*1.35), h/(H*1.75)), (0, H*.47, 0))
     q = vehicle(vid) + (driver(vid) if driver_on else [])
+    if driver_on == "tutti":
+        for posto in c.get("passeggeri", []): q += driver(vid, posto=posto)
     return render(cam, q, ground=shadow(vid))
 
 def label(img, text, sub=""):

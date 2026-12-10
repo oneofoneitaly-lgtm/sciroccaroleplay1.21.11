@@ -138,7 +138,71 @@ def volvo(car, P, wn, ny, yl):
     _both(car, [(8.6, yl+4.4), (wn-.7, yl+4.8), (wn-1.1, yl+.8), (9.0, yl+.8)], _mesh(), dz=.5, frame="gloss", fw=.5)
 
 
-NOSES = dict(alfa=alfa, volvo=volvo, audi=audi, m4=m4, m2=m2, m5=m5, lambo=lambo, ferrari=ferrari, mclaren=mclaren, bugatti=bugatti, r34=r34)
+def vanmerc(car, P, wn, ny, yl):
+    """mascherina alta e larga a lamelle, tipica dei furgoni."""
+    top = ny-.2; bot = ny-8.4
+    gw = car.s.get("gw", 8.4)
+    def slats(p, n, e):
+        return px(col("chrome"), .95) if (p[1] % 2.1) < .7 else px(col("black"), .85)
+    _poly(car, [(-gw, top), (gw, top), (gw*.82, bot), (-gw*.82, bot)], slats, dz=.6, frame="chrome", fw=.9)
+    car.m.poly([(1.5*math.cos(a), (top+bot)/2 + 1.5*math.sin(a), car.nose+1.4) for a in [i*math.pi/6 for i in range(12)]], flat("chrome"))
+    _poly(car, [(-gw*.9, bot-1.2), (gw*.9, bot-1.2), (gw*.8, yl+.6), (-gw*.8, yl+.6)], _mesh(), dz=.5, frame="plastic", fw=.6)
+    _both(car, [(gw+.8, yl+4.4), (wn-.7, yl+4.4), (wn-1.1, yl+1), (gw+1.2, yl+1)], _mesh(), dz=.5, frame="plastic", fw=.5)
+
+
+def panda(car, P, wn, ny, yl):
+    """fari a quadrato stondato agli angoli, feritoia sottile in alto e bocca bassa trapezoidale."""
+    top = ny-.3; h = 5.2; larg = 5.6
+    def faro(p, nn, e):
+        u, y = abs(p[0]), p[1]
+        if edge_dist(p, e) < .45: return px(col("black"), 1.0)
+        du, dy = u-(wn-larg/2-.6), y-(top-h/2)
+        r = math.hypot(du, dy)
+        if r < 1.15: return px(col("lamp"), 1.0)
+        if r < 1.75: return px(col("gloss"), 1.2)
+        if y < top-h+1.2 and u > wn-2.8: return px(col("orange"), 1.0)
+        return px(col("silver"), 1.05 if y > top-h/2 else .9)
+    a, b = wn-larg-.6, wn-.5
+    _both(car, [(a+1.2, top), (b-1.0, top), (b, top-1.2), (b, top-h+1.2), (b-1.2, top-h), (a+1.0, top-h), (a, top-h+1.4), (a, top-1.6)], faro, dz=.7)
+    _poly(car, [(-wn+larg+2.0, top-1.0), (wn-larg-2.0, top-1.0), (wn-larg-2.6, top-2.8), (-wn+larg+2.6, top-2.8)], _mesh(), dz=.6, frame="chrome", fw=.4)
+    # scudo paraurti nero con bocca
+    _poly(car, [(-wn+1.6, top-h-1.2), (wn-1.6, top-h-1.2), (wn-2.6, yl+.4), (-wn+2.6, yl+.4)], flat("plastic"), dz=.4)
+    _poly(car, [(-6.4, yl+4.2), (6.4, yl+4.2), (5.0, yl+1.0), (-5.0, yl+1.0)], _mesh(), dz=.8, frame="gloss", fw=.5)
+    _both(car, [(8.4, yl+3.2), (wn-2.4, yl+3.2), (wn-2.8, yl+1.4), (8.8, yl+1.4)], flat("lamp"), dz=.9)
+
+
+def vclasse(car, P, wn, ny, yl):
+    """muso moderno: grande mascherina cromata, fari affilati con firma LED, prese laterali."""
+    gw = car.s.get("gw", 8.4); top = ny-.1; bot = ny-8.6
+    def lame(p, n, e):
+        if edge_dist(p, e) < .35: return px(col("black"), 1.0)
+        t = (top - p[1]) % 2.4
+        if t < .45: return px(col("chrome"), 1.15)
+        if t < .85: return px(col("silver"), .8)
+        return px(col("black"), .8 if int(p[0]*1.6 + p[1]) % 2 else 1.5)
+    _poly(car, [(-gw, top), (gw, top), (gw+.9, top-3.0), (gw*.74, bot), (-gw*.74, bot), (-gw-.9, top-3.0)], lame, dz=.7, frame="chrome", fw=1.0)
+    cy = (top+bot)/2 + .3
+    for r, paint, dz in ((2.4, flat("chrome"), 1.5), (1.8, flat("black"), 1.65), (.8, flat("silver"), 1.8)):
+        car.m.poly([(r*math.cos(i*math.pi/8), cy + r*math.sin(i*math.pi/8), car.nose+dz) for i in range(16)], paint)
+    def faro(p, n, e):
+        u, y = abs(p[0]), p[1]
+        if edge_dist(p, e) < .4: return px(col("black"), 1.0)
+        led = top - .9 - max(0, u-(wn-3.0))*.35
+        if y > led: return px(col("lamp"), 1.15)
+        for c in (gw+2.9, wn-2.9):
+            r = math.hypot(u-c, y-(top-2.3))
+            if r < .85: return px(col("lamp"), 1.0)
+            if r < 1.35: return px(col("silver"), 1.0)
+        return px(col("gloss"), 1.2)
+    _both(car, [(gw+.9, top-.1), (wn-.4, top+.3), (wn-.2, top-2.0), (wn-1.8, top-3.5), (gw+1.6, top-3.1)], faro, dz=.8)
+    _both(car, [(gw+.8, top+.15), (wn-.6, top+.55), (wn-.6, top+1.05), (gw+.8, top+.65)], flat("chrome", rim=False), dz=.9)
+    # presa centrale bassa, prese laterali a L e lama cromata
+    _poly(car, [(-gw*.95, bot-1.3), (gw*.95, bot-1.3), (gw*.8, yl+1.2), (-gw*.8, yl+1.2)], _mesh(), dz=.5, frame="gloss", fw=.5)
+    _both(car, [(wn-4.6, bot+.4), (wn-.6, bot+.9), (wn-1.0, yl+.9), (gw+.4, yl+.9), (gw+.9, yl+2.8), (wn-4.0, yl+3.0)], _mesh(), dz=.6, frame="gloss", fw=.6)
+    _poly(car, [(-wn+1.2, yl+.9), (wn-1.2, yl+.9), (wn-1.8, yl+.2), (-wn+1.8, yl+.2)], flat("chrome", rim=False), dz=1.0)
+
+
+NOSES = dict(vclasse=vclasse, panda=panda, vanmerc=vanmerc, alfa=alfa, volvo=volvo, audi=audi, m4=m4, m2=m2, m5=m5, lambo=lambo, ferrari=ferrari, mclaren=mclaren, bugatti=bugatti, r34=r34)
 
 
 # ------------------------------------------------------------------ fari

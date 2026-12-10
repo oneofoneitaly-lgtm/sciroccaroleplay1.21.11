@@ -184,11 +184,16 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         Veicolo v = daEntita(e.getRightClicked());
         if (v == null || e.getHand() != EquipmentSlot.HAND) return;
         e.setCancelled(true);
-        if (getConfig().getBoolean("solo-proprietario", true) && !puoUsare(e.getPlayer(), v)) {
-            e.getPlayer().sendActionBar(Component.text("Non hai le chiavi di questo veicolo.", NamedTextColor.RED));
-            return;
+        Player p = e.getPlayer();
+        if (p.getVehicle() != null) return;
+        boolean guida = !getConfig().getBoolean("solo-proprietario", true) || puoUsare(p, v);
+        if (guida && v.guidatore() == null) {
+            v.sali(p);
+        } else if (v.guidatore() == null && !guida) {
+            p.sendActionBar(Component.text("Non hai le chiavi di questo veicolo.", NamedTextColor.RED));
+        } else if (!v.saliDietro(p) && !v.tipo.passeggeri().isEmpty()) {
+            p.sendActionBar(Component.text("Posti finiti.", NamedTextColor.RED));
         }
-        v.sali(e.getPlayer());
     }
 
     @EventHandler
@@ -222,10 +227,12 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (!isEnabled() || !(e.getEntity() instanceof Player p)) return;
         Veicolo v = daEntita(e.getDismounted());
         if (v == null) return;
+        // il lato da cui scendere: guida a sinistra, passeggeri dal lato del loro sedile
+        double lato = v.latoDi(e.getDismounted());
         getServer().getScheduler().runTask(this, () -> {
+            v.liberaPosti();
             v.creaCliccabile();
-            // scende dal lato guida, se c'e' posto
-            double r = Math.toRadians(v.fisica.yaw), d = v.tipo.larghezza() / 2 + 0.7;
+            double r = Math.toRadians(v.fisica.yaw), d = lato * (v.tipo.larghezza() / 2 + 0.7);
             Location l = new Location(v.world(), v.x + Math.cos(r) * d, v.y + 0.1, v.z + Math.sin(r) * d,
                     p.getLocation().getYaw(), p.getLocation().getPitch());
             if (p.isOnline() && l.getBlock().isPassable() && l.clone().add(0, 1, 0).getBlock().isPassable()) {

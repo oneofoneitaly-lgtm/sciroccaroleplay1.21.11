@@ -49,6 +49,7 @@ public final class Veicolo {
     private int lampo;
     private final List<ItemDisplay> ruote = new ArrayList<>();
     private Interaction cliccabile;
+    private final ArmorStand[] posti;
     private double vy, pendenza;
     private int eta;
 
@@ -65,6 +66,7 @@ public final class Veicolo {
         this.fisica = new Fisica(tipo.kmh() * Fisica.KMH, Fisica.accelerazione(tipo.kmh(), tipo.scatto()), tipo.sterzo(), tipo.passo(),
                 tipo.raggioRuota(), tipo.moto());
         this.fisica.yaw = yaw;
+        this.posti = new ArmorStand[tipo.passeggeri().size()];
     }
 
     World world() {
@@ -95,22 +97,80 @@ public final class Veicolo {
         World w = world();
         if (w == null) return;
         Location l = posizioneBase(x, y, z, fisica.yaw);
-        base = w.spawn(l, ArmorStand.class, a -> {
-            prepara(a);
-            a.setInvisible(true);
-            a.setBasePlate(false);
-            a.setSilent(true);
-            a.setCanMove(true);
-            a.setCanTick(true);
-            attributo(a, Attribute.SCALE, tipo.sedile()[1] / 1.975);
-            attributo(a, Attribute.GRAVITY, 0);
-        });
+        base = seggiolino(l, tipo.sedile()[1]);
         corpo = display(l, tipo.id());
         for (int i = 0; i < tipo.ruote().size(); i++) ruote.add(display(l, "ruota_" + tipo.id()));
         if (tipo.moto()) forcella = display(l, "forcella_" + tipo.id());
         if (tipo.sirena()) barra = display(l, "sirena_" + tipo.id() + "_off");
         creaCliccabile();
         aggiornaModelli();
+    }
+
+    /** Armor stand invisibile su cui si siede un player, all'altezza del sedile. */
+    private ArmorStand seggiolino(Location l, double altezza) {
+        return l.getWorld().spawn(l, ArmorStand.class, a -> {
+            prepara(a);
+            a.setInvisible(true);
+            a.setBasePlate(false);
+            a.setSilent(true);
+            a.setCanMove(true);
+            a.setCanTick(true);
+            attributo(a, Attribute.SCALE, altezza / 1.975);
+            attributo(a, Attribute.GRAVITY, 0);
+        });
+    }
+
+    // ------------------------------------------------------------------ passeggeri
+
+    /** Si siede sul primo posto libero. */
+    boolean saliDietro(Player p) {
+        if (!spawnato()) return false;
+        for (int i = 0; i < posti.length; i++) {
+            if (posti[i] != null && posti[i].isValid() && !posti[i].getPassengers().isEmpty()) continue;
+            if (posti[i] != null) posti[i].remove();
+            double[] s = tipo.passeggeri().get(i);
+            posti[i] = seggiolino(posizione(s[0], s[2]), s[1]);
+            posti[i].addPassenger(p);
+            p.sendActionBar(Component.text("Passeggero - SHIFT scendi", NamedTextColor.GOLD));
+            return true;
+        }
+        return false;
+    }
+
+    /** -1 = scende a sinistra, +1 = a destra. */
+    double latoDi(Entity seggiolino) {
+        for (int i = 0; i < posti.length; i++) {
+            if (seggiolino.equals(posti[i])) return tipo.passeggeri().get(i)[0] > 0 ? -1 : 1;
+        }
+        return 1;
+    }
+
+    void liberaPosti() {
+        for (int i = 0; i < posti.length; i++) {
+            if (posti[i] != null && posti[i].getPassengers().isEmpty()) {
+                posti[i].remove();
+                posti[i] = null;
+            }
+        }
+    }
+
+    private Location posizione(double u, double f) {
+        double[] o = ruotaYaw(u, f, fisica.yaw);
+        return new Location(world(), x + o[0], y, z + o[1], (float) fisica.yaw, 0);
+    }
+
+    private void muoviPosti() {
+        for (int i = 0; i < posti.length; i++) {
+            if (posti[i] == null) continue;
+            double[] s = tipo.passeggeri().get(i);
+            segui(posti[i], posizione(s[0], s[2]));
+        }
+    }
+
+    private void segui(ArmorStand a, Location target) {
+        Vector delta = target.toVector().subtract(a.getLocation().toVector());
+        if (delta.lengthSquared() > 16) a.teleport(target, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        else a.setVelocity(delta);
     }
 
     private void attributo(ArmorStand a, Attribute attr, double v) {
@@ -179,7 +239,8 @@ public final class Veicolo {
 
     void sali(Player p) {
         if (!spawnato() || guidatore() != null) return;
-        if (cliccabile != null) cliccabile.remove();
+        // con i posti dietro il punto cliccabile resta, cosi' gli altri possono salire
+        if (cliccabile != null && posti.length == 0) cliccabile.remove();
         base.addPassenger(p);
         p.sendMessage(Component.text("WASD guida - SPAZIO sgomma - SHIFT scendi"
                 + (tipo.sirena() ? " - CTRL sirena" : ""), NamedTextColor.GOLD));
@@ -187,6 +248,12 @@ public final class Veicolo {
 
     void despawn() {
         if (base != null) base.eject();
+        for (int i = 0; i < posti.length; i++) {
+            if (posti[i] == null) continue;
+            posti[i].eject();
+            posti[i].remove();
+            posti[i] = null;
+        }
         for (Entity e : new Entity[]{base, corpo, forcella, barra, cliccabile}) if (e != null) e.remove();
         ruote.forEach(Entity::remove);
         ruote.clear();
@@ -223,6 +290,7 @@ public final class Veicolo {
                 && Math.abs(fisica.roll) < 0.002 && Math.abs(vy) < 0.001;
         if (fermo && eta % 20 != 0) {
             base.setVelocity(new Vector());
+            for (ArmorStand a : posti) if (a != null) a.setVelocity(new Vector());
             return;
         }
 
@@ -259,13 +327,8 @@ public final class Veicolo {
         }
         altezza();
 
-        Location target = posizioneBase(x, y, z, fisica.yaw);
-        Vector delta = target.toVector().subtract(base.getLocation().toVector());
-        if (delta.lengthSquared() > 16) {
-            base.teleport(target, TeleportFlag.EntityState.RETAIN_PASSENGERS);
-        } else {
-            base.setVelocity(delta);
-        }
+        segui(base, posizioneBase(x, y, z, fisica.yaw));
+        muoviPosti();
 
         aggiornaModelli();
         effetti(p);

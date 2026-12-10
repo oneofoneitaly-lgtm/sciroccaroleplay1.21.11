@@ -782,6 +782,9 @@ class Car:
                 m.beam((cu+sg*1.1, top-3.7, f0-6.4), (cu+sg*1.1, top-2.9, f0-6.5), .5, flat("chrome", rim=False))
         for cu in (-6.5, 6.5):
             chair(cu, sf, htop)
+        for fr in s.get("file", []):                              # file di sedili singoli (van)
+            for cu in (-6.5, 6.5):
+                chair(cu, fr, htop)
         if s.get("rearseat", True) and sf-17 > rwb:
             f0 = sf-13
             m.prism(-wi+.4, wi-.4, [(f0+3, sy), (f0+2.6, floor), (f0-4, floor), (f0-4, sy)], flat(seat))
@@ -826,6 +829,8 @@ class Car:
             m.prism(-wt-.2, wt+.2, [(e+5.8, ty+hh-.4), (e+3, ty+hh+.9), (e-.2, ty+hh+1.5), (e+.2, ty+hh+.4)], flat(s.get("wingc", "carbon")))
         elif w == "duck":
             m.prism(-wt+.6, wt-.6, [(e+5, ty+.2), (e-.4, ty+2.8), (e-1.0, ty+2.2), (e+1.4, ty-.5)], flat(s.get("wingc", s["color"])))
+        if s.get("vanrear"):
+            coda_van(self)
         if s.get("spare"):
             cy = s.get("sparey", ty-5)
             m.tube((0, cy, e+.1), 7.4, -3.6, flat("tire"),
@@ -855,7 +860,7 @@ class Car:
             if s.get("doorf"): f0, f2 = s["doorf"]
             b = (f0+f2)/2
             s["_doors"] = (f0, b, f2); s["_handles"] = (b+3.2, f2+3.2)
-            s["pillars"] = [(b, 2.2), (f2, 1.1)]
+            s["pillars"] = [(b, 2.2), (f2, 1.1)] + s.get("xpillars", [])
         elif s.get("doors", 4) == 4:
             s["_doors"] = (self.wsb-1.2, mid+1, self.rwb+4.5)
             s["_handles"] = (mid+4.5, self.rwb+8)
@@ -958,3 +963,4 @@ def wheel(R, ww, style, rim="chrome", cal=None):
 
 from musi import NOSES, LAMPS
 from livree import camo, livrea_lato, livrea_coda, livrea_vano
+from furgoni import coda_van

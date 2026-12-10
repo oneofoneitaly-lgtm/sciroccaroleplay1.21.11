@@ -26,7 +26,8 @@ for nome_, ids_ in (("7_polizia", ["polizia_alfa","polizia_panda","polizia_jeep"
                     ("8_carabinieri", ["carabinieri_alfa","carabinieri_panda","carabinieri_jeep"]),
                     ("9_finanza", ["finanza_alfa","finanza_panda","finanza_jeep"]),
                     ("10_militari_soccorso", ["militare_jeep","militare_defender","ambulanza","automedica"]),
-                    ("11_van", ["sprinter","classev"])):
+                    ("11_van", ["sprinter","classev"]),
+                    ("13_panda", ["panda","polizia_panda"])):
     foglio(f"{OUT}/{nome_}.png", ids_, DUE, 640, 430)
 foglio(f"{OUT}/5_moto.png", ["ktm125","yz125","crf450","ktm690"], DUE, 640, 430)
 foglio(f"{OUT}/6_con_player.png", ["rs3","m4","huracan","urus","classeg","ktm690"], [1,2], 640, 430, True)

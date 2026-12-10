@@ -7,7 +7,7 @@ import java.util.List;
 
 public record Tipo(String id, String nome, String categoria, double prezzo, boolean moto, double kmh,
                    double scatto, boolean sirena, double sterzo, double pivot, double raggioRuota, double[] sedile,
-                   double lunghezza, double larghezza, List<Ruota> ruote) {
+                   double lunghezza, double larghezza, List<Ruota> ruote, List<double[]> passeggeri) {
 
     /** u = destra, y = alto, f = avanti, in blocchi dal centro dell'auto a terra. */
     public record Ruota(double u, double y, double f, boolean anteriore) {}
@@ -23,6 +23,11 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
             ruote.add(new Ruota(num(l, 0), num(l, 1), num(l, 2), (Boolean) l.get(3)));
         }
         List<?> s = c.getList("sedile");
+        List<double[]> passeggeri = new ArrayList<>();
+        for (Object o : c.getList("passeggeri", List.of())) {
+            List<?> l = (List<?>) o;
+            passeggeri.add(new double[]{num(l, 0), num(l, 1), num(l, 2)});
+        }
         double kmh = mie == null ? c.getDouble("velocita") : mie.getDouble("velocita", c.getDouble("velocita"));
         double scatto = mie == null ? c.getDouble("scatto") : mie.getDouble("scatto", c.getDouble("scatto"));
         kmh = Math.max(10, Math.min(KMH_LIMITE, kmh));
@@ -31,7 +36,7 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
                 c.getBoolean("moto"), kmh, scatto, c.getBoolean("sirena"),
                 c.getDouble("sterzo"), c.getDouble("pivot"), c.getDouble("raggio-ruota"),
                 new double[]{num(s, 0), num(s, 1), num(s, 2)}, c.getDouble("lunghezza"),
-                c.getDouble("larghezza"), List.copyOf(ruote));
+                c.getDouble("larghezza"), List.copyOf(ruote), List.copyOf(passeggeri));
     }
 
     private static double num(List<?> l, int i) {

@@ -429,17 +429,17 @@ veicoli:
     scatto: 11.0
     sirena: true
     sterzo: 32
-    pivot: 0.5375
-    raggio-ruota: 0.4125
-    sedile: [-0.4062, 0.6125, 0.0000]
-    lunghezza: 4.188
-    larghezza: 1.925
-    altezza: 2.000
+    pivot: 0.5625
+    raggio-ruota: 0.4375
+    sedile: [-0.4062, 0.7125, 0.0000]
+    lunghezza: 3.962
+    larghezza: 2.025
+    altezza: 2.100
     ruote:
-      - [-0.8000, 0.4125, 1.3125, true]
-      - [0.8000, 0.4125, 1.3125, true]
-      - [-0.8000, 0.4125, -1.2500, false]
-      - [0.8000, 0.4125, -1.2500, false]
+      - [-0.8438, 0.4375, 1.3125, true]
+      - [0.8438, 0.4375, 1.3125, true]
+      - [-0.8438, 0.4375, -1.2500, false]
+      - [0.8438, 0.4375, -1.2500, false]
   polizia_jeep:
     nome: "Polizia Jeep Renegade"
     categoria: polizia
@@ -489,17 +489,17 @@ veicoli:
     scatto: 11.0
     sirena: true
     sterzo: 32
-    pivot: 0.5375
-    raggio-ruota: 0.4125
-    sedile: [-0.4062, 0.6125, 0.0000]
-    lunghezza: 4.188
-    larghezza: 1.925
-    altezza: 2.000
+    pivot: 0.5625
+    raggio-ruota: 0.4375
+    sedile: [-0.4062, 0.7125, 0.0000]
+    lunghezza: 3.962
+    larghezza: 2.025
+    altezza: 2.100
     ruote:
-      - [-0.8000, 0.4125, 1.3125, true]
-      - [0.8000, 0.4125, 1.3125, true]
-      - [-0.8000, 0.4125, -1.2500, false]
-      - [0.8000, 0.4125, -1.2500, false]
+      - [-0.8438, 0.4375, 1.3125, true]
+      - [0.8438, 0.4375, 1.3125, true]
+      - [-0.8438, 0.4375, -1.2500, false]
+      - [0.8438, 0.4375, -1.2500, false]
   carabinieri_jeep:
     nome: "Carabinieri Jeep Renegade"
     categoria: carabinieri
@@ -549,17 +549,17 @@ veicoli:
     scatto: 11.0
     sirena: true
     sterzo: 32
-    pivot: 0.5375
-    raggio-ruota: 0.4125
-    sedile: [-0.4062, 0.6125, 0.0000]
-    lunghezza: 4.188
-    larghezza: 1.925
-    altezza: 2.000
+    pivot: 0.5625
+    raggio-ruota: 0.4375
+    sedile: [-0.4062, 0.7125, 0.0000]
+    lunghezza: 3.962
+    larghezza: 2.025
+    altezza: 2.100
     ruote:
-      - [-0.8000, 0.4125, 1.3125, true]
-      - [0.8000, 0.4125, 1.3125, true]
-      - [-0.8000, 0.4125, -1.2500, false]
-      - [0.8000, 0.4125, -1.2500, false]
+      - [-0.8438, 0.4375, 1.3125, true]
+      - [0.8438, 0.4375, 1.3125, true]
+      - [-0.8438, 0.4375, -1.2500, false]
+      - [0.8438, 0.4375, -1.2500, false]
   finanza_jeep:
     nome: "Finanza Jeep Renegade"
     categoria: finanza
@@ -580,6 +580,26 @@ veicoli:
       - [0.8625, 0.5000, 1.4375, true]
       - [-0.8625, 0.5000, -1.3750, false]
       - [0.8625, 0.5000, -1.3750, false]
+  panda:
+    nome: "Fiat Panda"
+    categoria: comuni
+    prezzo: 8
+    moto: false
+    velocita: 155
+    scatto: 12.0
+    sirena: false
+    sterzo: 32
+    pivot: 0.5625
+    raggio-ruota: 0.4375
+    sedile: [-0.4062, 0.7125, 0.0000]
+    lunghezza: 3.962
+    larghezza: 2.025
+    altezza: 2.100
+    ruote:
+      - [-0.8438, 0.4375, 1.3125, true]
+      - [0.8438, 0.4375, 1.3125, true]
+      - [-0.8438, 0.4375, -1.2500, false]
+      - [0.8438, 0.4375, -1.2500, false]
   sprinter:
     nome: "Mercedes Sprinter"
     categoria: lavoro
@@ -589,17 +609,17 @@ veicoli:
     scatto: 12.5
     sirena: false
     sterzo: 32
-    pivot: 0.6500
-    raggio-ruota: 0.5250
-    sedile: [-0.4062, 0.6875, 0.8125]
+    pivot: 0.6875
+    raggio-ruota: 0.5625
+    sedile: [-0.4062, 0.7500, 0.8125]
     lunghezza: 5.625
-    larghezza: 2.200
-    altezza: 2.875
+    larghezza: 2.375
+    altezza: 3.000
     ruote:
-      - [-0.9000, 0.5250, 1.8125, true]
-      - [0.9000, 0.5250, 1.8125, true]
-      - [-0.9000, 0.5250, -1.7500, false]
-      - [0.9000, 0.5250, -1.7500, false]
+      - [-0.9625, 0.5625, 1.8125, true]
+      - [0.9625, 0.5625, 1.8125, true]
+      - [-0.9625, 0.5625, -1.7500, false]
+      - [0.9625, 0.5625, -1.7500, false]
   classev:
     nome: "Mercedes Classe V"
     categoria: comuni
@@ -609,17 +629,23 @@ veicoli:
     scatto: 8.8
     sirena: false
     sterzo: 32
-    pivot: 0.6250
-    raggio-ruota: 0.5000
+    pivot: 0.6375
+    raggio-ruota: 0.5125
     sedile: [-0.4062, 0.5625, 0.5625]
-    lunghezza: 5.562
-    larghezza: 2.200
-    altezza: 2.312
+    lunghezza: 5.594
+    larghezza: 2.250
+    altezza: 2.350
     ruote:
-      - [-0.9000, 0.5000, 1.7500, true]
-      - [0.9000, 0.5000, 1.7500, true]
-      - [-0.9000, 0.5000, -1.6875, false]
-      - [0.9000, 0.5000, -1.6875, false]
+      - [-0.9125, 0.5125, 1.7500, true]
+      - [0.9125, 0.5125, 1.7500, true]
+      - [-0.9125, 0.5125, -1.6875, false]
+      - [0.9125, 0.5125, -1.6875, false]
+    passeggeri:
+      - [0.4062, 0.5625, 0.5625]
+      - [-0.4062, 0.5625, -0.5000]
+      - [0.4062, 0.5625, -0.5000]
+      - [-0.4062, 0.5625, -1.5625]
+      - [0.4062, 0.5625, -1.5625]
   militare_jeep:
     nome: "Jeep Wrangler Esercito"
     categoria: militari

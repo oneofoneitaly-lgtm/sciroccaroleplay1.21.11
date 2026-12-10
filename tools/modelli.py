@@ -66,10 +66,11 @@ CARS = [
 GIULIA = V(fa=27, ra=-25, R=7.5, rear3d=True, d4=True, chin=.08, tailup=.2,
    hood=[(42,12.6),(39,14.4),(27,15.8),(13,17)], roof=[(2,26),(-8,27.2),(-19,26.2)], tail=[(-30,18.6),(-39,18.6),(-42,16)],
    w=(14,17.6,16.4,18,15.6), grill="alfa", lamp="rect", lamph=2.4, lampw=5.6, slant=1.2, rear="bar", style="five", rim="b4b6ba", flare=.7, wing="lip")
-PANDA = V(fa=21, ra=-20, R=6.6, yb=3.8, ww=5, d4=True, rear3d=True, chin=.08, tailup=.15, drop=3.0, hump=.4, crown=.5, tumble=2.0,
-   hood=[(32,14),(30,16),(22,17.4),(15,18.6)], roof=[(8,30),(-4,31),(-24,30)], tail=[(-29,20),(-31,18),(-32,15)],
-   w=(13.4,15.4,15,15.4,14.4), grill="slot", lamp="rect", lamph=3.2, lampw=5.4, slant=.4, rear="vertical", style="five", rim="a7a9ad", flare=.5,
-   exhaust="rect", fins=False, splitext=.6, rack=True, seatf=0, platey=10)
+PANDA = V(fa=21, ra=-20, R=7, yb=4.6, ww=5.2, d4=True, chin=.05, tailup=.05, drop=3.2, hump=.4, crown=.8, tumble=2.2, crease=.15,
+   hood=[(30,16),(28.6,18.2),(23,19.4),(17,20.4)], roof=[(8,30.8),(2,32.6),(-21,32.4),(-26.5,30.8)], tail=[(-29,21.4),(-30,18.6),(-30.4,15)],
+   w=(13.8,16.2,15.8,16.2,15.4), grill="panda", lamp="none", rear="none", vanrear="panda", style="twin5", rim="a7a9ad", flare=1.1,
+   flare_color="26272a", lower="2b2c2f", lowerh=.2, skirt="plastic", exhaust="rect", exr=.9, fins=False, splitter=None, rack=True,
+   xpillars=[(-20.5,2.4)], seatf=0, platey=9.6, ycoda=15.2, fplate=7.4)
 RENEGADE = V(fa=23, ra=-22, R=8, yb=5.2, ww=6.2, d4=True, chin=.08, tailup=.15, square=True, flare=1.5, flare_color="26272a", drop=2.6, hump=.3,
    crown=.4, tumble=1.4, crease=.2,
    hood=[(36,17.4),(34,18.8),(14,20.4)], roof=[(9,31.6),(0,32.4),(-28,31.6)], tail=[(-33,22),(-35,20),(-36,17)],
@@ -96,12 +97,17 @@ for fid, nome, base in (("polizia", "Polizia", POL), ("carabinieri", "Carabinier
     ]
 
 ALTRI = [
- ("sprinter", "Mercedes Sprinter", "lavoro", 25, dict(FURGONE, color="e4e4e1", mirrorc="26272a", pillar="1b1c20", solid=4, grill="diamond")),
- ("classev", "Mercedes Classe V", "comuni", 35, V(color="17181c", pillar="1b1c20", mirrorc="17181c", fa=28, ra=-27, R=8, yb=4.4, ww=6.2, d4=True,
-   rear3d=True, chin=.08, tailup=.12, drop=3.0, hump=.3, crown=.5, tumble=1.6, chrome=True,
-   hood=[(43,14),(40.5,17),(32,19),(23,20.6)], roof=[(9,34.4),(-2,36),(-37,35.4)], tail=[(-41,22),(-42,19),(-43,15.6)],
-   w=(15,17.6,17,17.6,16.4), grill="diamond", lamp="drl", lamph=2.8, rear="vertical", style="multi", rim="d4d5d8", cal=None, flare=.3,
-   exhaust="rect", fins=False, splitext=.8, seatf=9, sedy=11, platey=11)),
+ ("panda", "Fiat Panda", "comuni", 8, dict(PANDA, color="c8141a", mirrorc="26272a", pillar="1b1c20")),
+ ("sprinter", "Mercedes Sprinter", "lavoro", 25, dict(FURGONE, color="e4e4e1", mirrorc="26272a", pillar="1b1c20", solid=4,
+   grill="vanmerc", gw=8.6, R=9, yb=5.8, ww=6.6, hood=[(43,23),(41,25),(34,26.2),(27,27)], roof=[(17,44),(10,47),(-42.5,47)],
+   tail=[(-43,25),(-43.5,21),(-44,16)], w=(17,18.8,18.4,19,18.4), chin=.04, tailup=.02, lamph=5, lampw=5.4, slant=1.2, tumble=.7,
+   rear="none", vanrear="porte", fplate=7.0, sedy=14, platey=17)),
+ ("classev", "Mercedes Classe V", "comuni", 35, V(color="3b3f47", pillar="15161a", mirrorc="3b3f47", fa=28, ra=-27, R=8.2, yb=4.6, ww=6.2, d4=True,
+   chin=.05, tailup=.02, drop=3.0, hump=.3, crown=.4, crease=.2, tumble=1.1, chrome=True,
+   hood=[(43,19.4),(40.5,21.2),(32,22.4),(23,23.4)], roof=[(9,35),(1,36.6),(-41.4,36.4)], tail=[(-42.8,23),(-43.2,19),(-43.5,15)],
+   w=(15.8,17.8,17.4,18,17.6), grill="vclasse", gw=8.0, lamp="none", lamph=3.4, lampw=5.4, slant=1.4, rear="none", vanrear="portellone",
+   style="multi", rim="d4d5d8", cal=None, flare=.3, exhaust="rect", exr=1.1, fins=False, splitter=None, fplate=5.4,
+   seatf=9, sedy=11, file=[-8,-25], rearseat=False, xpillars=[(-26,1.6)], platey=13)),
  ("militare_jeep", "Jeep Wrangler Esercito", "militari", 0, dict(forza="esercito", color="4b5320", camo=("3a3f22","565c2c","7a6a45"),
    flare_color="26272a", mirrorc="3a3f22", pillar="26272a", roofc="3f4425", fa=24, ra=-22, R=9.4, yb=7.4, ww=7, square=True, flare=2.4, tumble=.6,
    drop=2.2, hump=.2, crown=.3, crease=.1, tuck=.3, chin=.1, tailup=.15, d4=True, doorf=(13,-11),
@@ -131,7 +137,7 @@ PRESTAZIONI = dict(
  rs3=(188,3.8), rs6=(195,3.6), m4=(194,3.9), m2=(184,4.1), m5=(197,3.4), urus=(192,3.6), huracan=(200,2.9), f8=(200,2.8), pista=(200,2.7),
  mclaren=(200,2.6), bugatti=(200,2.3), classeg=(158,5.6), classea=(152,8.2), maybach=(178,4.8), a45=(185,3.9), mustang=(182,4.5),
  skyline=(190,4.9), rollsroyce=(168,5.3), ford=(148,6.0), ram=(145,6.7), ktm125=(115,6.0), yz125=(122,5.2), crf450=(142,3.8), ktm690=(176,3.6),
- sprinter=(130,12.5), classev=(165,8.8), militare_jeep=(135,8.5), militare_defender=(125,10.5), ambulanza=(140,11.5), automedica=(188,6.2),
+ panda=(155,12.0), sprinter=(130,12.5), classev=(165,8.8), militare_jeep=(135,8.5), militare_defender=(125,10.5), ambulanza=(140,11.5), automedica=(188,6.2),
  polizia_alfa=(198,4.8), carabinieri_alfa=(198,4.8), finanza_alfa=(198,4.8), polizia_panda=(138,11.0), carabinieri_panda=(138,11.0),
  finanza_panda=(138,11.0), polizia_jeep=(165,8.4), carabinieri_jeep=(165,8.4), finanza_jeep=(165,8.4))
 
@@ -244,6 +250,9 @@ def main(only=()):
             print(vid, len(body[1]), end="; ", flush=True)
         kmh, scatto = PRESTAZIONI[vid]
         assert kmh <= 200
+        posti = []
+        if "file" in s:
+            posti = [(6.5, seat[1], s["seatf"])] + [(u, seat[1], f) for f in s["file"] for u in (-6.5, 6.5)]
         wh = [f"[{u/16:.4f}, {y/16:.4f}, {f/16:.4f}, {str(k in ('Wheels_F', 'Wheels_FL', 'Wheels_FR')).lower()}]"
               for k, (u, y, f) in pos.items()]
         yml += [f"  {vid}:", f"    nome: \"{nome}\"", f"    categoria: {cat}", f"    prezzo: {prezzo}",
@@ -252,6 +261,8 @@ def main(only=()):
                 f"    sterzo: {34 if moto else 32}", f"    pivot: {(R+2)/16:.4f}", f"    raggio-ruota: {R/16:.4f}",
                 f"    sedile: [{seat[0]/16:.4f}, {seat[1]/16:.4f}, {seat[2]/16:.4f}]",
                 f"    lunghezza: {L/16:.3f}", f"    larghezza: {Wd/16:.3f}", f"    altezza: {H/16:.3f}", "    ruote:"] + [f"      - {x}" for x in wh]
+        if posti:
+            yml += ["    passeggeri:"] + [f"      - [{u/16:.4f}, {y/16:.4f}, {f/16:.4f}]" for u, y, f in posti]
     open(f"{ROOT}/plugin/src/main/resources/veicoli.yml", "w").write("\n".join(yml) + "\n")
     json.dump({"pack": {"description": "Veicoli - @Adryh01", "pack_format": 75, "min_format": 75, "max_format": 75}},
               open(f"{PACK}/pack.mcmeta", "w"), indent=1)

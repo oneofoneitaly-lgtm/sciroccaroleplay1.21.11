@@ -5,18 +5,28 @@ from motore import col, rgb
 FONT = {   # 3x5
  "A": "010101111101101", "B": "110101110101110", "C": "011100100100011", "D": "110101101101110", "E": "111100110100111",
  "F": "111100110100100", "G": "011100101101011", "I": "111010010010111", "L": "100100100100111", "M": "101111111101101",
- "N": "110101101101101", "O": "010101101101010", "P": "110101110100100", "R": "110101110110101", "S": "011100010001110",
+ "N": "10011101101110011001", "O": "010101101101010", "P": "110101110100100", "R": "110101110110101", "S": "011100010001110",
  "T": "111010010010010", "U": "101101101101111", "Z": "111001010100111", "1": "010110010010111", "8": "111101111101111",
+ "2": "111001111100111", "3": "111001111001111", "7": "111001001010010",
  " ": "000000000000000", "-": "000000111000000",
 }
 
 
 def testo(scritta, x, y, cella, alta=None):
     """True se (x,y) cade su un pixel della scritta centrata in 0,0."""
-    n = len(scritta)*4 - 1
+    n = larghezza(scritta)
     cx = int(math.floor(x/cella + n/2)); cy = int(math.floor(2.5 - y/(alta or cella)))
-    if not (0 <= cx < n and 0 <= cy < 5) or cx % 4 == 3: return False
-    return FONT[scritta[cx//4]][cy*3 + cx % 4] == "1"
+    if not (0 <= cx < n and 0 <= cy < 5): return False
+    for ch in scritta:
+        w = len(FONT[ch])//5
+        if cx < w: return FONT[ch][cy*w + cx] == "1"
+        cx -= w + 1
+        if cx < 0: return False
+    return False
+
+
+def larghezza(scritta):
+    return sum(len(FONT[c])//5 + 1 for c in scritta) - 1
 
 
 FORZE = {
@@ -27,6 +37,9 @@ FORZE = {
     "ambulanza":   dict(testo="AMBULANZA", scritta="c8141a", fascia="f07a12", filo="c8141a"),
     "automedica":  dict(testo="AUTOMEDICA", scritta="c8141a", fascia="c8141a", filo="f2c500"),
 }
+
+
+NUMERI = dict(carabinieri="112", polizia="113", finanza="117")
 
 
 def _quote(car):
@@ -51,7 +64,7 @@ def livrea_lato(car, p, side, deck):
         return None
     yl, sy, ty = _quote(car)
     libero = car.fa - car.ra - 2*car.R - 4.4             # spazio fra i passaruota
-    cella = s.get("cella", max(.55, min(.95, libero/(len(F["testo"])*4 - 1))))
+    cella = s.get("cella", max(.55, min(.95, libero/larghezza(F["testo"]))))
     alta = max(cella, .78)
     tf = s.get("xtesto", (car.fa + car.ra)/2)
     c = _lato(car, p, F, cella, alta, tf, ty)
@@ -93,8 +106,9 @@ def livrea_coda(car, p):
     s = car.s; F = FORZE[s["forza"]]
     u, y, f = p
     yl = car.low(car.end); sy = car.tail[0][1] - s.get("drop", 3.0)
-    cella = min(.62, 18.0/(len(F["testo"])*4))
-    if not s.get("spare") and testo(F["testo"], u, y - s.get("ycoda", yl+(sy-yl)*.72), cella): return rgb(F["scritta"])
+    scritta = F["testo"]; cella = min(.95, 23.0/(larghezza(scritta)+1))
+    if cella < .75 and s["forza"] in NUMERI: scritta, cella = NUMERI[s["forza"]], .95   # in coda: il numero di emergenza
+    if not s.get("spare") and testo(scritta, u, y - s.get("ycoda", yl+(sy-yl)*.72), cella): return rgb(F["scritta"])
     if F["fascia"] and s["forza"] in ("ambulanza", "automedica") and yl+4 < y < yl+7 and int((abs(u)+y)//2.6) % 2 == 0:
         return rgb(F["fascia"])
     return None
