@@ -19,10 +19,12 @@ def load(name, colore=None):
     tex = np.array(Image.open(f"{PACK}/assets/{NS}/textures/item/{name}.png").convert("RGBA"))
     n = tex.shape[0]; quads = []
     vern = None
-    if "p" in j["textures"]:                                          # carrozzeria tinta come in gioco
-        vern = np.array(Image.open(f"{PACK}/assets/{NS}/textures/item/{name}_vernice.png").convert("RGBA")).astype(float)
+    tinte = json.load(open(f"{PACK}/assets/{NS}/items/{name}.json"))["model"].get("tints")
+    if tinte:                                                         # carrozzeria tinta come in gioco
+        sorgente = f"{name}_vernice" if "p" in j["textures"] else name
+        vern = np.array(Image.open(f"{PACK}/assets/{NS}/textures/item/{sorgente}.png").convert("RGBA")).astype(float)
         if colore is None:
-            d = json.load(open(f"{PACK}/assets/{NS}/items/{name}.json"))["model"]["tints"][0]["default"]
+            d = tinte[0]["default"]
             colore = ((d >> 16) & 255, (d >> 8) & 255, d & 255)
         vern[..., :3] *= np.array(colore)/255
         vern = vern.round().astype(np.uint8)
@@ -32,7 +34,7 @@ def load(name, colore=None):
         M = Rz(math.radians(r["z"])) @ Ry(math.radians(r["y"])) @ Rx(math.radians(r["x"]))
         pts = [F@((o + M@(np.array(p,float)-o) - 8)/16)*2 for p in face_corners("south", e["from"], e["to"])]
         u0,v0,u1,v1 = [v*n/16 for v in e["faces"]["south"]["uv"]]
-        quads.append((pts, (u0,v0,u1,v1), None, vern if e["faces"]["south"]["texture"] == "#p" else tex))
+        quads.append((pts, (u0,v0,u1,v1), None, vern if "tintindex" in e["faces"]["south"] else tex))
     return quads
 
 def instance(name, R, t, colore=None):

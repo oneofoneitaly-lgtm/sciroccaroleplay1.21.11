@@ -5,7 +5,7 @@ from render import *
 from modelli import ROOT
 
 CFG = yaml.safe_load(open(f"{ROOT}/plugin/src/main/resources/veicoli.yml"))["veicoli"]
-OUT = f"{ROOT}/anteprime"
+OUT = "/home/claude/out"
 LAMPEGGIO = ["a"]
 
 def vehicle(vid, x=0, z=0, yaw=0, pitch=0, roll=0, steer=0, spin=0, y=0, colore=None):

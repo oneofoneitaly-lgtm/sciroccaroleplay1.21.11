@@ -10,19 +10,19 @@ veicoli:
     sirena: false
     suono: rs3
     marce: 6
-    colore: "4c7a34"
+    colore: "c10000"
     sterzo: 32
-    pivot: 0.5813
-    raggio-ruota: 0.4562
+    pivot: 0.5111
+    raggio-ruota: 0.3861
     sedile: [-0.4062, 0.4125, -0.1875]
-    lunghezza: 5.062
-    larghezza: 2.175
-    altezza: 1.800
+    lunghezza: 5.120
+    larghezza: 2.328
+    altezza: 1.686
     ruote:
-      - [-0.8875, 0.4562, 1.5625, true]
-      - [0.8875, 0.4562, 1.5625, true]
-      - [-0.8875, 0.4562, -1.4375, false]
-      - [0.8875, 0.4562, -1.4375, false]
+      - [0.8583, 0.3861, -1.5817, false]
+      - [-0.8598, 0.3861, -1.5817, false]
+      - [0.9184, 0.3861, 1.4940, true]
+      - [-0.9196, 0.3861, 1.4940, true]
   rs6:
     nome: "Audi RS6 Avant"
     categoria: sportivi
@@ -56,19 +56,19 @@ veicoli:
     sirena: false
     suono: m4
     marce: 6
-    colore: "c9bd27"
+    colore: "6c7780"
     sterzo: 32
-    pivot: 0.5938
-    raggio-ruota: 0.4688
+    pivot: 0.5502
+    raggio-ruota: 0.4252
     sedile: [-0.4062, 0.3000, -0.1875]
-    lunghezza: 5.375
-    larghezza: 2.275
-    altezza: 1.688
+    lunghezza: 5.543
+    larghezza: 2.405
+    altezza: 1.733
     ruote:
-      - [-0.9250, 0.4688, 1.6250, true]
-      - [0.9250, 0.4688, 1.6250, true]
-      - [-0.9250, 0.4688, -1.5000, false]
-      - [0.9250, 0.4688, -1.5000, false]
+      - [-0.8998, 0.4252, -1.5295, false]
+      - [-0.8998, 0.4252, 1.7638, true]
+      - [0.8980, 0.4252, -1.5295, false]
+      - [0.8980, 0.4252, 1.7638, true]
   m2:
     nome: "BMW M2"
     categoria: sportivi
@@ -125,19 +125,19 @@ veicoli:
     sirena: false
     suono: urus
     marce: 6
-    colore: "e6b317"
+    colore: "ffcd00"
     sterzo: 32
-    pivot: 0.7375
-    raggio-ruota: 0.6125
-    sedile: [-0.4062, 0.8875, -0.0625]
-    lunghezza: 5.656
-    larghezza: 2.775
-    altezza: 2.275
+    pivot: 0.5678
+    raggio-ruota: 0.4428
+    sedile: [-0.4062, 0.5000, -0.1875]
+    lunghezza: 5.750
+    larghezza: 2.481
+    altezza: 1.814
     ruote:
-      - [-1.1250, 0.6125, 1.7500, true]
-      - [1.1250, 0.6125, 1.7500, true]
-      - [-1.1250, 0.6125, -1.6250, false]
-      - [1.1250, 0.6125, -1.6250, false]
+      - [-0.9476, 0.4435, -1.6795, false]
+      - [-0.9342, 0.4426, 1.6868, true]
+      - [0.9476, 0.4435, -1.6795, false]
+      - [0.9342, 0.4426, 1.6868, true]
   huracan:
     nome: "Lamborghini Huracan"
     categoria: lusso

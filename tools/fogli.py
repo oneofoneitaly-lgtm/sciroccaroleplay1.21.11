@@ -3,7 +3,7 @@ import math
 from PIL import Image
 import anteprime as a
 
-from anteprime import OUT
+OUT = "/home/claude/out"
 def foglio(path, ids, views, tw, th, drv=False):
     img = Image.new("RGB", (tw*len(views[0]) if len(views) == 1 else tw*2, th*(len(ids) if len(views) == 1 else math.ceil(len(ids)/2))), (12,12,14))
     for i, v in enumerate(ids):

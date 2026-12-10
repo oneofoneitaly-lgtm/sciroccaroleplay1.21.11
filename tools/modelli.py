@@ -236,7 +236,13 @@ def ricolora(spec, nuovo):
     return {k: (nuovo if v == spec["color"] else v) for k, v in spec.items()}
 
 
+# auto convertite dai modelli 3D veri (modelli3d/<id>.glb, crediti in CREDITI.md): id -> sedile in blocchi
+DA_GLB = {"rs3": (-0.4062, 0.4125, -0.1875), "m4": (-0.4062, 0.3, -0.1875), "urus": (-0.4062, 0.5, -0.1875)}
+
+
 def main(only=()):
+    mancano = [v for v in DA_GLB if (not only or v in only) and not os.path.exists(f"{ROOT}/modelli3d/{v}.glb")]
+    assert not mancano, f"mancano i modelli 3D in modelli3d/: {mancano}"
     motore.STILE.update(grana=0.0, bordo=.35)
     if not only:
         shutil.rmtree(PACK, ignore_errors=True)
@@ -248,6 +254,9 @@ def main(only=()):
         moto = cat == "moto"
         s = dict(spec); R = s["R"]; ww = s["ww"]
         build = not only or vid in only
+        if vid in DA_GLB:
+            yml += da_glb(vid, nome, cat, prezzo, s, build)
+            continue
         if moto:
             track, seat, L, Wd, H = 0, (0, 23, -6), 54, 24, 34
             pos = {"Wheels_F": (0, R, s["fa"]), "Wheels_R": (0, R, s["ra"])}
@@ -322,6 +331,32 @@ def main(only=()):
     tab += [f"  {v}: {{ velocita: {PRESTAZIONI[v][0]}, scatto: {PRESTAZIONI[v][1]} }}" for v, *_ in CARS + BIKES]
     open(cfg, "w").write(testa + "\n".join(tab) + "\n")
     print("\npack ok, sha1", sha)
+
+
+def da_glb(vid, nome, cat, prezzo, s, build):
+    """pack e righe di veicoli.yml per un'auto convertita dal GLB."""
+    import glbauto
+    cache = f"{ROOT}/modelli3d/{vid}.json"
+    if build:
+        d = glbauto.converti(f"{ROOT}/modelli3d/{vid}.glb")
+        dati = {"colore": glbauto.salva(vid, d), "R": float(d["R"]), "pivot": float(d["pivot"]),
+                "misure": [float(x) for x in d["misure"]], "centri": [[float(x) for x in c] for c in d["centri"]]}
+        json.dump(dati, open(cache, "w"))
+        for vecchio in (f"{ROOT}/blockbench/{vid}.bbmodel",):
+            if os.path.exists(vecchio): os.remove(vecchio)
+        print(vid, "dal GLB", end="; ", flush=True)
+    dati = json.load(open(cache))
+    kmh, scatto = PRESTAZIONI[vid]
+    larg, alt, lung = dati["misure"]
+    ruote = [f"      - [{u/16:.4f}, {y/16:.4f}, {f/16:.4f}, {str(bool(f > 0)).lower()}]" for u, y, f in dati["centri"]]
+    sedile = DA_GLB[vid]
+    return [f"  {vid}:", f"    nome: \"{nome}\"", f"    categoria: {cat}", f"    prezzo: {prezzo}", "    moto: false",
+            f"    velocita: {kmh}", f"    scatto: {scatto}", "    sirena: false", f"    suono: {suono.motore_di(vid)}",
+            f"    marce: {MARCE.get(vid, 6)}", f"    colore: \"{dati['colore']}\"", "    sterzo: 32",
+            f"    pivot: {dati['pivot']/16:.4f}", f"    raggio-ruota: {dati['R']/16:.4f}",
+            f"    sedile: [{sedile[0]:.4f}, {sedile[1]:.4f}, {sedile[2]:.4f}]",
+            f"    lunghezza: {lung/16:.3f}", f"    larghezza: {larg/16:.3f}", f"    altezza: {alt/16:.3f}",
+            "    ruote:"] + ruote
 
 
 def suoni(ids):

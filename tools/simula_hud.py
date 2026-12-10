@@ -62,5 +62,5 @@ if __name__ == "__main__":
         n = schermo(gw, gh, **tutto)[1]; male += n
         print(f"{gw}x{gh}: glifi fuori schermo {n}")
     img, _ = schermo(480, 270, kmh=128, marcia="4", motore=85, benzina=65)
-    img.resize((1440, 810), Image.NEAREST).convert("RGB").save(sys.argv[1] if len(sys.argv) > 1 else "hud_gioco.png")
+    img.resize((1440, 810), Image.NEAREST).convert("RGB").save(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/out/17_hud_gioco.png")
     sys.exit(1 if male else 0)

@@ -173,6 +173,9 @@ def ruota(R, ww, style, rim="silver", cal=None):
             if d < .13: return px(col("3a3b40"), 1.0)
             if d < .30: return px(col("c3c6ca"), 1.05)
             if d > .86: return px(col("c3c6ca"), .98)
+            if cal and .34 < d < .84 and .25 < a < 1.35:
+                fase = ((a - math.pi/2)*razze/(2*math.pi)) % 1.0
+                if min(fase, 1-fase)*2*math.pi/razze*d*rr*.9 >= (.95 if razze <= 6 else .55): return px(col(cal), 1.1)
             fase = ((a - math.pi/2)*razze/(2*math.pi)) % 1.0
             if min(fase, 1-fase)*2*math.pi/razze*d*rr*.9 < (.95 if razze <= 6 else .55): return px(col("c3c6ca"), 1.0)
             return px(col("2c2d31"), 1.0)
