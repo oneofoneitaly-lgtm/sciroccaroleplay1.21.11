@@ -9,4 +9,29 @@ listini:
   ambulanza: ["Visita di soccorso:40", "Medicazione:25", "Trasporto in ospedale:90"]
   segretario: ["Carta d'identita':22", "Certificato di residenza:16", "Passaggio di proprieta':120"]
   taxi: ["Corsa in citta':12", "Corsa fuori citta':30", "Aeroporto:50"]
-  benzinaio: ["Caffe':1.2", "Panino:5", "Olio motore:18", "Lavaggio auto:12"]
+  benzinaio: ["Caffe':1.2", "Acqua:1.5", "Panino:5", "Olio motore:18", "Lavaggio auto:12"]
+
+# --- lista TAB
+tab:
+  attiva: true
+  benvenuto: "Benvenuto su Scirocca Roleplay"
+  discord: "da impostare"
+  store: "da impostare"
+
+# --- targhette colorate dei lavori (TAB, sopra la testa, chat). Staff e vip: permesso scirocca.tag.founder,
+# scirocca.tag.admin, scirocca.tag.mod, scirocca.tag.helper o scirocca.tag.vip
+tag:
+  attivi: true
+  chat: true
+
+# --- sete: 20 mezze gocce; a zero non si corre
+sete:
+  attiva: true
+  secondi-per-mezza-goccia: 60   # correndo scende il doppio
+  bottiglia: 8                   # mezze gocce date da una bottiglia
+  bottiglie-di-benvenuto: 4
+
+# --- riquadri sullo schermo: meteo, data, posizione, contanti e banca
+hud:
+  attiva: true
+  fuori-region: "Scirocca"   # nome mostrato dove non c'e' nessuna region (/rg per crearle)

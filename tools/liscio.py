@@ -1,5 +1,6 @@
 """Auto dal GLB con superfici continue: la forma vera semplificata in pochi triangoli puliti, ognuno un
 elemento con colori pieni e bordo netto (niente migliaia di scaglie sovrapposte) - @Adryh01"""
+import os
 import numpy as np
 from scipy.cluster.vq import kmeans2
 from scipy.ndimage import uniform_filter, distance_transform_edt, label
@@ -215,7 +216,7 @@ def proietta(viste, p, n, colori, vern):
     return preso
 
 
-def cuoci(T, P, N, C, V, k, righe=None, dentro=False, viste=None):
+def cuoci(T, P, N, C, V, k, righe=None, dentro=False, viste=None, vid=None):
     centri, et = tavolozza(C, V, k)
     nero = len(centri)
     colori = np.vstack([centri, [[0, 0, 0]]]).astype(np.uint8)
@@ -303,12 +304,20 @@ def cuoci(T, P, N, C, V, k, righe=None, dentro=False, viste=None):
             if abs(c[0]) > 2 and n[0]*np.sign(c[0]) < -.45:
                 etichette[i0:i0+len(yy)] = scuro
             i0 += len(yy)
+    zona = np.full(len(chiavi), -1)
+    if vid:                                              # finestrini, cornici e tetto: bordi dritti
+        import finestre
+        zona = finestre.zone(vid, chiavi[:, :3], chiavi[:, 3:]/N_PESO)
+        indice = {finestre.VERNICE: nero}
+        for z, c in finestre.COLORI.items():
+            indice[z] = len(colori); colori = np.vstack([colori, c]).astype(np.uint8)
     chiaro = ln[j]
     ritagli, inizio = [], 0
     for (a, t, v, n, q), (masc, yy, xx, w, h, lo) in zip(forme, punti):
         e = etichette[inizio:inizio+len(yy)]
         mult = np.ones((h, w))
         mult[yy, xx] = np.clip(chiaro[inizio:inizio+len(yy)]/luce(n), .86, 1.09)    # sfumatura continua fra i triangoli
+        zz = zona[inizio:inizio+len(yy)]
         inizio += len(yy)
         presenti = np.unique(e)
         img = np.zeros((h, w), int)
@@ -329,6 +338,14 @@ def cuoci(T, P, N, C, V, k, righe=None, dentro=False, viste=None):
                     penna.line([((s0 @ t - lo[0])*res, h - (s0 @ v - lo[1])*res),
                                 ((s1_ @ t - lo[0])*res, h - (s1_ @ v - lo[1])*res)], fill=255, width=2)
                 img = np.where((np.array(foglio) > 0) & (img == nero), scuro, img)
+        if (zz != -1).any():
+            masc = masc.copy()
+            for z in np.unique(zz[zz != -1]):
+                s_ = zz == z
+                if z == -2: masc[yy[s_], xx[s_]] = False
+                else:
+                    img[yy[s_], xx[s_]] = indice[z]
+                    if z != 0: mult[yy[s_], xx[s_]] = 1
         for tinto in (False, True):
             qui = masc & ((img == nero) == tinto)
             if qui.sum() < (3 if len(presenti) > 1 else 1): continue
@@ -449,6 +466,7 @@ def gomma(R, largo, lati=24):
 # ------------------------------------------------------------------ auto completa
 def converti(path, esterno=4800, cerchio=900):
     base = G.converti(path, grezzo=True)
+    base["vid"] = os.path.splitext(os.path.basename(path))[0]
     return monta(base, esterno, cerchio)
 
 
@@ -472,9 +490,13 @@ def monta(base, esterno=4800, cerchio=900):
     fondo = np.stack([X.ravel(), np.full(X.size, R*.62), Z.ravel()], 1)     # chiude sotto
     q = [np.array([x, R*.62, z]) for x, z in ((-w, min(zs)-R), (w, min(zs)-R), (w, max(zs)+R), (-w, max(zs)+R))]
     lastra = np.array([[q[0], q[1], q[2]], [q[0], q[2], q[3]]])
-    pelle = visti(fodera(P, N, np.vstack([vetri, fondo]), esterno), np.concatenate([finestrini.V, lastra]))
+    # i vetri fanno parte della pelle (chiusa): li apre dopo il disegno, a bordo netto
+    Pv, Nv = campioni(base["vetri_mesh"], mats, TEX, vernice, .2)[:2]
+    pelle = visti(fodera(np.vstack([P, Pv]), np.vstack([N, Nv]), fondo, esterno), lastra)
     viste = proiezioni(corpo, mats, TEX, vernice, base["misure"][1])
-    ritagli = cuoci(pelle, P, N, C, V, 28, None, True, viste) + abitacolo(base)
+    ritagli = cuoci(pelle, P, N, C, V, 28, None, True, viste, base["vid"])
+    import finestre
+    ritagli += finestre.interni(base, base["vid"])
     pivot = R + 2
     img, parti = componi(ritagli, pivot, "Body")
     hex_ = "%02x%02x%02x" % tuple(int(v) for v in np.percentile(C[V], 60, axis=0))

@@ -195,6 +195,7 @@ public final class Fatture {
             return;
         }
         banca.versa(f.venditore, f.importo * g.quotaVenditore(f));
+        if (f.voce.startsWith("Acqua")) Sete.dai(cliente, 1);
         ItemStack scontrino = scontrino(f, extra);
         dai(cliente, scontrino);
         cliente.sendMessage(Testo.msg("pagamento riuscito: hai lo scontrino", Testo.VERDE));

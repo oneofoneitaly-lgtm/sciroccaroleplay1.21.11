@@ -152,7 +152,16 @@ def shader():
         color.rgb = VEICOLI_TINTE[code.b];
     }
 
-    sphericalVertexDistance""" % (len(TINTE), W + 6, SU)
+    // Soldi (253, 253, n) e lavoro (253, 252, n): scritti nella boss bar, portati in fondo allo schermo.
+    // Il lavoro parte dal centro e va spostato anche al bordo sinistro.
+    if (ProjMat[2][3] == 0.0 && code.r == 253 && (code.g == 253 || code.g == 252) && code.b < %d) {
+        float largo = floor(ceil(2.0 / abs(ProjMat[0][0]) - 0.001) / 2.0);
+        if (code.g == 252) gl_Position.x -= largo * abs(ProjMat[0][0]);
+        gl_Position.y -= 2.0 - 40.0 * abs(ProjMat[1][1]);
+        color.rgb = VEICOLI_TINTE[code.b];
+    }
+
+    sphericalVertexDistance""" % (len(TINTE), W + 6, SU, len(TINTE))
     assert "\n    sphericalVertexDistance" in base
     return base.replace("\n    sphericalVertexDistance", ramo, 1)
 

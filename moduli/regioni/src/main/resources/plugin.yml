@@ -1,0 +1,11 @@
+name: SciroccaRegioni
+version: 1.0.0
+main: me.adryh.regioni.RegioniPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase]
+commands:
+  region:
+    description: Crea e gestisce le region
+    aliases: [rg, regione, regioni]
+    permission: scirocca.admin

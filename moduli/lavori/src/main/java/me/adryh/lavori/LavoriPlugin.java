@@ -17,7 +17,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -131,18 +130,8 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         }
         boolean entra = !servizio.remove(p.getUniqueId());
         if (entra) servizio.add(p.getUniqueId());
-        etichetta(p);
         p.sendMessage(Testo.msg(entra ? "sei in servizio come " + nome(l) : "sei fuori servizio", entra ? Testo.VERDE : Testo.ORO));
         p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, entra ? 1.4f : 0.8f);
-    }
-
-    private void etichetta(Player p) {
-        if (!inServizio(p.getUniqueId())) {
-            p.playerListName(null);
-            return;
-        }
-        p.playerListName(Testo.t("[" + nome(lavoro(p.getUniqueId())) + "] ", Testo.AZZURRO)
-                .append(Testo.n(p.getName(), NamedTextColor.WHITE)));
     }
 
     private void stipendi() {
@@ -197,7 +186,6 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         else impieghi.put(chi, new Impiego(lavoro, Math.max(0, Math.min(grado, gradi(lavoro).size() - 1))));
         salva();
         if (online != null) {
-            etichetta(online);
             online.sendMessage(Testo.msg("ora sei: " + nome(lavoro) + " (" + gradi(lavoro).get(lavoro(chi).equals("cittadino") ? 0
                     : impieghi.get(chi).grado()) + ")", Testo.VERDE));
         }
@@ -264,11 +252,6 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         else if (a.length == 3) out.addAll(getConfig().getConfigurationSection("lavori").getKeys(false));
         out.removeIf(x -> !x.toLowerCase().startsWith(a[a.length - 1].toLowerCase()));
         return out;
-    }
-
-    @EventHandler
-    public void onEntra(PlayerJoinEvent e) {
-        etichetta(e.getPlayer());
     }
 
     @EventHandler

@@ -7,6 +7,11 @@ description: Soldi, fatture, scontrini, POS e menu
 commands:
   soldi: { description: Il tuo saldo, aliases: [saldo, banca] }
   paga: { description: Paga un giocatore vicino }
+  preleva: { description: Dalla banca in tasca }
+  deposita: { description: Dalla tasca in banca }
+  contanti: { description: Guarda o consegna i contanti }
+  discord: { description: Il nostro server Discord }
+  acqua: { description: Dai bottiglie d'acqua, permission: scirocca.admin }
   fattura: { description: Fatture da pagare }
   pos: { description: Prendi il POS del tuo lavoro }
   soldiadmin: { description: Gestione soldi, permission: scirocca.admin }

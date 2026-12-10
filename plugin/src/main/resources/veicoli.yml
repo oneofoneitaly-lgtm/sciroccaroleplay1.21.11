@@ -19,10 +19,10 @@ veicoli:
     larghezza: 2.328
     altezza: 1.686
     ruote:
-      - [0.8583, 0.3861, -1.5817, false]
-      - [-0.8598, 0.3861, -1.5817, false]
       - [0.9184, 0.3861, 1.4940, true]
       - [-0.9196, 0.3861, 1.4940, true]
+      - [0.8583, 0.3861, -1.5817, false]
+      - [-0.8598, 0.3861, -1.5817, false]
   rs6:
     nome: "Audi RS6 Avant"
     categoria: sportivi
@@ -65,10 +65,10 @@ veicoli:
     larghezza: 2.405
     altezza: 1.733
     ruote:
-      - [-0.8998, 0.4252, -1.5295, false]
       - [-0.8998, 0.4252, 1.7638, true]
-      - [0.8980, 0.4252, -1.5295, false]
       - [0.8980, 0.4252, 1.7638, true]
+      - [-0.8998, 0.4252, -1.5295, false]
+      - [0.8980, 0.4252, -1.5295, false]
   m2:
     nome: "BMW M2"
     categoria: sportivi
@@ -134,10 +134,10 @@ veicoli:
     larghezza: 2.481
     altezza: 1.814
     ruote:
-      - [-0.9476, 0.4435, -1.6795, false]
-      - [-0.9342, 0.4426, 1.6868, true]
-      - [0.9476, 0.4435, -1.6795, false]
       - [0.9342, 0.4426, 1.6868, true]
+      - [-0.9342, 0.4426, 1.6868, true]
+      - [-0.9476, 0.4435, -1.6795, false]
+      - [0.9476, 0.4435, -1.6795, false]
   huracan:
     nome: "Lamborghini Huracan"
     categoria: lusso

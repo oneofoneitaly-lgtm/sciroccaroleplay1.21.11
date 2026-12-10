@@ -580,7 +580,37 @@ def diagnosi():
     return m
 
 
-MODELLI = {"pos": pos, "scontrino": scontrino, "diagnosi": diagnosi}
+def acqua():
+    """bottiglietta di plastica: corpo arrotondato con nervature, etichetta, collo e tappo blu."""
+    m = Cubi()
+    chiara, media, scura = (150, 214, 250), (94, 176, 240), (56, 128, 212)
+    carta, blu, tappo = (240, 246, 255), (40, 110, 220), (28, 78, 190)
+
+    def tondo(y0, y1, r, colore):                 # sezione ottagonale: due parallelepipedi incrociati
+        m.box((8 - r, y0, 8 - r + 1), (8 + r, y1, 8 + r - 1), colore)
+        m.box((8 - r + 1, y0 + .01, 8 - r), (8 + r - 1, y1 - .01, 8 + r), colore)
+
+    tondo(.2, 1.2, 2.8, scura)
+    tondo(1.2, 3.4, 3.4, media)
+    tondo(3.4, 4.0, 3.1, scura)                   # nervatura
+    tondo(4.0, 5.6, 3.4, media)
+    tondo(5.6, 6.2, 3.5, blu)                     # etichetta
+    tondo(6.2, 8.6, 3.5, carta)
+    tondo(8.6, 9.2, 3.5, blu)
+    tondo(9.2, 10.4, 3.4, media)
+    tondo(10.4, 11.4, 2.7, chiara)                # spalla
+    tondo(11.4, 12.2, 2.0, chiara)
+    tondo(12.2, 13.4, 1.3, chiara)                # collo
+    tondo(13.4, 13.8, 1.8, carta)
+    tondo(13.8, 15.8, 1.6, tappo)
+    m.box((5.4, 1.4, 11.38), (6.2, 5.4, 11.45), (214, 240, 255))      # riflessi
+    m.box((5.4, 9.4, 11.38), (6.2, 10.2, 11.45), (214, 240, 255))
+    m.box((7.2, 6.5, 11.5), (8.8, 7.8, 11.56), blu)                  # goccia sull'etichetta
+    m.box((7.6, 7.8, 11.5), (8.4, 8.3, 11.56), blu)
+    return m
+
+
+MODELLI = {"pos": pos, "scontrino": scontrino, "diagnosi": diagnosi, "acqua": acqua}
 
 
 # ---------------------------------------------------------------- anteprima dei modelli
@@ -688,6 +718,8 @@ def genera():
         largo, alto = 16 * (x1 - x0) / img.width, 16 * (y1 - y0) / img.height
         piatto("gar_" + vid, img, scala=round(min(16 / alto, 50 / largo), 3))
         piatto("mini_" + vid, img, scala=round(min(1.9, 17 / alto, 32 / largo), 3))
+    import interfaccia
+    interfaccia.genera()
     import pompa as distributore_3d
     distributore_3d.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:

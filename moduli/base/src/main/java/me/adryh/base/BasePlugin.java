@@ -1,5 +1,6 @@
 package me.adryh.base;
 
+import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -28,6 +29,9 @@ public final class BasePlugin extends JavaPlugin implements Listener {
     private static BasePlugin istanza;
     private Banca banca;
     private Fatture fatture;
+    private Contanti contanti;
+    private Interfaccia interfaccia;
+    private Sete sete;
     /** lavoro -> cosa apre il suo POS. */
     private final Map<String, Consumer<Player>> pos = new HashMap<>();
 
@@ -44,10 +48,28 @@ public final class BasePlugin extends JavaPlugin implements Listener {
         fatture = new Fatture(this);
         fatture.gestore("listino", (f, cliente) -> List.of());
         getServer().getPluginManager().registerEvents(this, this);
+        contanti = new Contanti(this);
+        sete = new Sete(this);
+        getServer().getPluginManager().registerEvents(sete, this);
+        interfaccia = new Interfaccia(this);
+        getServer().getPluginManager().registerEvents(interfaccia, this);
+    }
+
+    @Override
+    public void onDisable() {
+        if (interfaccia != null) interfaccia.spegni();
     }
 
     public Banca banca() {
         return banca;
+    }
+
+    public Contanti contanti() {
+        return contanti;
+    }
+
+    public Sete sete() {
+        return sete;
     }
 
     public Fatture fatture() {
@@ -165,6 +187,13 @@ public final class BasePlugin extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
+        if (cmd.getName().equals("acqua")) return sete.comando(s, a);
+        if (cmd.getName().equals("discord")) {
+            String link = getConfig().getString("tab.discord", "da impostare");
+            s.sendMessage(Testo.msg("discord: ", Testo.AZZURRO).append(Testo.n(link, NamedTextColor.WHITE)
+                    .clickEvent(link.startsWith("http") ? ClickEvent.openUrl(link) : null)));
+            return true;
+        }
         if (cmd.getName().equals("soldiadmin")) {
             Player t = a.length == 3 ? getServer().getPlayerExact(a[1]) : null;
             double v = a.length == 3 ? numero(a[2]) : 0;
@@ -203,6 +232,36 @@ public final class BasePlugin extends JavaPlugin implements Listener {
                     fatture.rifiuta(p, a[1]);
                 } else {
                     fatture.ricorda(p);
+                }
+            }
+            case "preleva", "deposita" -> {
+                double v = a.length == 1 ? numero(a[0]) : 0;
+                boolean preleva = cmd.getName().equals("preleva");
+                if (v < 0.01) {
+                    p.sendMessage(Testo.msg("uso: /" + cmd.getName() + " <euro>", Testo.GRIGIO));
+                } else if (preleva ? !banca.preleva(p.getUniqueId(), v) : !contanti.togli(p.getUniqueId(), v)) {
+                    p.sendMessage(Testo.msg("soldi insufficienti", Testo.ROSSO));
+                } else {
+                    if (preleva) contanti.aggiungi(p.getUniqueId(), v);
+                    else banca.versa(p.getUniqueId(), v);
+                    p.sendMessage(Testo.msg(preleva ? "hai prelevato " : "hai depositato ", Testo.VERDE)
+                            .append(Testo.n(Testo.euro(v), Testo.ORO)));
+                }
+            }
+            case "contanti" -> {
+                Player t = a.length == 2 ? getServer().getPlayerExact(a[0]) : null;
+                double v = a.length == 2 ? numero(a[1]) : 0;
+                if (a.length == 0) {
+                    p.sendMessage(Testo.msg("contanti: ", NamedTextColor.WHITE)
+                            .append(Testo.n(Testo.euro(contanti.saldo(p.getUniqueId())), Testo.ORO)));
+                } else if (t == null || t.equals(p) || v < 0.01 || !Scelte.vicini(p, t)) {
+                    p.sendMessage(Testo.msg("uso: /contanti <giocatore vicino> <euro>", Testo.GRIGIO));
+                } else if (!contanti.togli(p.getUniqueId(), v)) {
+                    p.sendMessage(Testo.msg("contanti insufficienti", Testo.ROSSO));
+                } else {
+                    contanti.aggiungi(t.getUniqueId(), v);
+                    p.sendMessage(Testo.msg("hai dato a " + t.getName() + " ", Testo.VERDE).append(Testo.n(Testo.euro(v), Testo.ORO)));
+                    t.sendMessage(Testo.msg("hai ricevuto da " + p.getName() + " ", Testo.VERDE).append(Testo.n(Testo.euro(v), Testo.ORO)));
                 }
             }
             case "pos" -> {
