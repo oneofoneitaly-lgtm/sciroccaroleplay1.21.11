@@ -1,0 +1,19 @@
+# durate in giorni veri
+documenti-giorni: 15
+visto-giorni: 5
+# visto scaduto trovato dalla polizia: minuti di espulsione, poi minuti di tempo per andare al governo
+espulsione-minuti: 10
+tempo-per-il-governo-minuti: 10
+
+# l'ufficio del governo: "/governo qui" lo mette dove sei; vale anche una region con questo nome
+governo:
+  region: "governo"
+  raggio: 8
+
+rapina:
+  secondi: 30
+  distanza: 4.5
+  cecita: true
+  # minuti prima di poter rapinare di nuovo / prima di poter essere rapinati di nuovo
+  attesa-rapinatore-minuti: 5
+  protezione-vittima-minuti: 10

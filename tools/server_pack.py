@@ -53,6 +53,13 @@ for _nome in ("atm_pin", "atm_home", "atm_preleva", "atm_deposita", "atm_nuovo")
     MENU[_nome] = dict(righe=6, tasti=[24, 25, 26, 33, 34, 35, 42, 43, 44, 51, 52, 53], display=[16],
                        preleva=[9, 10, 11, 18, 19, 20], deposita=[12, 13, 14, 21, 22, 23],
                        cambia=[27, 28, 29, 36, 37, 38], esci=[30, 31, 32, 39, 40, 41])
+# documenti: menu rapido (Shift + destro), scambio, rapina e scheda dei documenti
+MENU["rapido"] = dict(righe=3, **{f"s{i}": [r * 9 + c for r in range(3) for c in range(3 * i, 3 * i + 3)] for i in range(3)})
+MENU["scambio"] = dict(righe=6, mie=[r * 9 + c for r in range(4) for c in range(4)],
+                       sue=[r * 9 + c for r in range(4) for c in range(5, 9)], nomi=[37, 43],
+                       conferma_a=[45, 46, 47, 48], annulla=[49], conferma_b=[50, 51, 52, 53])
+MENU["rapina"] = dict(righe=6, bottino=list(range(36)), presi=[39, 40, 41], fine=[47, 48, 49, 50, 51])
+MENU["scheda"] = dict(righe=6, persona=[4], identita=[19], passaporto=[22], visto=[25], chiudi=[48, 49, 50])
 for i, k in enumerate(MENU):
     MENU[k]["carattere"] = 0xE000 + i * 4
 
@@ -141,6 +148,9 @@ def sfondo(nome):
     if nome in ("cibo", "bevanda", "conto"):
         import cibi_pack
         return cibi_pack.sfondo(nome)
+    if nome in ("rapido", "scambio", "rapina", "scheda"):
+        import documenti_pack
+        return documenti_pack.sfondo(nome, MENU[nome])
     m = MENU[nome]; righe = m["righe"]; H = 114 + 18 * righe
     img = Image.new("RGBA", (176, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -707,13 +717,15 @@ def definizione(nome, tinta=False):
 def genera():
     shutil.rmtree(RP, ignore_errors=True)
     # menu: sfondo HD come 4 caratteri del font (un carattere puo' essere al massimo 256 pixel) + spaziature
-    fornitori = [{"type": "space", "advances": {"\uf808": -8, "\uf809": -169, "\uf80a": -1, "\uf80b": -177}}]
+    fornitori = [{"type": "space", "advances": {"\uf80c": -52, "\uf80d": 52, "\uf808": -8, "\uf809": -169, "\uf80a": -1, "\uf80b": -177}}]
     for nome, m in MENU.items():
         intero = sfondo(nome); meta = intero.height // 2; H = 114 + 18 * m["righe"]
         for i, (x, y) in enumerate(((0, 0), (176, 0), (0, meta), (176, meta))):
             scrivi(f"{RP}/textures/gui/{nome}_{i}.png", intero.crop((x, y, x + 176, y + meta)))
             fornitori.append({"type": "bitmap", "file": f"rp:gui/{nome}_{i}.png", "ascent": 13 - (H // 2 if y else 0),
                               "height": H // 2, "chars": [chr(m["carattere"] + i)]})
+    import documenti_pack
+    documenti_pack.genera_anvil(fornitori)
     scrivi(f"{RP}/font/gui.json", {"providers": fornitori})
     for nome, img in icone().items():
         piatto(nome, img, tinta=nome == "campione")
@@ -721,7 +733,8 @@ def genera():
     banca_pack.display()
     import cibi_pack
     cibi_pack.grandi()
-    for nome, fn in [*MODELLI.items(), *banca_pack.MODELLI.items(), *cibi_pack.MODELLI.items()]:
+    for nome, fn in [*MODELLI.items(), *banca_pack.MODELLI.items(), *cibi_pack.MODELLI.items(),
+                     *documenti_pack.MODELLI.items()]:
         display = cibi_pack.DISPLAY if nome in cibi_pack.MODELLI else DISPLAY
         m = fn()
         scrivi(f"{RP}/textures/item/{nome}.png", m.tex)

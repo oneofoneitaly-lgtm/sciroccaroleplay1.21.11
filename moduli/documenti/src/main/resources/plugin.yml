@@ -1,0 +1,14 @@
+name: SciroccaDocumenti
+version: 1.0.0
+main: me.adryh.documenti.DocumentiPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase]
+softdepend: [SciroccaRegioni, SciroccaLavori]
+commands:
+  documenti: { description: Registrati o guarda i tuoi documenti }
+  visto: { description: Fai o rinnova il visto al governo }
+  governo: { description: Imposta l'ufficio del governo, permission: scirocca.admin }
+  scambio: { description: Accetta o rifiuta uno scambio }
+permissions:
+  scirocca.documenti.esente: { description: Non puo' essere espulso per il visto, default: false }
