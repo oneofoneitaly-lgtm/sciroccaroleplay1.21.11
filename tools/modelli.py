@@ -237,7 +237,7 @@ def ricolora(spec, nuovo):
 
 
 # auto convertite dai modelli 3D veri (modelli3d/<id>.glb, crediti in CREDITI.md): id -> sedile in blocchi
-DA_GLB = {"rs3": (-0.4062, 0.4125, -0.1875), "m4": (-0.4062, 0.3, -0.1875), "urus": (-0.4062, 0.5, -0.1875)}
+DA_GLB = {"rs3": (-0.4062, 0.4125, -0.1875), "m4": (-0.4062, 0.3, -0.1875), "urus": (-0.4062, 0.35, -0.1875)}
 
 
 def main(only=()):
