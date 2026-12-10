@@ -3,11 +3,8 @@ package me.adryh.veicoli;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -16,17 +13,13 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -34,7 +27,10 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Random;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -44,26 +40,18 @@ import java.util.UUID;
 /** Veicoli guidabili con WASD - @Adryh01 */
 public final class VeicoliPlugin extends JavaPlugin implements Listener {
     NamespacedKey chiaveVeicolo;
-    private NamespacedKey chiaveTipo;
     private final Map<String, Tipo> tipi = new LinkedHashMap<>();
     private final Map<UUID, Veicolo> veicoli = new LinkedHashMap<>();
     private File archivio;
     private int ticks;
-    private NamespacedKey chiaveColore;
-    private Meccanico meccanico;
     private Hud hud;
-    private NamespacedKey chiaveSalute, chiaveBenzina;
+    private final YamlConfiguration persi = new YamlConfiguration();
+    private final Random caso = new SecureRandom();
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         chiaveVeicolo = new NamespacedKey(this, "veicolo");
-        chiaveTipo = new NamespacedKey(this, "tipo");
-        chiaveColore = new NamespacedKey(this, "colore");
-        meccanico = new Meccanico(this);
-        getServer().getPluginManager().registerEvents(meccanico, this);
-        chiaveSalute = new NamespacedKey(this, "salute");
-        chiaveBenzina = new NamespacedKey(this, "benzina");
         hud = new Hud(this);
         getServer().getPluginManager().registerEvents(hud, this);
         caricaTipi();
@@ -71,7 +59,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         carica();
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, this::tick, 1L, 1L);
-        getLogger().info(tipi.size() + " modelli, " + veicoli.size() + " veicoli parcheggiati.");
+        getLogger().info(tipi.size() + " modelli, " + veicoli.size() + " veicoli immatricolati.");
     }
 
     @Override
@@ -83,6 +71,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     private void tick() {
         ticks++;
         for (Veicolo v : veicoli.values()) {
+            if (!v.fuori) continue;
             if (ticks % 20 == 0) {
                 if (!v.chunkCaricato()) v.despawn();
                 else if (!v.spawnato()) v.spawn();
@@ -111,24 +100,47 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         for (String k : y.getKeys(false)) {
             ConfigurationSection c = y.getConfigurationSection(k);
             Tipo t = tipi.get(c.getString("tipo"));
-            if (t == null) continue;
+            if (t == null) {
+                persi.set(k, c);          // modello sparito: la scheda non si butta via
+                continue;
+            }
             UUID id = UUID.fromString(k);
             Veicolo v = new Veicolo(this, id, t, UUID.fromString(c.getString("proprietario")),
-                    c.getString("mondo"), c.getDouble("x"), c.getDouble("y"), c.getDouble("z"),
+                    c.getString("mondo", ""), c.getDouble("x"), c.getDouble("y"), c.getDouble("z"),
                     (float) c.getDouble("yaw"));
             v.colore = c.getString("colore");
             v.salute = c.getDouble("salute", 100);
             v.benzina = c.getDouble("benzina", 100);
+            v.freni = c.getDouble("freni", 100);
+            v.gomme = c.getDouble("gomme", 100);
+            v.batteria = c.getDouble("batteria", 100);
+            v.targa = c.getString("targa", "");
+            v.telaio = c.getString("telaio", "");
+            v.venditore = c.getString("venditore", "");
+            v.servizio = c.getString("servizio", "");
+            v.prezzo = c.getDouble("prezzo");
+            v.immatricolato = c.getLong("immatricolato", System.currentTimeMillis());
+            v.fuori = c.getBoolean("fuori", true);        // i salvataggi vecchi avevano solo mezzi nel mondo
+            if (v.targa.isEmpty()) v.targa = nuovaTarga("");
+            if (v.telaio.isEmpty()) v.telaio = nuovoTelaio();
             veicoli.put(id, v);
         }
     }
 
-    void salva() {
+    public void salva() {
         YamlConfiguration y = new YamlConfiguration();
+        for (String k : persi.getKeys(false)) y.set(k, persi.get(k));
         for (Veicolo v : veicoli.values()) {
             String k = v.id + ".";
             y.set(k + "tipo", v.tipo.id());
             y.set(k + "proprietario", v.proprietario.toString());
+            y.set(k + "targa", v.targa);
+            y.set(k + "telaio", v.telaio);
+            y.set(k + "venditore", v.venditore);
+            y.set(k + "servizio", v.servizio);
+            y.set(k + "prezzo", v.prezzo);
+            y.set(k + "immatricolato", v.immatricolato);
+            y.set(k + "fuori", v.fuori);
             y.set(k + "mondo", v.mondo);
             y.set(k + "x", v.x);
             y.set(k + "y", v.y);
@@ -137,6 +149,9 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             y.set(k + "colore", v.colore);
             y.set(k + "salute", v.salute);
             y.set(k + "benzina", v.benzina);
+            y.set(k + "freni", v.freni);
+            y.set(k + "gomme", v.gomme);
+            y.set(k + "batteria", v.batteria);
         }
         try {
             y.save(archivio);
@@ -145,56 +160,37 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         }
     }
 
-    // ------------------------------------------------------------------ creazione
+    // ------------------------------------------------------------------ registro (API per gli altri plugin)
 
-    private void piazza(Tipo t, UUID proprietario, Location l, float yaw, String colore, double salute, double benzina) {
-        UUID id = UUID.randomUUID();
-        Veicolo v = new Veicolo(this, id, t, proprietario, l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), yaw);
-        v.colore = colore;
-        v.salute = salute;
-        v.benzina = benzina;
-        veicoli.put(id, v);
-        v.spawn();
-        salva();
+    public Collection<Tipo> tipi() {
+        return tipi.values();
     }
 
-    private void rimuovi(Veicolo v) {
-        v.despawn();
-        veicoli.remove(v.id);
-        salva();
+    public Tipo tipo(String id) {
+        return tipi.get(id);
     }
 
-    private ItemStack chiave(Tipo t, String colore) {
-        ItemStack item = new ItemStack(Material.TRIPWIRE_HOOK);
-        ItemMeta m = item.getItemMeta();
-        m.displayName(Component.text("Chiavi: " + t.nome(), NamedTextColor.GOLD)
-                .decoration(TextDecoration.ITALIC, false));
-        m.lore(List.of(Component.text("Click destro su un blocco per piazzare", NamedTextColor.GRAY)));
-        m.getPersistentDataContainer().set(chiaveTipo, PersistentDataType.STRING, t.id());
-        if (colore != null) m.getPersistentDataContainer().set(chiaveColore, PersistentDataType.STRING, colore);
-        item.setItemMeta(m);
-        return item;
+    /** Tutti i veicoli di un giocatore, in garage e non. */
+    public List<Veicolo> di(UUID proprietario) {
+        return veicoli.values().stream().filter(v -> v.proprietario.equals(proprietario)).toList();
     }
 
-    Hud hud() {
-        return hud;
-    }
-
-    Veicolo veicolo(UUID id) {
+    public Veicolo veicolo(UUID id) {
         return veicoli.get(id);
     }
 
-    boolean vicino(Player p, Veicolo v, double raggio) {
-        if (!v.mondo.equals(p.getWorld().getName())) return false;
-        double dx = v.x - p.getLocation().getX(), dz = v.z - p.getLocation().getZ();
-        return dx * dx + dz * dz <= raggio * raggio;
+    public Veicolo perTarga(String targa) {
+        String cercata = targa.replace(" ", "");
+        return veicoli.values().stream().filter(v -> v.targa.replace(" ", "").equalsIgnoreCase(cercata))
+                .findFirst().orElse(null);
     }
 
-    private Veicolo piuVicino(Player p, double raggio) {
+    /** Il veicolo nel mondo piu' vicino entro il raggio. */
+    public Veicolo piuVicino(Player p, double raggio) {
         Veicolo vicino = null;
         double best = raggio * raggio;
         for (Veicolo v : veicoli.values()) {
-            if (!v.mondo.equals(p.getWorld().getName())) continue;
+            if (!v.fuori || !v.mondo.equals(p.getWorld().getName())) continue;
             double dx = v.x - p.getLocation().getX(), dz = v.z - p.getLocation().getZ();
             if (dx * dx + dz * dz < best) {
                 best = dx * dx + dz * dz;
@@ -204,9 +200,109 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         return vicino;
     }
 
-    private Veicolo daEntita(Entity e) {
+    public boolean vicino(Player p, Veicolo v, double raggio) {
+        if (!v.fuori || !v.mondo.equals(p.getWorld().getName())) return false;
+        double dx = v.x - p.getLocation().getX(), dz = v.z - p.getLocation().getZ();
+        return dx * dx + dz * dz <= raggio * raggio;
+    }
+
+    /** Il veicolo a cui appartiene un'entita' (o su cui si e' seduti), null se non e' un veicolo. */
+    public Veicolo daEntita(Entity e) {
+        if (e == null) return null;
         String s = e.getPersistentDataContainer().get(chiaveVeicolo, PersistentDataType.STRING);
         return s == null ? null : veicoli.get(UUID.fromString(s));
+    }
+
+    /** Crea il libretto di un nuovo mezzo: resta in garage finche' non lo si piazza. */
+    public Veicolo immatricola(String tipo, UUID proprietario, String venditore, double prezzo, String servizio) {
+        Tipo t = tipi.get(tipo);
+        if (t == null) return null;
+        Veicolo v = new Veicolo(this, UUID.randomUUID(), t, proprietario, "", 0, 0, 0, 0);
+        v.venditore = venditore;
+        v.prezzo = prezzo;
+        v.servizio = servizio;
+        v.targa = nuovaTarga(servizio);
+        v.telaio = nuovoTelaio();
+        v.immatricolato = System.currentTimeMillis();
+        veicoli.put(v.id, v);
+        salva();
+        return v;
+    }
+
+    /** Targa italiana (AB 123 CD); i mezzi delle forze hanno la loro sigla. */
+    private String nuovaTarga(String servizio) {
+        String sigla = switch (servizio) {
+            case "polizia" -> "POLIZIA";
+            case "carabinieri" -> "CC";
+            case "finanza" -> "GDF";
+            case "militare" -> "EI";
+            default -> null;
+        };
+        String targa;
+        do {
+            targa = sigla == null ? lettere(2) + " " + cifre(3) + " " + lettere(2) : sigla + " " + lettere(1) + cifre(4);
+        } while (perTarga(targa) != null);
+        return targa;
+    }
+
+    private String lettere(int n) {
+        return caratteri("ABCDEFGHJKLMNPRSTVWXYZ", n);
+    }
+
+    private String cifre(int n) {
+        return caratteri("0123456789", n);
+    }
+
+    private String caratteri(String alfabeto, int n) {
+        StringBuilder s = new StringBuilder();
+        for (int i = 0; i < n; i++) s.append(alfabeto.charAt(caso.nextInt(alfabeto.length())));
+        return s.toString();
+    }
+
+    /** Numero di telaio di 17 caratteri (senza I, O, Q come i telai veri). */
+    private String nuovoTelaio() {
+        return "ZAR" + caratteri("ABCDEFGHJKLMNPRSTUVWXYZ0123456789", 8) + cifre(6);
+    }
+
+    /** Mette il veicolo nel mondo davanti al giocatore. false se non c'e' spazio. */
+    public boolean piazza(Veicolo v, Player p) {
+        if (v.fuori) return false;
+        float yaw = p.getLocation().getYaw();
+        double r = Math.toRadians(yaw), distanza = v.tipo.lunghezza() / 2 + 2;
+        Location l = p.getLocation().add(-Math.sin(r) * distanza, 0, Math.cos(r) * distanza);
+        double lato = Math.toRadians(yaw + 90), meta = v.tipo.lunghezza() / 2;
+        for (double f = -meta; f <= meta; f += 0.5) {          // l'auto si mette di traverso davanti a chi la chiama
+            Location punto = l.clone().add(-Math.sin(lato) * f, 0.6, Math.cos(lato) * f);
+            if (!punto.getBlock().isPassable() || !punto.add(0, 1, 0).getBlock().isPassable()) return false;
+        }
+        v.mondo = l.getWorld().getName();
+        v.x = l.getX();
+        v.y = l.getY();
+        v.z = l.getZ();
+        v.fisica.yaw = yaw + 90;
+        v.fisica.vx = v.fisica.vz = v.fisica.speed = 0;
+        v.fuori = true;
+        v.spawn();
+        salva();
+        return true;
+    }
+
+    /** Riporta il veicolo in garage. false se c'e' qualcuno al volante. */
+    public boolean ritira(Veicolo v) {
+        if (!v.fuori || v.guidatore() != null) return false;
+        v.despawn();
+        v.fuori = false;
+        salva();
+        return true;
+    }
+
+    public void vernicia(Veicolo v, String hex) {
+        v.vernicia(hex);
+        salva();
+    }
+
+    Hud hud() {
+        return hud;
     }
 
     private boolean puoUsare(Player p, Veicolo v) {
@@ -216,30 +312,15 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     // ------------------------------------------------------------------ eventi
 
     @EventHandler
-    public void onUsaChiave(PlayerInteractEvent e) {
-        if (e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND) return;
-        ItemStack item = e.getItem();
-        if (item == null || !item.hasItemMeta()) return;
-        String id = item.getItemMeta().getPersistentDataContainer().get(chiaveTipo, PersistentDataType.STRING);
-        if (id == null) return;
-        e.setCancelled(true);
-        Tipo t = tipi.get(id);
-        if (t == null) return;
-        Location l = e.getClickedBlock().getRelative(e.getBlockFace()).getLocation().add(0.5, 0, 0.5);
-        piazza(t, e.getPlayer().getUniqueId(), l, e.getPlayer().getLocation().getYaw(),
-                item.getItemMeta().getPersistentDataContainer().get(chiaveColore, PersistentDataType.STRING),
-                item.getItemMeta().getPersistentDataContainer().getOrDefault(chiaveSalute, PersistentDataType.DOUBLE, 100.0),
-                item.getItemMeta().getPersistentDataContainer().getOrDefault(chiaveBenzina, PersistentDataType.DOUBLE, 100.0));
-        item.setAmount(item.getAmount() - 1);
-    }
-
-    @EventHandler
     public void onClick(PlayerInteractEntityEvent e) {
         Veicolo v = daEntita(e.getRightClicked());
         if (v == null || e.getHand() != EquipmentSlot.HAND) return;
         e.setCancelled(true);
         Player p = e.getPlayer();
         if (p.getVehicle() != null) return;
+        VeicoloClickEvent evento = new VeicoloClickEvent(p, v);
+        getServer().getPluginManager().callEvent(evento);
+        if (evento.isCancelled()) return;
         boolean guida = !getConfig().getBoolean("solo-proprietario", true) || puoUsare(p, v);
         if (guida && v.guidatore() == null) {
             v.sali(p);
@@ -248,27 +329,6 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         } else if (!v.saliDietro(p) && !v.tipo.passeggeri().isEmpty()) {
             p.sendActionBar(Component.text("Posti finiti.", NamedTextColor.RED));
         }
-    }
-
-    @EventHandler
-    public void onColpo(PrePlayerAttackEntityEvent e) {
-        Veicolo v = daEntita(e.getAttacked());
-        if (v == null) return;
-        e.setCancelled(true);
-        Player p = e.getPlayer();
-        if (!p.isSneaking() || v.guidatore() != null || !puoUsare(p, v)) {
-            p.sendActionBar(Component.text("Shift + click sinistro per ritirare il veicolo", NamedTextColor.GRAY));
-            return;
-        }
-        Tipo t = v.tipo;
-        ItemStack ritirata = chiave(t, v.colore);
-        ItemMeta stato = ritirata.getItemMeta();          // danni e benzina restano nelle chiavi
-        stato.getPersistentDataContainer().set(chiaveSalute, PersistentDataType.DOUBLE, v.salute);
-        stato.getPersistentDataContainer().set(chiaveBenzina, PersistentDataType.DOUBLE, v.benzina);
-        ritirata.setItemMeta(stato);
-        rimuovi(v);
-        p.getInventory().addItem(ritirata).values()
-                .forEach(i -> p.getWorld().dropItemNaturally(p.getLocation(), i));
     }
 
     @EventHandler
@@ -342,57 +402,16 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             else s.sendMessage(Component.text("Devi guidare un mezzo con la sirena.", NamedTextColor.RED));
             return true;
         }
-        if (sub.equals("colore") && s instanceof Player p) {
-            if (!p.hasPermission("veicoli.meccanico")) {
-                p.sendMessage(Component.text("Solo il meccanico puo' verniciare.", NamedTextColor.RED));
-                return true;
-            }
-            Veicolo v = p.getVehicle() != null ? daEntita(p.getVehicle()) : piuVicino(p, 5);
-            if (v != null) meccanico.apri(p, v);
-            else p.sendMessage(Component.text("Avvicinati al veicolo da verniciare.", NamedTextColor.RED));
-            return true;
-        }
         if (sub.equals("hud") && s instanceof Player p) {
             p.sendMessage(Component.text(hud.commuta(p) ? "HUD grafica attivata." : "HUD semplice attivata.", NamedTextColor.GOLD));
             return true;
         }
-        if ((sub.equals("ripara") || sub.equals("benzina")) && s instanceof Player p) {
-            if (!p.hasPermission("veicoli.meccanico")) {
-                p.sendMessage(Component.text("Solo il meccanico puo' farlo.", NamedTextColor.RED));
-                return true;
-            }
-            Veicolo v = p.getVehicle() != null ? daEntita(p.getVehicle()) : piuVicino(p, 5);
-            if (v == null) {
-                p.sendMessage(Component.text("Avvicinati a un veicolo.", NamedTextColor.RED));
-                return true;
-            }
-            if (sub.equals("ripara")) v.salute = 100;
-            else v.benzina = 100;
-            salva();
-            p.playSound(p.getLocation(), Sound.BLOCK_ANVIL_USE, 0.7f, 1.4f);
-            p.sendMessage(Component.text(v.tipo.nome() + (sub.equals("ripara") ? ": motore riparato." : ": pieno fatto."),
-                    NamedTextColor.GREEN));
-            return true;
-        }
-        if (!s.hasPermission("veicoli.admin")) {
-            s.sendMessage(Component.text("Non hai il permesso.", NamedTextColor.RED));
-            return true;
-        }
-        if (sub.equals("spawn") && a.length == 2 && s instanceof Player p && tipi.containsKey(a[1])) {
-            float yaw = p.getLocation().getYaw();
-            double r = Math.toRadians(yaw);
-            Location l = p.getLocation().add(-Math.sin(r) * 4, 0, Math.cos(r) * 4);
-            piazza(tipi.get(a[1]), p.getUniqueId(), l, yaw + 90, null, 100, 100);
-        } else if (sub.equals("dai") && a.length == 3 && getServer().getPlayerExact(a[1]) != null
-                && tipi.containsKey(a[2])) {
-            getServer().getPlayerExact(a[1]).getInventory().addItem(chiave(tipi.get(a[2]), null));
-        } else if (sub.equals("rimuovi") && s instanceof Player p) {
+        if (sub.equals("rimuovi") && s instanceof Player p && p.hasPermission("veicoli.admin")) {
             Veicolo vicino = piuVicino(p, 6);
-            if (vicino != null) rimuovi(vicino);
-            else s.sendMessage(Component.text("Nessun veicolo vicino.", NamedTextColor.RED));
+            if (vicino != null && ritira(vicino)) s.sendMessage(Component.text("Rimesso in garage: " + vicino.targa, NamedTextColor.GREEN));
+            else s.sendMessage(Component.text("Nessun veicolo libero vicino.", NamedTextColor.RED));
         } else {
-            s.sendMessage(Component.text("/veicolo lista | sirena | hud | colore | ripara | benzina | spawn <tipo> | dai <player> <tipo> | rimuovi",
-                    NamedTextColor.GRAY));
+            s.sendMessage(Component.text("/veicolo lista | sirena | hud | rimuovi", NamedTextColor.GRAY));
         }
         return true;
     }
@@ -400,11 +419,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
         List<String> out = new ArrayList<>();
-        if (a.length == 1) out.addAll(List.of("lista", "sirena", "hud", "colore", "ripara", "benzina", "spawn", "dai", "rimuovi"));
-        else if (a.length == 2 && a[0].equalsIgnoreCase("spawn")) out.addAll(tipi.keySet());
-        else if (a.length == 2 && a[0].equalsIgnoreCase("dai")) {
-            getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
-        } else if (a.length == 3 && a[0].equalsIgnoreCase("dai")) out.addAll(tipi.keySet());
+        if (a.length == 1) out.addAll(List.of("lista", "sirena", "hud", "rimuovi"));
         String q = a[a.length - 1].toLowerCase();
         out.removeIf(x -> !x.toLowerCase().startsWith(q));
         return out;

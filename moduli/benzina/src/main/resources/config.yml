@@ -1,0 +1,4 @@
+prezzo-litro: 1.85
+serbatoio: 60          # litri delle auto
+serbatoio-moto: 15
+percento-al-secondo: 8 # un pieno da vuoto in circa 12 secondi

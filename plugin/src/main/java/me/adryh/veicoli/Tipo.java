@@ -47,7 +47,7 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
     }
 
     /** true se il meccanico puo' riverniciarlo (le livree ufficiali no). */
-    boolean verniciabile() {
+    public boolean verniciabile() {
         return !colore.isEmpty();
     }
 

@@ -78,7 +78,7 @@ final class Hud implements Listener {
         String marcia = m.marcia();
         int tintaMarcia = marcia.equals("R") ? ROSSO : marcia.equals("N") ? GIALLO : BIANCO;
         List<Riquadro> spie = new ArrayList<>();
-        if (v.salute < 50) spie.add(new Riquadro(AVARIA, List.of(new Scritta("AVARIA", ROSSO))));
+        if (v.salute < 50 || v.freni < 30 || v.gomme < 30 || v.batteria < 20) spie.add(new Riquadro(AVARIA, List.of(new Scritta("AVARIA", ROSSO))));
         if (v.benzina <= 20) spie.add(new Riquadro(RISERVA, List.of(new Scritta("RISERVA", GIALLO))));
         if (v.fisica.drifting) spie.add(new Riquadro(DERAPATA, List.of(new Scritta("DERAPATA", ARANCIO))));
         if (v.sirena()) spie.add(new Riquadro(SIRENA, List.of(new Scritta("SIRENA", AZZURRO))));

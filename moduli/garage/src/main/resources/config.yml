@@ -1,0 +1,9 @@
+# 0 = si puo' ritirare il veicolo dal garage da qualsiasi distanza; es. 15 = bisogna essere vicini
+ritiro-distanza: 0
+# mezzi di servizio che compaiono in /garage per chi fa quel lavoro (ed e' in servizio)
+flotta:
+  polizia: [polizia_alfa, polizia_panda, polizia_jeep]
+  carabinieri: [carabinieri_alfa, carabinieri_panda, carabinieri_jeep]
+  finanza: [finanza_alfa, finanza_panda, finanza_jeep]
+  militare: [militare_jeep, militare_defender]
+  ambulanza: [ambulanza, automedica]

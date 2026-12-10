@@ -9,6 +9,8 @@ public final class Fisica {
     public double spin;            // rotazione ruote (radianti)
     public double speed;           // velocita' longitudinale
     public boolean drifting, burnout;
+    /** 1 = gomme e freni nuovi; si abbassano con l'usura. */
+    public double aderenza = 1, frenata = 1;
     private double pitchVel, rollVel, lastSpeed;
     private boolean retro;
     private double gas, freno;     // pedali 0..1: si premono e si rilasciano gradualmente
@@ -50,7 +52,7 @@ public final class Fisica {
         if (burnout) {
             vf *= 0.8;
         } else if (frena) {
-            double forza = (FRENO * (0.35 + 0.65 * freno)) * (bike ? 0.9 : 1);
+            double forza = (FRENO * (0.35 + 0.65 * freno)) * (bike ? 0.9 : 1) * frenata;
             vf = vf > 0 ? Math.max(0, vf - forza) : Math.min(0, vf + forza);
         } else if (w) {
             double ripresa = 1 - 0.6 * Math.pow(Math.max(0, vf) / maxSpeed, 2);
@@ -78,7 +80,7 @@ public final class Fisica {
         double yawRate = giro / wheelBase * Math.tan(Math.toRadians(steer));   // modello a bicicletta
         if (space) yawRate *= 1.2;
         // oltre il limite delle gomme la curva si allarga (sottosterzo), come un'auto vera
-        double limite = Math.min(Math.toRadians(space ? 5 : 6), GRIP * (space ? 1.8 : 1) / Math.max(0.01, Math.abs(giro)));
+        double limite = Math.min(Math.toRadians(space ? 5 : 6), GRIP * aderenza * (space ? 1.8 : 1) / Math.max(0.01, Math.abs(giro)));
         yawRate = clamp(yawRate, -limite, limite);
         imbardata += (yawRate - imbardata) * (space ? 0.25 : 0.4);            // il peso non cambia direzione di colpo
         if (Math.abs(vf) < 0.01 && !space) imbardata = 0;

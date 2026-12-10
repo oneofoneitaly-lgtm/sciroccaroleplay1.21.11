@@ -1,0 +1,15 @@
+name: SciroccaBase
+version: 1.0.0
+main: me.adryh.base.BasePlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Soldi, fatture, scontrini, POS e menu
+commands:
+  soldi: { description: Il tuo saldo, aliases: [saldo, banca] }
+  paga: { description: Paga un giocatore vicino }
+  fattura: { description: Fatture da pagare }
+  pos: { description: Prendi il POS del tuo lavoro }
+  soldiadmin: { description: Gestione soldi, permission: scirocca.admin }
+permissions:
+  scirocca.admin:
+    default: op

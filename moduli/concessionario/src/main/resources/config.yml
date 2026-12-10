@@ -1,0 +1,8 @@
+# quota della vendita che va al venditore (il resto va allo Stato)
+provvigione: 0.1
+# categorie di veicoli in vendita (le forze dell'ordine hanno la flotta in /garage)
+categorie: [comuni, lavoro, sportivi, lusso, moto]
+# il prezzo di listino e' "prezzo" del veicolo per questo numero; qui sotto si puo' fissare il singolo modello
+moltiplicatore-prezzo: 1000
+prezzi: {}
+#  rs3: 62000

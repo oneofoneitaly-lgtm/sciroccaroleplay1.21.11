@@ -1,0 +1,8 @@
+name: SciroccaConcessionario
+version: 1.0.0
+main: me.adryh.concessionario.ConcessionarioPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, Veicoli]
+commands:
+  vendi: { description: Vendi un veicolo }

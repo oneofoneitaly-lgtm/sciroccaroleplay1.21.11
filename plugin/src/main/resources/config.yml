@@ -10,11 +10,12 @@ resource-pack:
 # --- HUD, suoni, guasti e benzina
 hud: grafica          # grafica = riquadri stile Scirocca in basso a destra; testo = riga semplice
 volume-motori: 1.0    # 0.5 = meta', 0 = muto
-danni: true           # gli urti rovinano il motore (/veicolo ripara)
-carburante: true      # la benzina si consuma (/veicolo benzina)
+danni: true           # gli urti rovinano il motore (lo ripara il meccanico)
+usura: true           # freni, gomme e batteria si consumano
+carburante: true      # la benzina si consuma (si fa alle pompe)
 consumo: 1.0          # 2.0 = consuma il doppio
 
-# --- colori del meccanico (/veicolo colore, permesso veicoli.meccanico). Massimo 10 per veicolo.
+# --- colori del meccanico (plugin Meccanico). Massimo 10 per veicolo.
 # Ogni veicolo ha il suo colore di fabbrica + questi. Formato "Nome:RRGGBB".
 colori:
   - "Nero:141416"

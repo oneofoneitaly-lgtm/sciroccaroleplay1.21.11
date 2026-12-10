@@ -1,0 +1,4 @@
+# una parte sotto questa percentuale si puo' riparare
+soglia-riparazione: 95
+prezzi: { motore: 450, freni: 220, gomme: 320, batteria: 150, tagliando: 280, verniciatura: 600 }
+nomi: { motore: "Riparazione motore", freni: "Cambio freni", gomme: "Cambio gomme", batteria: "Cambio batteria", tagliando: "Tagliando" }

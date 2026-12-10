@@ -1,5 +1,5 @@
 name: Veicoli
-version: 1.0.0
+version: 2.0.0
 main: me.adryh.veicoli.VeicoliPlugin
 api-version: "1.21.11"
 author: "@Adryh01"
@@ -10,7 +10,4 @@ commands:
     aliases: [veicoli]
 permissions:
   veicoli.admin:
-    default: op
-  veicoli.meccanico:
-    description: Puo' verniciare i veicoli con /veicolo colore
     default: op

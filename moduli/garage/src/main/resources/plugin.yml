@@ -1,0 +1,10 @@
+name: SciroccaGarage
+version: 1.0.0
+main: me.adryh.garage.GaragePlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, Veicoli]
+commands:
+  garage: { description: Il tuo garage }
+  targa: { description: Controlla un veicolo dalla targa }
+  libretto: { description: Libretto del veicolo vicino }

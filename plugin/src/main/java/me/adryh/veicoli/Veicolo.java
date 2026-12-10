@@ -55,8 +55,14 @@ public final class Veicolo {
     /** carrozzeria scelta dal meccanico (RRGGBB), null = di fabbrica. */
     String colore;
     private final Motore motore = new Motore(this);
-    /** Salute del motore e serbatoio, 0..100. */
-    double salute = 100, benzina = 100;
+    /** Salute del motore, serbatoio e usura delle parti, 0..100. */
+    double salute = 100, benzina = 100, freni = 100, gomme = 100, batteria = 100;
+    /** Libretto: targa, telaio, chi l'ha venduto, prezzo pagato, data; servizio = lavoro per i mezzi di servizio. */
+    String targa = "", telaio = "", venditore = "", servizio = "";
+    double prezzo;
+    long immatricolato;
+    /** true = e' nel mondo; false = e' in garage. */
+    boolean fuori;
     private int eta;
 
     Veicolo(VeicoliPlugin plugin, UUID id, Tipo tipo, UUID proprietario, String mondo,
@@ -73,6 +79,45 @@ public final class Veicolo {
                 tipo.raggioRuota(), tipo.moto());
         this.fisica.yaw = yaw;
         this.posti = new ArmorStand[tipo.passeggeri().size()];
+    }
+
+    // ------------------------------------------------------------------ libretto (usato dagli altri plugin)
+
+    public UUID id() { return id; }
+    public Tipo tipo() { return tipo; }
+    public UUID proprietario() { return proprietario; }
+    public String targa() { return targa; }
+    public String telaio() { return telaio; }
+    public String venditore() { return venditore; }
+    public String servizio() { return servizio; }
+    public double prezzo() { return prezzo; }
+    public long immatricolato() { return immatricolato; }
+    public boolean fuori() { return fuori; }
+    public String colore() { return colore; }
+    public double salute() { return salute; }
+    public double benzina() { return benzina; }
+    public double freni() { return freni; }
+    public double gomme() { return gomme; }
+    public double batteria() { return batteria; }
+
+    public void salute(double v) { salute = limita(v); }
+    public void benzina(double v) { benzina = limita(v); }
+    public void freni(double v) { freni = limita(v); }
+    public void gomme(double v) { gomme = limita(v); }
+    public void batteria(double v) { batteria = limita(v); }
+
+    private static double limita(double v) {
+        return Math.max(0, Math.min(100, v));
+    }
+
+    /** Nessuno al volante e (quasi) fermo. */
+    public boolean parcheggiato() {
+        return guidatore() == null && Math.abs(fisica.speed) < 0.02;
+    }
+
+    /** Posizione del centro dell'auto a terra, null se e' in garage. */
+    public Location posizioneMondo() {
+        return !fuori || world() == null ? null : new Location(world(), x, y, z, (float) fisica.yaw, 0);
     }
 
     World world() {
@@ -329,7 +374,9 @@ public final class Veicolo {
         Input in = p != null ? p.getCurrentInput() : null;
         double prevYaw = fisica.yaw;
         boolean avanti = in != null && in.isForward(), indietro = in != null && in.isBackward();
-        boolean acceso = salute > 0 && (benzina > 0 || !plugin.getConfig().getBoolean("carburante", true));
+        boolean acceso = salute > 0 && batteria > 3 && (benzina > 0 || !plugin.getConfig().getBoolean("carburante", true));
+        fisica.aderenza = 0.55 + 0.45 * gomme / 100;
+        fisica.frenata = 0.45 + 0.55 * freni / 100;
         if (!acceso) {                       // motore spento: si puo' solo frenare
             avanti &= fisica.speed < -0.02;
             indietro &= fisica.speed > 0.02;
@@ -338,6 +385,7 @@ public final class Veicolo {
                 in != null && in.isLeft(), in != null && in.isRight(), acceso && in != null && in.isJump());
         guasti();
         if (p != null && acceso) consuma(avanti || indietro);
+        if (p != null) usura(indietro);
 
         World w = world();
         if (w.getBlockAt((int) Math.floor(x), (int) Math.floor(y + 0.4), (int) Math.floor(z)).isLiquid()) {
@@ -360,6 +408,7 @@ public final class Veicolo {
                 if (forza > 0.25) {
                     w.playSound(base.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.35f, 0.6f);
                     danno((forza - 0.2) * 18);
+                    gomme = limita(gomme - forza * 2);
                 }
                 break;
             }
@@ -411,6 +460,15 @@ public final class Veicolo {
             double[] o = ruotaYaw(0, tipo.lunghezza() * 0.38, fisica.yaw);
             world().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, x + o[0], y + 0.9, z + o[1], 0, 0, 0.05, 0, 1);
         }
+    }
+
+    /** Guidando si consumano gomme (di piu' in derapata), freni e un po' la batteria. */
+    private void usura(boolean freno) {
+        if (!plugin.getConfig().getBoolean("usura", true)) return;
+        double v = Math.abs(fisica.speed);
+        gomme = limita(gomme - (fisica.drifting || fisica.burnout ? 0.006 : 0.00012 * v));
+        if (freno && v > 0.2 && fisica.speed > 0) freni = limita(freni - 0.004 * v);
+        batteria = limita(batteria - 0.00018);
     }
 
     private void consuma(boolean gas) {

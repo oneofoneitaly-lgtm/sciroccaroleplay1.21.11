@@ -1,0 +1,10 @@
+name: SciroccaLavori
+version: 1.0.0
+main: me.adryh.lavori.LavoriPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase]
+commands:
+  lavoro: { description: Centro per l'impiego, aliases: [lavori] }
+  servizio: { description: Entra o esci dal servizio }
+  annuncio: { description: Annuncio del presidente }

@@ -7,17 +7,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Un colore di carrozzeria: nome e RRGGBB. */
-record Colore(String nome, String hex) {
+public record Colore(String nome, String hex) {
     /** Al massimo 10 colori per veicolo. */
     static final int MASSIMO = 10;
 
     /** La carrozzeria nel resource pack e' grigio chiaro (236): si compensa per ottenere il colore esatto. */
-    static Color tinta(String hex) {
+    public static Color tinta(String hex) {
         Color c = vero(hex);
         return Color.fromRGB(compensa(c.getRed()), compensa(c.getGreen()), compensa(c.getBlue()));
     }
 
-    static Color vero(String hex) {
+    public static Color vero(String hex) {
         return Color.fromRGB(Integer.parseInt(hex, 16));
     }
 
@@ -26,7 +26,7 @@ record Colore(String nome, String hex) {
     }
 
     /** Colori di un veicolo: "colori-veicolo.<id>" se c'e', altrimenti di fabbrica + lista "colori". */
-    static List<Colore> per(Tipo t, FileConfiguration config) {
+    public static List<Colore> per(Tipo t, FileConfiguration config) {
         List<Colore> out = new ArrayList<>();
         List<String> voci = config.getStringList("colori-veicolo." + t.id());
         if (voci.isEmpty()) {

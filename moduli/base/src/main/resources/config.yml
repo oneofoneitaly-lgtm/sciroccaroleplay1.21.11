@@ -1,0 +1,12 @@
+saldo-iniziale: 5000
+fattura-scade-minuti: 10
+
+# Listini del POS per i lavori che vendono (formato "Nome:prezzo").
+listini:
+  ristorante: ["Antipasto della casa:12", "Primo piatto:16", "Secondo di carne:22", "Secondo di pesce:26", "Pizza:10", "Dolce:7", "Vino (bottiglia):18", "Acqua:2", "Caffe':1.5", "Coperto:2.5"]
+  trattoria: ["Bruschette:6", "Carbonara:12", "Amatriciana:12", "Lasagna:11", "Arrosto misto:16", "Tiramisu':5", "Vino della casa:8", "Acqua:1.5", "Caffe':1.2", "Coperto:2"]
+  iliad: ["SIM nuova:9.99", "Offerta 100 Giga:7.99", "Offerta 200 Giga:9.99", "Fibra casa:19.99", "Smartphone:299", "Ricarica 10:10", "Ricarica 20:20"]
+  ambulanza: ["Visita di soccorso:40", "Medicazione:25", "Trasporto in ospedale:90"]
+  segretario: ["Carta d'identita':22", "Certificato di residenza:16", "Passaggio di proprieta':120"]
+  taxi: ["Corsa in citta':12", "Corsa fuori citta':30", "Aeroporto:50"]
+  benzinaio: ["Caffe':1.2", "Panino:5", "Olio motore:18", "Lavaggio auto:12"]

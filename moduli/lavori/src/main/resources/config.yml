@@ -1,0 +1,107 @@
+# minuti tra uno stipendio e l'altro (solo chi e' in servizio)
+stipendio-ogni-minuti: 20
+
+# multe del POS di polizia, carabinieri e finanza
+multe:
+  - "Eccesso di velocita':170"
+  - "Divieto di sosta:42"
+  - "Guida senza casco:83"
+  - "Semaforo rosso:167"
+  - "Guida pericolosa:420"
+  - "Uso del telefono:165"
+  - "Veicolo non in regola:866"
+  - "Porto d'arma abusivo:1500"
+  - "Mancato scontrino:500"
+
+# libero: true = ci si puo' assumere da soli da /lavoro. L'ultimo grado e' il capo e puo' assumere.
+lavori:
+  cittadino:
+    nome: "Cittadino"
+    descrizione: "Vive in citta', nessun obbligo"
+    stipendio: 0
+    libero: true
+    gradi: ["Cittadino"]
+  polizia:
+    nome: "Polizia di Stato"
+    descrizione: "Ordine pubblico, controlli e verbali"
+    stipendio: 350
+    libero: false
+    gradi: ["Agente", "Assistente", "Sovrintendente", "Ispettore", "Questore"]
+  carabinieri:
+    nome: "Carabinieri"
+    descrizione: "Sicurezza, controlli e verbali"
+    stipendio: 350
+    libero: false
+    gradi: ["Carabiniere", "Appuntato", "Brigadiere", "Maresciallo", "Capitano"]
+  finanza:
+    nome: "Guardia di Finanza"
+    descrizione: "Controlli fiscali e verbali"
+    stipendio: 350
+    libero: false
+    gradi: ["Finanziere", "Appuntato", "Brigadiere", "Maresciallo", "Colonnello"]
+  militare:
+    nome: "Esercito Italiano"
+    descrizione: "Difesa e presidio del territorio"
+    stipendio: 330
+    libero: false
+    gradi: ["Soldato", "Caporale", "Sergente", "Tenente", "Generale"]
+  ambulanza:
+    nome: "Soccorso 118"
+    descrizione: "Soccorso, visite e trasporto"
+    stipendio: 320
+    libero: false
+    gradi: ["Soccorritore", "Infermiere", "Medico", "Primario"]
+  meccanico:
+    nome: "Meccanico"
+    descrizione: "Diagnosi, riparazioni e vernice"
+    stipendio: 260
+    libero: false
+    gradi: ["Apprendista", "Meccanico", "Capo officina"]
+  concessionario:
+    nome: "Concessionario"
+    descrizione: "Vende i veicoli"
+    stipendio: 240
+    libero: false
+    gradi: ["Venditore", "Direttore"]
+  segretario:
+    nome: "Segretario comunale"
+    descrizione: "Documenti e passaggi di proprieta'"
+    stipendio: 280
+    libero: false
+    gradi: ["Impiegato", "Segretario"]
+  presidente:
+    nome: "Presidente della Repubblica"
+    descrizione: "Guida lo Stato e fa annunci"
+    stipendio: 600
+    libero: false
+    gradi: ["Presidente"]
+  iliad:
+    nome: "Negozio Iliad"
+    descrizione: "SIM, offerte e telefoni"
+    stipendio: 230
+    libero: false
+    gradi: ["Addetto", "Responsabile"]
+  trattoria:
+    nome: "Trattoria"
+    descrizione: "Cucina di casa"
+    stipendio: 200
+    libero: false
+    gradi: ["Cameriere", "Cuoco", "Oste"]
+  ristorante:
+    nome: "Ristorante"
+    descrizione: "Cucina e sala"
+    stipendio: 220
+    libero: false
+    gradi: ["Cameriere", "Cuoco", "Chef", "Titolare"]
+  taxi:
+    nome: "Tassista"
+    descrizione: "Porta la gente in giro"
+    stipendio: 180
+    libero: true
+    gradi: ["Autista", "Capo posteggio"]
+  benzinaio:
+    nome: "Benzinaio"
+    descrizione: "Bar e servizi del distributore"
+    stipendio: 180
+    libero: true
+    gradi: ["Addetto", "Gestore"]

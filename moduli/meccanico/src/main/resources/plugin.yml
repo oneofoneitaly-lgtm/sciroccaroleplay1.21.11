@@ -1,0 +1,8 @@
+name: SciroccaMeccanico
+version: 1.0.0
+main: me.adryh.meccanico.MeccanicoPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, Veicoli]
+commands:
+  officina: { description: Prendi gli attrezzi del meccanico, aliases: [attrezzi] }

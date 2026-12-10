@@ -7,8 +7,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
-      - run: mvn -B -f plugin/pom.xml package
+      - run: mvn -B package > build.log 2>&1 || { cat build.log; exit 1; }
+      - if: failure()
+        run: |
+          msg=$(grep -E 'ERROR|BUILD' build.log | head -40 | sed 's/%/%25/g' | awk '{printf "%s%%0A",$0}')
+          echo "::error::$msg"
+      - run: mkdir jar && cp plugin/target/*.jar moduli/*/target/*.jar jar/
       - uses: actions/upload-artifact@v4
-        with: { name: Veicoli, path: plugin/target/Veicoli-*.jar }
+        with: { name: Scirocca-Plugin, path: jar/*.jar }
       - uses: actions/upload-artifact@v4
         with: { name: Veicoli-ResourcePack, path: Veicoli-ResourcePack.zip }

@@ -1,0 +1,8 @@
+name: SciroccaBenzina
+version: 1.0.0
+main: me.adryh.benzina.BenzinaPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, Veicoli]
+commands:
+  pompa: { description: Gestione delle pompe di benzina, permission: scirocca.admin }
