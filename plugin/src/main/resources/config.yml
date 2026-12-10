@@ -1,0 +1,50 @@
+# true = guida solo il proprietario (e lo staff con veicoli.admin)
+solo-proprietario: true
+
+# Se carichi Veicoli-ResourcePack.zip su un link diretto, mettilo qui e verra' inviato all'ingresso
+resource-pack:
+  url: "https://raw.githubusercontent.com/oneofoneitaly-lgtm/sciroccaroleplay1.21.11/main/Veicoli-ResourcePack.zip"
+  sha1: "930dc795a10d520e2f1981bff84eb5fdf224e293"
+  obbligatorio: false
+
+# --- prestazioni: velocita in km/h (massimo 200) e secondi da 0 a 100. Modificale e riavvia.
+prestazioni:
+  rs3: { velocita: 188, scatto: 3.8 }
+  rs6: { velocita: 195, scatto: 3.6 }
+  m4: { velocita: 194, scatto: 3.9 }
+  m2: { velocita: 184, scatto: 4.1 }
+  m5: { velocita: 197, scatto: 3.4 }
+  urus: { velocita: 192, scatto: 3.6 }
+  huracan: { velocita: 200, scatto: 2.9 }
+  f8: { velocita: 200, scatto: 2.8 }
+  pista: { velocita: 200, scatto: 2.7 }
+  mclaren: { velocita: 200, scatto: 2.6 }
+  bugatti: { velocita: 200, scatto: 2.3 }
+  classeg: { velocita: 158, scatto: 5.6 }
+  classea: { velocita: 152, scatto: 8.2 }
+  maybach: { velocita: 178, scatto: 4.8 }
+  a45: { velocita: 185, scatto: 3.9 }
+  mustang: { velocita: 182, scatto: 4.5 }
+  skyline: { velocita: 190, scatto: 4.9 }
+  rollsroyce: { velocita: 168, scatto: 5.3 }
+  ford: { velocita: 148, scatto: 6.0 }
+  ram: { velocita: 145, scatto: 6.7 }
+  polizia_alfa: { velocita: 198, scatto: 4.8 }
+  polizia_panda: { velocita: 138, scatto: 11.0 }
+  polizia_jeep: { velocita: 165, scatto: 8.4 }
+  carabinieri_alfa: { velocita: 198, scatto: 4.8 }
+  carabinieri_panda: { velocita: 138, scatto: 11.0 }
+  carabinieri_jeep: { velocita: 165, scatto: 8.4 }
+  finanza_alfa: { velocita: 198, scatto: 4.8 }
+  finanza_panda: { velocita: 138, scatto: 11.0 }
+  finanza_jeep: { velocita: 165, scatto: 8.4 }
+  sprinter: { velocita: 130, scatto: 12.5 }
+  classev: { velocita: 165, scatto: 8.8 }
+  militare_jeep: { velocita: 135, scatto: 8.5 }
+  militare_defender: { velocita: 125, scatto: 10.5 }
+  ambulanza: { velocita: 140, scatto: 11.5 }
+  automedica: { velocita: 188, scatto: 6.2 }
+  ktm125: { velocita: 115, scatto: 6.0 }
+  yz125: { velocita: 122, scatto: 5.2 }
+  crf450: { velocita: 142, scatto: 3.8 }
+  ktm690: { velocita: 176, scatto: 3.6 }

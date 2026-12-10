@@ -1,0 +1,422 @@
+package me.adryh.veicoli;
+
+import io.papermc.paper.entity.TeleportFlag;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.Input;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Block;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.util.BoundingBox;
+import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** Un veicolo piazzato nel mondo: x,y,z e' il centro dell'auto a terra. */
+public final class Veicolo {
+    final UUID id;
+    final Tipo tipo;
+    final UUID proprietario;
+    String mondo;
+    double x, y, z;
+    final Fisica fisica;
+
+    private final VeicoliPlugin plugin;
+    private ArmorStand base;
+    private ItemDisplay corpo, forcella, barra;
+    private boolean sirena, tastoSirena;
+    private int lampo;
+    private final List<ItemDisplay> ruote = new ArrayList<>();
+    private Interaction cliccabile;
+    private double vy, pendenza;
+    private int eta;
+
+    Veicolo(VeicoliPlugin plugin, UUID id, Tipo tipo, UUID proprietario, String mondo,
+            double x, double y, double z, float yaw) {
+        this.plugin = plugin;
+        this.id = id;
+        this.tipo = tipo;
+        this.proprietario = proprietario;
+        this.mondo = mondo;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.fisica = new Fisica(tipo.kmh() * Fisica.KMH, Fisica.accelerazione(tipo.kmh(), tipo.scatto()), tipo.sterzo(), tipo.passo(),
+                tipo.raggioRuota(), tipo.moto());
+        this.fisica.yaw = yaw;
+    }
+
+    World world() {
+        return plugin.getServer().getWorld(mondo);
+    }
+
+    boolean spawnato() {
+        return base != null && base.isValid() && corpo != null && corpo.isValid();
+    }
+
+    boolean chunkCaricato() {
+        World w = world();
+        return w != null && w.isChunkLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
+    }
+
+    Player guidatore() {
+        if (base == null) return null;
+        for (Entity e : base.getPassengers()) {
+            if (e instanceof Player p) return p;
+        }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ entita'
+
+    void spawn() {
+        despawn();
+        World w = world();
+        if (w == null) return;
+        Location l = posizioneBase(x, y, z, fisica.yaw);
+        base = w.spawn(l, ArmorStand.class, a -> {
+            prepara(a);
+            a.setInvisible(true);
+            a.setBasePlate(false);
+            a.setSilent(true);
+            a.setCanMove(true);
+            a.setCanTick(true);
+            attributo(a, Attribute.SCALE, tipo.sedile()[1] / 1.975);
+            attributo(a, Attribute.GRAVITY, 0);
+        });
+        corpo = display(l, tipo.id());
+        for (int i = 0; i < tipo.ruote().size(); i++) ruote.add(display(l, "ruota_" + tipo.id()));
+        if (tipo.moto()) forcella = display(l, "forcella_" + tipo.id());
+        if (tipo.sirena()) barra = display(l, "sirena_" + tipo.id() + "_off");
+        creaCliccabile();
+        aggiornaModelli();
+    }
+
+    private void attributo(ArmorStand a, Attribute attr, double v) {
+        AttributeInstance i = a.getAttribute(attr);
+        if (i != null) i.setBaseValue(v);
+    }
+
+    private void prepara(Entity e) {
+        e.setPersistent(false);
+        e.setInvulnerable(true);
+        e.getPersistentDataContainer().set(plugin.chiaveVeicolo, PersistentDataType.STRING, id.toString());
+    }
+
+    private ItemDisplay display(Location l, String modello) {
+        Location d = l.clone();
+        d.setYaw(0);
+        d.setPitch(0);
+        ItemDisplay display = l.getWorld().spawn(d, ItemDisplay.class, i -> {
+            prepara(i);
+            i.setItemStack(oggetto(modello));
+            i.setBillboard(Display.Billboard.FIXED);
+            i.setViewRange(2f);
+        });
+        base.addPassenger(display);
+        return display;
+    }
+
+    private static ItemStack oggetto(String modello) {
+        ItemStack item = new ItemStack(Material.PAPER);
+        ItemMeta meta = item.getItemMeta();
+        meta.setItemModel(new NamespacedKey("veicoli", modello));
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    // ------------------------------------------------------------------ sirena
+
+    void commutaSirena() {
+        sirena = !sirena;
+        lampo = 0;
+        if (!sirena && barra != null) barra.setItemStack(oggetto("sirena_" + tipo.id() + "_off"));
+    }
+
+    private void tickSirena() {
+        if (!sirena || barra == null) return;
+        if (lampo % 4 == 0) {
+            barra.setItemStack(oggetto("sirena_" + tipo.id() + (lampo % 8 == 0 ? "_a" : "_b")));
+        }
+        if (lampo % 48 == 0) {
+            String suono = tipo.categoria().equals("soccorso") ? "veicoli:sirena.ambulanza" : "veicoli:sirena.polizia";
+            base.getWorld().playSound(base, suono, SoundCategory.MASTER, 3.0f, 1.0f);
+        }
+        lampo++;
+    }
+
+    void creaCliccabile() {
+        if (base == null || (cliccabile != null && cliccabile.isValid())) return;
+        cliccabile = base.getWorld().spawn(base.getLocation(), Interaction.class, i -> {
+            prepara(i);
+            i.setInteractionWidth((float) Math.max(1.4, tipo.larghezza()));
+            i.setInteractionHeight(1.3f);
+            i.setResponsive(true);
+        });
+        base.addPassenger(cliccabile);
+    }
+
+    void sali(Player p) {
+        if (!spawnato() || guidatore() != null) return;
+        if (cliccabile != null) cliccabile.remove();
+        base.addPassenger(p);
+        p.sendMessage(Component.text("WASD guida - SPAZIO sgomma - SHIFT scendi"
+                + (tipo.sirena() ? " - CTRL sirena" : ""), NamedTextColor.GOLD));
+    }
+
+    void despawn() {
+        if (base != null) base.eject();
+        for (Entity e : new Entity[]{base, corpo, forcella, barra, cliccabile}) if (e != null) e.remove();
+        ruote.forEach(Entity::remove);
+        ruote.clear();
+        base = null;
+        corpo = null;
+        forcella = null;
+        barra = null;
+        cliccabile = null;
+    }
+
+    /** Posizione dell'armor stand: sotto il sedile di guida. */
+    private Location posizioneBase(double cx, double cy, double cz, double yaw) {
+        double[] o = ruotaYaw(tipo.sedile()[0], tipo.sedile()[2], yaw);
+        return new Location(world(), cx + o[0], cy, cz + o[1], (float) yaw, 0);
+    }
+
+    /** Da coordinate auto (destra, avanti) a offset x/z nel mondo. */
+    private static double[] ruotaYaw(double u, double f, double yaw) {
+        double r = Math.toRadians(yaw);
+        return new double[]{-Math.cos(r) * u - Math.sin(r) * f, -Math.sin(r) * u + Math.cos(r) * f};
+    }
+
+    // ------------------------------------------------------------------ guida
+
+    void tick() {
+        if (!spawnato()) return;
+        eta++;
+        Player p = guidatore();
+        tickSirena();
+        boolean premuto = p != null && p.getCurrentInput().isSprint();
+        if (premuto && !tastoSirena && tipo.sirena()) commutaSirena();
+        tastoSirena = premuto;
+        boolean fermo = p == null && Math.abs(fisica.speed) < 0.005 && Math.abs(fisica.pitch) < 0.002
+                && Math.abs(fisica.roll) < 0.002 && Math.abs(vy) < 0.001;
+        if (fermo && eta % 20 != 0) {
+            base.setVelocity(new Vector());
+            return;
+        }
+
+        Input in = p != null ? p.getCurrentInput() : null;
+        double prevYaw = fisica.yaw;
+        fisica.tick(in != null && in.isForward(), in != null && in.isBackward(),
+                in != null && in.isLeft(), in != null && in.isRight(), in != null && in.isJump());
+
+        World w = world();
+        if (w.getBlockAt((int) Math.floor(x), (int) Math.floor(y + 0.4), (int) Math.floor(z)).isLiquid()) {
+            fisica.vx *= 0.85;
+            fisica.vz *= 0.85;
+        }
+
+        // ad alta velocita' si avanza a passi corti, cosi' non si attraversano i muri
+        int passi = Math.max(1, (int) Math.ceil(Math.hypot(fisica.vx, fisica.vz) / 0.45));
+        double yawNuovo = fisica.yaw;
+        double yawPrima = prevYaw;
+        if (cadendo()) gravita();
+        for (int i = 1; i <= passi; i++) {
+            double yawPasso = prevYaw + (yawNuovo - prevYaw) * i / passi;
+            double nx = x + fisica.vx / passi, nz = z + fisica.vz / passi;
+            if (urti(nx, nz, yawPasso) > urti(x, z, yawPrima)) {
+                double forza = Math.abs(fisica.speed);
+                fisica.yaw = yawPrima;
+                fisica.stop(0.2);
+                if (forza > 0.25) w.playSound(base.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.35f, 0.6f);
+                break;
+            }
+            x = nx;
+            z = nz;
+            yawPrima = yawPasso;
+            scalaGradino(passi);
+        }
+        altezza();
+
+        Location target = posizioneBase(x, y, z, fisica.yaw);
+        Vector delta = target.toVector().subtract(base.getLocation().toVector());
+        if (delta.lengthSquared() > 16) {
+            base.teleport(target, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+        } else {
+            base.setVelocity(delta);
+        }
+
+        aggiornaModelli();
+        effetti(p);
+
+    }
+
+    /** Terreno sotto il centro dell'auto e sotto le ruote: {altezza, davanti, dietro}. */
+    private double[] terreno() {
+        double davanti = -1e9, dietro = -1e9;
+        for (Tipo.Ruota r : tipo.ruote()) {
+            double[] o = ruotaYaw(r.u(), r.f(), fisica.yaw);
+            double g = suolo(x + o[0], z + o[1]);
+            if (r.anteriore()) davanti = Math.max(davanti, g);
+            else dietro = Math.max(dietro, g);
+        }
+        return new double[]{Math.max((davanti + dietro) / 2, suolo(x, z)), davanti, dietro};
+    }
+
+    private boolean cadendo() {
+        return terreno()[0] < y - 0.001;
+    }
+
+    private void gravita() {
+        vy = Math.max(vy - 0.08, -1.2);
+        y = Math.max(terreno()[0], y + vy);
+    }
+
+    /** Sale i gradini da 1 blocco man mano che avanza. */
+    private void scalaGradino(int passi) {
+        double target = terreno()[0];
+        if (target > y) y += Math.min(Math.max(0.35, 1.0 / passi), target - y);
+    }
+
+    private void altezza() {
+        double[] t = terreno();
+        double davanti = t[1], dietro = t[2];
+        if (t[0] >= y - 0.001) {
+            vy = 0;
+            if (Math.hypot(fisica.vx, fisica.vz) < 0.001) y += Math.min(0.35, t[0] - y);
+        }
+        double slope = Math.atan2(Fisica.clamp(davanti - dietro, -1.2, 1.2), tipo.passo());
+        pendenza += (slope - pendenza) * 0.35;
+    }
+
+    private double suolo(double px, double pz) {
+        World w = world();
+        int bx = (int) Math.floor(px), bz = (int) Math.floor(pz);
+        if (!w.isChunkLoaded(bx >> 4, bz >> 4)) return y;
+        double limite = y + 1.05;
+        for (int by = (int) Math.floor(limite); by >= (int) Math.floor(y) - 3; by--) {
+            Block b = w.getBlockAt(bx, by, bz);
+            double top = -1e9;
+            for (BoundingBox box : b.getCollisionShape().getBoundingBoxes()) {
+                double lx = px - bx, lz = pz - bz, t = by + box.getMaxY();
+                if (lx >= box.getMinX() && lx <= box.getMaxX() && lz >= box.getMinZ() && lz <= box.getMaxZ()
+                        && t <= limite) top = Math.max(top, t);
+            }
+            if (top > -1e8) return top;
+        }
+        return y - 3;
+    }
+
+    /** Quanti punti del perimetro sono dentro un muro. */
+    private int urti(double cx, double cz, double yaw) {
+        double hw = tipo.larghezza() / 2, hl = tipo.lunghezza() / 2;
+        int n = 0;
+        for (double u : new double[]{-hw, 0, hw}) {
+            for (double f : new double[]{-hl, -hl / 2, 0, hl / 2, hl}) {
+                double[] o = ruotaYaw(u, f, yaw);
+                if (muro(cx + o[0], cz + o[1])) n++;
+            }
+        }
+        return n;
+    }
+
+    private boolean muro(double px, double pz) {
+        World w = world();
+        int bx = (int) Math.floor(px), bz = (int) Math.floor(pz);
+        if (!w.isChunkLoaded(bx >> 4, bz >> 4)) return true;
+        double basso = y + 1.05, alto = y + 1.6;
+        for (int by = (int) Math.floor(y); by <= (int) Math.floor(alto); by++) {
+            for (BoundingBox box : w.getBlockAt(bx, by, bz).getCollisionShape().getBoundingBoxes()) {
+                double lx = px - bx, lz = pz - bz;
+                if (lx >= box.getMinX() && lx <= box.getMaxX() && lz >= box.getMinZ() && lz <= box.getMaxZ()
+                        && by + box.getMaxY() > basso && by + box.getMinY() < alto) return true;
+            }
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ grafica
+
+    private void aggiornaModelli() {
+        float yaw = (float) -Math.toRadians(fisica.yaw);
+        float pitch = (float) -(fisica.pitch + pendenza);
+        float roll = (float) fisica.roll;
+        float spin = (float) fisica.spin;
+        float sterzo = (float) -Math.toRadians(fisica.steer);
+        float pivot = (float) tipo.pivot();
+
+        Quaternionf soloYaw = new Quaternionf().rotationY(yaw);
+        Quaternionf scocca = new Quaternionf(soloYaw).rotateX(pitch).rotateZ(roll);
+
+        // origine delle translation = punto dove siedono i passeggeri
+        Vector3f sedile = soloYaw.transform(new Vector3f((float) -tipo.sedile()[0], 0, (float) tipo.sedile()[2]));
+        sedile.y = (float) tipo.sedile()[1];
+
+        imposta(corpo, new Vector3f(0, pivot, 0).sub(sedile), scocca);
+        if (barra != null) imposta(barra, new Vector3f(0, pivot, 0).sub(sedile), scocca);
+
+        for (int i = 0; i < ruote.size(); i++) {
+            Tipo.Ruota r = tipo.ruote().get(i);
+            Vector3f pos = soloYaw.transform(new Vector3f((float) -r.u(),
+                    (float) (r.y() + Math.tan(pendenza) * r.f()), (float) r.f()));
+            Quaternionf q = new Quaternionf().rotationY(yaw + (r.anteriore() ? sterzo : 0));
+            if (tipo.moto()) q.rotateZ(roll);
+            q.rotateX(spin);
+            imposta(ruote.get(i), pos.sub(sedile), q);
+        }
+
+        if (forcella != null) {
+            Vector3f asse = new Vector3f(0, 0, (float) tipo.ruote().get(0).f());
+            Vector3f pos = scocca.transform(asse).add(0, pivot, 0);
+            imposta(forcella, pos.sub(sedile), new Quaternionf(scocca).rotateY(sterzo));
+        }
+    }
+
+    private void imposta(ItemDisplay d, Vector3f translation, Quaternionf rotazione) {
+        d.setInterpolationDelay(0);
+        d.setInterpolationDuration(2);
+        d.setTransformation(new Transformation(translation, rotazione, new Vector3f(2, 2, 2), new Quaternionf()));
+    }
+
+    private void effetti(Player p) {
+        World w = world();
+        double v = Math.abs(fisica.speed);
+        if (fisica.drifting || fisica.burnout) {
+            for (Tipo.Ruota r : tipo.ruote()) {
+                if (r.anteriore()) continue;
+                double[] o = ruotaYaw(r.u(), r.f(), fisica.yaw);
+                w.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, x + o[0], y + 0.15, z + o[1], 0,
+                        0, 0.03, 0, 1);
+                w.spawnParticle(Particle.CLOUD, x + o[0], y + 0.1, z + o[1], 3, 0.1, 0.05, 0.1, 0.01);
+            }
+            if (eta % 3 == 0) w.playSound(base.getLocation(), Sound.BLOCK_GRINDSTONE_USE, 0.5f, 1.7f);
+        }
+        if (p != null && eta % 4 == 0) {
+            w.playSound(base.getLocation(), Sound.ENTITY_MINECART_RIDING, 0.12f, (float) (0.6 + v));
+            p.sendActionBar(Component.text((int) Math.round(Math.hypot(fisica.vx, fisica.vz) / Fisica.KMH) + " km/h", NamedTextColor.WHITE)
+                    .append(Component.text(sirena ? "  SIRENA" : "", NamedTextColor.AQUA))
+                    .append(Component.text(fisica.drifting ? "  DERAPATA" : "", NamedTextColor.RED)));
+        }
+    }
+}

@@ -1,0 +1,13 @@
+name: Veicoli
+version: 1.0.0
+main: me.adryh.veicoli.VeicoliPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Auto e moto guidabili con WASD
+commands:
+  veicolo:
+    description: Gestione veicoli
+    aliases: [veicoli]
+permissions:
+  veicoli.admin:
+    default: op

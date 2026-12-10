@@ -1,0 +1,44 @@
+package me.adryh.veicoli;
+
+import org.bukkit.configuration.ConfigurationSection;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public record Tipo(String id, String nome, String categoria, double prezzo, boolean moto, double kmh,
+                   double scatto, boolean sirena, double sterzo, double pivot, double raggioRuota, double[] sedile,
+                   double lunghezza, double larghezza, List<Ruota> ruote) {
+
+    /** u = destra, y = alto, f = avanti, in blocchi dal centro dell'auto a terra. */
+    public record Ruota(double u, double y, double f, boolean anteriore) {}
+
+    /** km/h massimi consentiti. */
+    static final double KMH_LIMITE = 200;
+
+    /** c = voce di veicoli.yml; mie = voce di config.yml (puo' essere null) che sovrascrive velocita e scatto. */
+    static Tipo load(String id, ConfigurationSection c, ConfigurationSection mie) {
+        List<Ruota> ruote = new ArrayList<>();
+        for (Object o : c.getList("ruote")) {
+            List<?> l = (List<?>) o;
+            ruote.add(new Ruota(num(l, 0), num(l, 1), num(l, 2), (Boolean) l.get(3)));
+        }
+        List<?> s = c.getList("sedile");
+        double kmh = mie == null ? c.getDouble("velocita") : mie.getDouble("velocita", c.getDouble("velocita"));
+        double scatto = mie == null ? c.getDouble("scatto") : mie.getDouble("scatto", c.getDouble("scatto"));
+        kmh = Math.max(10, Math.min(KMH_LIMITE, kmh));
+        scatto = Math.max(1, scatto);
+        return new Tipo(id, c.getString("nome"), c.getString("categoria"), c.getDouble("prezzo"),
+                c.getBoolean("moto"), kmh, scatto, c.getBoolean("sirena"),
+                c.getDouble("sterzo"), c.getDouble("pivot"), c.getDouble("raggio-ruota"),
+                new double[]{num(s, 0), num(s, 1), num(s, 2)}, c.getDouble("lunghezza"),
+                c.getDouble("larghezza"), List.copyOf(ruote));
+    }
+
+    private static double num(List<?> l, int i) {
+        return ((Number) l.get(i)).doubleValue();
+    }
+
+    double passo() {
+        return ruote.get(0).f() - ruote.get(ruote.size() - 1).f();
+    }
+}
