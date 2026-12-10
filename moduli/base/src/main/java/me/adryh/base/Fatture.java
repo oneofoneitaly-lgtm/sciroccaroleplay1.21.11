@@ -84,7 +84,7 @@ public final class Fatture {
     }
 
     private boolean scaduta(Fattura f) {
-        return System.currentTimeMillis() - f.creata > plugin.getConfig().getLong("fattura-scade-minuti", 10) * 60_000;
+        return !f.tipo.equals("multa") && System.currentTimeMillis() - f.creata > plugin.getConfig().getLong("fattura-scade-minuti", 10) * 60_000;
     }
 
     private static String nome(UUID chi) {
@@ -122,12 +122,16 @@ public final class Fatture {
         cliente.sendMessage(Testo.msg("hai una fattura da ", NamedTextColor.WHITE)
                 .append(Testo.n(nome(f.venditore), Testo.AZZURRO)));
         cliente.sendMessage(Testo.t("  " + f.voce + "  ", Testo.GRIGIO).append(Testo.n(Testo.euro(f.importo), Testo.ORO)));
-        cliente.sendMessage(Component.text("  ")
+        Component pulsanti = Component.text("  ")
                 .append(Testo.t("[ ✔ paga ]", Testo.VERDE).clickEvent(ClickEvent.runCommand("/fattura paga " + f.id))
                         .hoverEvent(HoverEvent.showText(Testo.t("paga ora", Testo.VERDE))))
-                .append(Component.text("   "))
-                .append(Testo.t("[ ✖ rifiuta ]", Testo.ROSSO).clickEvent(ClickEvent.runCommand("/fattura rifiuta " + f.id))
-                        .hoverEvent(HoverEvent.showText(Testo.t("rifiuta", Testo.ROSSO)))));
+                .append(Component.text("   "));
+        if (!f.tipo.equals("multa")) {
+            pulsanti = pulsanti.append(Testo.t("[ ✖ rifiuta ]", Testo.ROSSO)
+                    .clickEvent(ClickEvent.runCommand("/fattura rifiuta " + f.id))
+                    .hoverEvent(HoverEvent.showText(Testo.t("rifiuta", Testo.ROSSO))));
+        }
+        cliente.sendMessage(pulsanti);
     }
 
     private List<Component> righe(Fattura f, List<String> extra, String fondo) {
@@ -224,6 +228,10 @@ public final class Fatture {
     void rifiuta(Player cliente, String id) {
         Fattura f = per(id, cliente);
         if (f == null) return;
+        if (f.tipo.equals("multa")) {
+            cliente.sendMessage(Testo.msg("una multa non si puo' rifiutare", Testo.ROSSO));
+            return;
+        }
         chiudi(f, cliente);
         cliente.sendMessage(Testo.msg("fattura rifiutata", Testo.ROSSO));
         Player v = Bukkit.getPlayer(f.venditore);

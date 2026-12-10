@@ -304,6 +304,8 @@ def main(only=()):
               open(f"{PACK}/pack.mcmeta", "w"), indent=1)
     suoni([v for v, *_ in CARS + BIKES])
     hud.genera()
+    import server_pack
+    server_pack.genera()
     zp = f"{ROOT}/Veicoli-ResourcePack.zip"
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         for d, _, fs in os.walk(PACK):

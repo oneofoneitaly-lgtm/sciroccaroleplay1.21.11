@@ -1,31 +1,65 @@
-# Veicoli - plugin Paper 1.21.11 (@Adryh01)
+# Scirocca Roleplay - plugin Paper 1.21.11 (@Adryh01)
 
-## Compilare
-Serve JDK 21 e Maven: `mvn -f plugin/pom.xml package` (il jar finisce in `plugin/target/`).
-Su GitHub la Action `build` compila a ogni push: scheda **Actions** > ultima build > **Artifacts** > `Veicoli`.
-Al primo ingresso il plugin manda il resource pack preso da questo repository (deve restare pubblico).
+## Plugin
+| jar | cosa fa |
+|---|---|
+| `SciroccaBase` | soldi, fatture, scontrini, POS, menu |
+| `Veicoli` | guida, HUD, suoni, targa e telaio, usura |
+| `SciroccaGarage` | `/garage`, libretto, `/targa` |
+| `SciroccaConcessionario` | `/vendi veicolo` |
+| `SciroccaMeccanico` | diagnosi, riparazioni a minigioco, colori |
+| `SciroccaBenzina` | pompe di benzina |
+| `SciroccaLavori` | lavori, gradi, stipendi, multe, annunci |
 
-## Installare
-1. Metti `Veicoli-1.0.0.jar` in `plugins/`.
-2. Resource pack `Veicoli-ResourcePack.zip`: o lo metti in `resourcepacks/` sul client,
-   o lo carichi su un link diretto e scrivi `resource-pack.url` in `plugins/Veicoli/config.yml`
-   (`sha1` va aggiornato se rigeneri il pack). Si aggiunge al pack del server, non lo sostituisce.
+## Compilare e installare
+JDK 21 e Maven: `mvn package` nella cartella principale. Su GitHub la Action `build` lo fa a ogni push:
+**Actions** > ultima build > **Artifacts** > `Scirocca-Plugin` (dentro ci sono i 7 jar).
+
+1. Ferma il server e togli il vecchio `Veicoli-1.0.0.jar`.
+2. Metti tutti i 7 jar in `plugins/`.
+3. Il resource pack viene mandato in automatico all'ingresso (questo repository deve restare pubblico).
+   Se avevi gia' un `plugins/Veicoli/config.yml`, aggiorna `resource-pack.sha1` o cancella il file.
+
+I veicoli gia' parcheggiati ricevono targa e telaio da soli.
 
 ## Comandi
-- `/veicolo lista`
-- `/veicolo spawn <tipo>` (staff)
-- `/veicolo dai <player> <tipo>` (staff, da' le chiavi)
-- `/veicolo rimuovi` (staff, il piu' vicino)
+| comando | chi |
+|---|---|
+| `/garage`, `/garage servizio` | tutti / chi e' in servizio |
+| `/libretto` | proprietario o forze dell'ordine |
+| `/targa AB123CD` | polizia, carabinieri, finanza, segretario in servizio |
+| `/soldi`, `/paga <nome> <euro>`, `/fattura` | tutti |
+| `/lavoro`, `/servizio` | tutti |
+| `/lavoro assegna <nome> <lavoro> [grado]`, `/lavoro licenzia <nome>` | admin, presidente, capo del lavoro |
+| `/annuncio <testo>` | presidente |
+| `/pos` | chi incassa (in servizio) |
+| `/vendi veicolo` | concessionario |
+| `/officina` | meccanico |
+| `/pompa piazza`, `/pompa rimuovi` | admin |
+| `/soldiadmin dai/togli <nome> <euro>` | admin |
+
+Gli op possono usare i comandi dei lavori anche senza essere assunti. Per provare una vendita servono due
+giocatori: non si puo' vendere a se stessi.
+
+## Come si fa
+- **Vendita**: `/vendi veicolo` > cliente entro 10 blocchi > veicolo (prezzo automatico) > manda fattura. Il
+  cliente paga dalla chat o dal foglio in inventario; solo allora riceve il veicolo, con targa e telaio, e tutti e
+  due hanno lo scontrino. Al venditore va il 10% (`provvigione`).
+- **Garage**: click sulla carta per piazzare; X al centro o shift + destro per ritirare. Sull'auto: shift +
+  click destro a mani vuote apre la X grande.
+- **Meccanico**: `/officina`, poi click destro sul veicolo con l'apparecchio. Ripara col minigioco, incassa col
+  POS (click destro col POS in mano). Il colore di un cliente cambia quando la fattura e' pagata.
+- **Benzina**: click sulla pompa (mano libera) > click sul veicolo fermo > di nuovo sulla pompa per pagare.
+- **Multe**: polizia, carabinieri e finanza usano il POS; non si possono rifiutare e non scadono.
+
+Prezzi, listini, multe, stipendi e flotte sono nei `config.yml` dei singoli plugin.
+La grafica dei menu e i modelli 3D sono in `tools/server_pack.py`.
 
 ## Guida
 Click destro per salire, W/S accelera e frena/retro, A/D sterza, SPAZIO freno a mano (sgommata;
-da fermo con W fa il burnout), SHIFT scendi. Shift + click sinistro ritira il veicolo.
+da fermo con W fa il burnout), SHIFT scendi.
 
 Se in gioco le auto risultano girate al contrario, segnalalo: e' una riga in `Veicolo.aggiornaModelli`.
-
-## Limiti di questa versione
-Solo il posto guida (niente passeggeri), niente benzina o danni.
-I modelli si modificano in `tools/modelli.py` (python3 + Pillow + numpy; il catalogo è lì, la geometria in `auto.py`, `moto.py` e `musi.py`, le livree in `livree.py`), che rigenera pack e `veicoli.yml`.
 
 ## Veicoli (40)
 
@@ -129,15 +163,11 @@ I file `.bbmodel` per Blockbench sono in `blockbench/`. Ogni auto ha circa 800 e
 
 ## Posti passeggeri
 
-La Classe V ha 6 posti veri (guidatore + 5). Chi ha le chiavi sale al volante cliccando il van; gli altri cliccando salgono come passeggeri. SHIFT per scendere.
+La Classe V ha 6 posti veri (guidatore + 5). Il proprietario sale al volante cliccando il van; gli altri cliccando salgono come passeggeri. SHIFT per scendere.
 
-## Colori (meccanico)
-
-`/veicolo colore` vicino al veicolo (o seduto sopra) apre il menu con 10 colori: quello di fabbrica più 9.
-Serve il permesso `veicoli.meccanico` (di base solo op). Con LuckPerms: `/lp group meccanico permission set veicoli.meccanico true`.
-La lista si cambia in `config.yml` (`colori`, o `colori-veicolo.<id>` per un singolo mezzo).
-Il colore resta salvato anche quando il veicolo viene ritirato nelle chiavi.
-Le livree di Polizia, Carabinieri, Finanza, Esercito e soccorso non si verniciano.
+## Colori
+Li cambia solo il meccanico, dalla diagnosi. La lista si cambia in `plugins/Veicoli/config.yml` (`colori`,
+`colori-veicolo.<id>`). Le livree di forze dell'ordine, Esercito e soccorso non si verniciano.
 
 ## Suoni
 
@@ -160,5 +190,5 @@ contiene anche i rami della HUD di Scirocca Medievale: con entrambi i pack, quel
 
 Le marce seguono la velocità (massimo 6; Panda e CRF 450 ne hanno 5), una alla volta e per almeno 1,5 secondi.
 Gli urti danneggiano il motore (sotto il 50% perde potenza, a 0 si ferma) e la benzina si consuma.
-Il meccanico usa `/veicolo ripara` e `/veicolo benzina` (permesso `veicoli.meccanico`).
-In `config.yml`: `hud`, `volume-motori`, `danni`, `carburante`, `consumo`.
+Freni, gomme e batteria si consumano. Ripara il meccanico, la benzina si fa alle pompe.
+In `config.yml`: `hud`, `volume-motori`, `danni`, `usura`, `carburante`, `consumo`.

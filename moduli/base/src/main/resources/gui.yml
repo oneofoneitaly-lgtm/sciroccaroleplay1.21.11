@@ -1,0 +1,91 @@
+# generato da tools/server_pack.py
+giocatori:
+  righe: 6
+  elenco: &id001 [10, 12, 14, 16, 28, 30, 32, 34]
+  chiudi: [49]
+  carattere: 57344
+conferma:
+  righe: 5
+  centro: [13]
+  'no': [28, 29, 30, 37, 38, 39]
+  si: [32, 33, 34, 41, 42, 43]
+  carattere: 57345
+listino:
+  righe: 6
+  elenco: *id001
+  indietro: [45]
+  avanti: [53]
+  chiudi: [49]
+  carattere: 57346
+garage:
+  righe: 6
+  carte: [9, 12, 15, 27, 30, 33]
+  tab_personali: [0, 1, 2, 3]
+  tab_servizio: [5, 6, 7, 8]
+  vuoto: [22]
+  indietro: [45]
+  avanti: [53]
+  chiudi: [49]
+  carattere: 57347
+libretto:
+  righe: 6
+  centro: [13]
+  voci: [28, 29, 30, 32, 33, 34]
+  chiudi: [49]
+  carattere: 57348
+togli:
+  righe: 3
+  centro: [13]
+  libretto: [26]
+  carattere: 57349
+catalogo:
+  righe: 6
+  elenco: *id001
+  indietro: [45]
+  avanti: [53]
+  chiudi: [49]
+  carattere: 57350
+diagnosi:
+  righe: 6
+  centro: [4]
+  parti: [19, 22, 25, 37, 40, 43]
+  chiudi: [53]
+  carattere: 57351
+colori:
+  righe: 6
+  centro: [4]
+  elenco: [11, 12, 13, 14, 15, 29, 30, 31, 32, 33]
+  fabbrica: [40]
+  chiudi: [49]
+  carattere: 57352
+candele:
+  righe: 6
+  cilindri: [20, 21, 23, 24, 29, 30, 32, 33]
+  progresso: [0, 1, 2, 3, 5, 6, 7, 8]
+  chiudi: [49]
+  carattere: 57353
+freni:
+  righe: 6
+  barra: [18, 19, 20, 21, 22, 23, 24, 25, 26]
+  progresso: [3, 4, 5]
+  stop: [39, 40, 41]
+  chiudi: [49]
+  carattere: 57354
+bulloni:
+  righe: 6
+  bulloni: [13, 20, 24, 39, 41]
+  chiudi: [53]
+  carattere: 57355
+cavi:
+  righe: 6
+  sinistra: [10, 19, 28, 37]
+  destra: [16, 25, 34, 43]
+  chiudi: [49]
+  carattere: 57356
+lavori:
+  righe: 6
+  elenco: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33]
+  servizio: [39, 40, 41]
+  stato: [37]
+  chiudi: [49]
+  carattere: 57357

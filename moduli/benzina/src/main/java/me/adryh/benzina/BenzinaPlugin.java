@@ -233,7 +233,7 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
     }
 
     private void display(Player p, Rifornimento r, Veicolo v) {
-        var testo = Testo.n(String.format("⛽ %.2f L   %s", r.litri, Testo.euro(r.litri * prezzoLitro())),
+        var testo = Testo.n(String.format("%.2f L   %s", r.litri, Testo.euro(r.litri * prezzoLitro())),
                 r.eroga ? Testo.VERDE : NamedTextColor.WHITE);
         if (v != null) {
             int pieni = (int) Math.round(v.benzina() / 5);

@@ -1,12 +1,20 @@
 # Veicoli per Scirocca Roleplay (Paper 1.21.11)
 
-Plugin di auto, moto e mezzi di servizio guidabili con WASD, di @Adryh01.
+Plugin per il server: veicoli, garage, concessionario, meccanico, benzina e lavori, di @Adryh01.
 
 Istruzioni, comandi, velocita' ed elenco dei mezzi: [LEGGIMI.md](LEGGIMI.md).
 
 ## Anteprime
 
-Render dei modelli (non screenshot dal gioco).
+Render fatti con le texture vere del pack (non screenshot dal gioco).
+
+![Garage](anteprime/gui_garage.png)
+![Concessionario](anteprime/gui_concessionario.png)
+![Fattura e scontrino](anteprime/chat_fattura.png)
+![Meccanico](anteprime/gui_meccanico.png)
+![Distributore](anteprime/distributore.png)
+![Lavori e POS](anteprime/gui_lavori.png)
+![Modelli 3D](anteprime/modelli_server.png)
 
 ![Audi e BMW](anteprime/1_audi_bmw.png)
 ![Supercar](anteprime/2_supercar.png)

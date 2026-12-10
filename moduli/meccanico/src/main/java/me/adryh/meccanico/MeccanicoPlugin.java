@@ -117,7 +117,7 @@ public final class MeccanicoPlugin extends JavaPlugin implements Listener {
     void diagnosi(Player p, Veicolo v) {
         if (!lavorabile(p, v)) return;
         Menu m = new Menu("diagnosi", "diagnosi " + v.targa());
-        m.metti(m.casella("centro"), Oggetti.icona("auto_" + v.tipo().id(), Testo.t(v.tipo().nome(), NamedTextColor.WHITE),
+        m.metti(m.casella("centro"), Oggetti.icona("mini_" + v.tipo().id(), Testo.t(v.tipo().nome(), NamedTextColor.WHITE),
                 Testo.n(v.targa(), Testo.GRIGIO), Testo.t("telaio " + v.telaio(), Testo.GRIGIO)));
         List<Integer> posti = m.zona("parti");
         for (int i = 0; i < PARTI.size(); i++) {
@@ -154,7 +154,7 @@ public final class MeccanicoPlugin extends JavaPlugin implements Listener {
     private void colori(Player p, Veicolo v) {
         if (!lavorabile(p, v)) return;
         Menu m = new Menu("colori", "verniciatura");
-        m.metti(m.casella("centro"), Oggetti.icona("auto_" + v.tipo().id(), Testo.t(v.tipo().nome(), NamedTextColor.WHITE)));
+        m.metti(m.casella("centro"), Oggetti.icona("mini_" + v.tipo().id(), Testo.t(v.tipo().nome(), NamedTextColor.WHITE)));
         List<Colore> lista = Colore.per(v.tipo(), veicoli.getConfig());
         List<Integer> posti = m.zona("elenco");
         for (int i = 0; i < lista.size() && i < posti.size(); i++) {
