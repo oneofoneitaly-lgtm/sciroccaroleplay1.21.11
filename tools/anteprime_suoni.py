@@ -22,26 +22,29 @@ def metti(buf, x, t, vol=1.0):
     buf[i:i+len(x)] += x*vol
 
 
-def dimostrazione(nome, moto):
-    """-> audio e istanti delle quattro fasi."""
+LIMITI = {5: (.20, .38, .57, .78, 1.0), 6: (.17, .30, .45, .62, .80, 1.0)}      # come Motore.java
+
+
+def dimostrazione(nome, marce):
+    """-> audio e istanti delle fasi, con gli stessi volumi e le stesse marce del plugin."""
     c = {t: suono.clip(nome, t) for t in suono.TIPI}
-    buf = np.zeros(int(SR*12))
+    buf = np.zeros(int(SR*14)); lim = LIMITI[marce]
     fasi = [("al minimo", 0)]
-    metti(buf, c["minimo"], 0); metti(buf, c["minimo"], 1.1, .9)
-    t = 2.2; fasi.append(("accelerata con cambi marcia", t))
-    marce = 5 if moto else 6
-    while t < 6.0:
-        r = min(.999, (t-2.2)/3.8*.62)*marce
-        tono = .75 + .55*(r - int(r)) + .05*int(r)
-        metti(buf, al_tono(c["tiro"], tono), t)
-        t += round((.9-.08)/tono*20)/20
+    metti(buf, c["minimo"], 0, .5); metti(buf, c["minimo"], 1.1, .5)
+    t, g, ultima = 2.2, 0, -1
+    while t < 8.2:
+        f = (t-2.2)/6.0
+        while g < marce-1 and f > lim[g]: g += 1
+        if g != ultima: fasi.append((f"accelerata - marcia {g+1} di {marce}", t)); ultima = g
+        tono = .6 + .75*max(.2, f/lim[g])
+        metti(buf, al_tono(c["tiro"], tono), t, .8)
+        t += round((.5-.06)/tono*20)/20
     t += .15; fasi.append(("passaggio vicino", t))
-    metti(buf, c["passa"], t); t += 2.4
+    metti(buf, c["passa"], t, .9); t += 2.4
     fasi.append(("sgommata", t))
     for _ in range(2):
-        metti(buf, c["sgommata"], t); t += .8
-    buf = buf[:int((t+.35)*SR)]
-    return np.clip(buf*.75, -1, 1), fasi
+        metti(buf, c["sgommata"], t, .7); t += .8
+    return np.clip(buf[:int((t+.35)*SR)], -1, 1), fasi
 
 
 def cartello(vid, nome, fase, n, tot, altri):
@@ -70,7 +73,7 @@ def video(path):
     pezzi = []
     for n, (motore, vids) in enumerate(gruppi.items(), 1):
         nome = nomi.get(motore, cfg[vids[0]]["nome"])
-        audio, fasi = dimostrazione(motore, cfg[vids[0]]["moto"])
+        audio, fasi = dimostrazione(motore, cfg[vids[0]]["marce"])
         suono.scrivi_wav(f"{tmp}/{motore}.wav", audio)
         durata = len(audio)/SR
         lista = f"{tmp}/{motore}.txt"

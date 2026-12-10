@@ -11,8 +11,14 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Voce del veicolo: minimo, marcia, tiro in accelerazione, sgommata e passaggio vicino ai giocatori. */
+/** Voce e cambio del veicolo: marce legate alla velocita', minimo, tiro, sgommata e passaggio vicino. */
 final class Motore {
+    /** Frazione della velocita' massima a cui finisce ogni marcia. */
+    private static final double[][] LIMITI = {
+            {0.20, 0.38, 0.57, 0.78, 1.0},
+            {0.17, 0.30, 0.45, 0.62, 0.80, 1.0},
+    };
+
     private final Veicolo v;
     private String stato = "";
     private int prossimo, ultimoCambio;
@@ -20,61 +26,84 @@ final class Motore {
     private final Set<UUID> vicini = new HashSet<>();
     private final Map<UUID, Integer> ultimoPassaggio = new HashMap<>();
 
+    private int marcia;            // 0 = prima
+    private boolean retro, folle = true, cambiata;
+    private double giri;           // 0..1
+
     Motore(Veicolo v) {
         this.v = v;
     }
 
-    /** gas = il guidatore sta premendo avanti o indietro. */
-    void tick(Entity sorgente, Player guidatore, boolean gas, int eta) {
+    /** "N", "R" oppure il numero della marcia. */
+    String marcia() {
+        return folle ? "N" : retro ? "R" : String.valueOf(marcia + 1);
+    }
+
+    double giri() {
+        return giri;
+    }
+
+    /** gas = il guidatore sta premendo; acceso = motore sano e con benzina. */
+    void tick(Entity sorgente, Player guidatore, boolean gas, boolean acceso, int eta) {
         double vel = Math.abs(v.fisica.speed);
         double max = v.tipo.kmh() * Fisica.KMH;
         boolean accelera = gas && (vel > velPrima + 0.001 || vel < 0.05);
         velPrima = vel;
-        if (guidatore != null) loop(sorgente, vel, max, gas, accelera, eta);
-        else stato = "";
+        cambio(vel, max, gas);
+        if (guidatore != null && acceso) loop(sorgente, vel, gas, accelera, eta);
+        else {
+            stato = "";
+            giri = 0;
+        }
         if (vel / Fisica.KMH > 35) passaggio(sorgente, vel, max, eta);
         else vicini.clear();
     }
 
-    private void loop(Entity sorgente, double vel, double max, boolean gas, boolean accelera, int eta) {
+    private void cambio(double vel, double max, boolean gas) {
+        double[] lim = LIMITI[v.tipo.marce() <= 5 ? 0 : 1];
+        double f = Math.min(1, vel / max);
+        int prima = marcia;
+        folle = vel < 0.02 && !gas;
+        retro = v.fisica.speed < -0.02;
+        if (retro || folle) {
+            marcia = 0;
+            giri = folle ? 0.12 : Math.min(1, 0.25 + vel / 0.45 * 0.6);
+        } else {
+            while (marcia < lim.length - 1 && f > lim[marcia]) marcia++;
+            while (marcia > 0 && f < lim[marcia - 1] - 0.03) marcia--;      // isteresi: niente sfarfallio
+            giri = v.fisica.burnout ? 0.95 : Math.max(0.2, Math.min(1, f / lim[marcia]));
+        }
+        if (marcia != prima) cambiata = true;
+    }
+
+    private void loop(Entity sorgente, double vel, boolean gas, boolean accelera, int eta) {
         String ora = v.fisica.drifting || v.fisica.burnout ? "sgommata"
                 : vel < 0.04 && !gas ? "minimo" : accelera ? "tiro" : "marcia";
-        // se cambia (parte, molla, sgomma) il nuovo suono entra subito, altrimenti quando finisce l'altro
-        boolean cambio = !ora.equals(stato) && eta - ultimoCambio >= 5;
-        if (!cambio && eta < prossimo) return;
-        if (cambio) {
+        // se parte, molla, sgomma o cambia marcia il nuovo suono entra subito
+        boolean subito = (!ora.equals(stato) || cambiata) && eta - ultimoCambio >= 4;
+        if (!subito && eta < prossimo) return;
+        if (subito) {
             stato = ora;
             ultimoCambio = eta;
+            cambiata = false;
         }
-
-        // cambio marce simulato: i giri salgono dentro la marcia e scendono quando si cambia
-        int marce = v.tipo.moto() ? 5 : 6;
-        double r = Math.max(0, Math.min(0.999, vel / max)) * marce;
-        int marcia = (int) r;
-        double giri = r - marcia;
-        double durata, tono, volume = 1.6;
+        double durata = 0.5, tono = 0.6 + 0.75 * giri, volume;
         switch (stato) {
             case "minimo" -> {
                 durata = 1.2;
                 tono = 1.0;
-                volume = 0.9;
+                volume = 0.22;
             }
             case "sgommata" -> {
                 durata = 0.9;
                 tono = 0.95 + ThreadLocalRandom.current().nextDouble(0.1);
+                volume = 0.35;
             }
-            case "tiro" -> {
-                durata = 0.9;
-                tono = 0.75 + 0.55 * giri + 0.05 * marcia;
-            }
-            default -> {
-                durata = 0.9;
-                tono = 0.7 + 0.7 * giri + 0.05 * marcia;
-                volume = 1.3;
-            }
+            case "tiro" -> volume = 0.42;
+            default -> volume = 0.3;
         }
-        suona(sorgente, stato, (float) volume, (float) tono);
-        prossimo = eta + Math.max(2, (int) Math.round((durata - 0.08) / tono * 20));
+        suona(sorgente, stato, (float) volume * v.volumeMotori(), (float) tono);
+        prossimo = eta + Math.max(2, (int) Math.round((durata - 0.06) / tono * 20));
     }
 
     private void suona(Entity sorgente, String tipo, float volume, float tono) {
@@ -96,7 +125,7 @@ final class Motore {
             } else if (d2 < 100 && vicini.add(id)) {
                 if (v.aBordo(p) || eta - ultimoPassaggio.getOrDefault(id, -100) < 60) continue;
                 ultimoPassaggio.put(id, eta);
-                p.playSound(sorgente, chiave("passa"), SoundCategory.MASTER, 1.6f, (float) (0.9 + 0.25 * vel / max));
+                p.playSound(sorgente, chiave("passa"), SoundCategory.MASTER, 0.7f * v.volumeMotori(), (float) (0.9 + 0.25 * vel / max));
             }
         }
     }

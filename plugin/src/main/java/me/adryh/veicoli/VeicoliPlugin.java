@@ -7,6 +7,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Sound;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -50,6 +51,8 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     private int ticks;
     private NamespacedKey chiaveColore;
     private Meccanico meccanico;
+    private Hud hud;
+    private NamespacedKey chiaveSalute, chiaveBenzina;
 
     @Override
     public void onEnable() {
@@ -59,6 +62,10 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         chiaveColore = new NamespacedKey(this, "colore");
         meccanico = new Meccanico(this);
         getServer().getPluginManager().registerEvents(meccanico, this);
+        chiaveSalute = new NamespacedKey(this, "salute");
+        chiaveBenzina = new NamespacedKey(this, "benzina");
+        hud = new Hud(this);
+        getServer().getPluginManager().registerEvents(hud, this);
         caricaTipi();
         archivio = new File(getDataFolder(), "parcheggiati.yml");
         carica();
@@ -110,6 +117,8 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
                     c.getString("mondo"), c.getDouble("x"), c.getDouble("y"), c.getDouble("z"),
                     (float) c.getDouble("yaw"));
             v.colore = c.getString("colore");
+            v.salute = c.getDouble("salute", 100);
+            v.benzina = c.getDouble("benzina", 100);
             veicoli.put(id, v);
         }
     }
@@ -126,6 +135,8 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             y.set(k + "z", v.z);
             y.set(k + "yaw", v.fisica.yaw);
             y.set(k + "colore", v.colore);
+            y.set(k + "salute", v.salute);
+            y.set(k + "benzina", v.benzina);
         }
         try {
             y.save(archivio);
@@ -136,10 +147,12 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
 
     // ------------------------------------------------------------------ creazione
 
-    private void piazza(Tipo t, UUID proprietario, Location l, float yaw, String colore) {
+    private void piazza(Tipo t, UUID proprietario, Location l, float yaw, String colore, double salute, double benzina) {
         UUID id = UUID.randomUUID();
         Veicolo v = new Veicolo(this, id, t, proprietario, l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), yaw);
         v.colore = colore;
+        v.salute = salute;
+        v.benzina = benzina;
         veicoli.put(id, v);
         v.spawn();
         salva();
@@ -161,6 +174,10 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (colore != null) m.getPersistentDataContainer().set(chiaveColore, PersistentDataType.STRING, colore);
         item.setItemMeta(m);
         return item;
+    }
+
+    Hud hud() {
+        return hud;
     }
 
     Veicolo veicolo(UUID id) {
@@ -210,7 +227,9 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (t == null) return;
         Location l = e.getClickedBlock().getRelative(e.getBlockFace()).getLocation().add(0.5, 0, 0.5);
         piazza(t, e.getPlayer().getUniqueId(), l, e.getPlayer().getLocation().getYaw(),
-                item.getItemMeta().getPersistentDataContainer().get(chiaveColore, PersistentDataType.STRING));
+                item.getItemMeta().getPersistentDataContainer().get(chiaveColore, PersistentDataType.STRING),
+                item.getItemMeta().getPersistentDataContainer().getOrDefault(chiaveSalute, PersistentDataType.DOUBLE, 100.0),
+                item.getItemMeta().getPersistentDataContainer().getOrDefault(chiaveBenzina, PersistentDataType.DOUBLE, 100.0));
         item.setAmount(item.getAmount() - 1);
     }
 
@@ -242,9 +261,13 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             return;
         }
         Tipo t = v.tipo;
-        String colore = v.colore;
+        ItemStack ritirata = chiave(t, v.colore);
+        ItemMeta stato = ritirata.getItemMeta();          // danni e benzina restano nelle chiavi
+        stato.getPersistentDataContainer().set(chiaveSalute, PersistentDataType.DOUBLE, v.salute);
+        stato.getPersistentDataContainer().set(chiaveBenzina, PersistentDataType.DOUBLE, v.benzina);
+        ritirata.setItemMeta(stato);
         rimuovi(v);
-        p.getInventory().addItem(chiave(t, colore)).values()
+        p.getInventory().addItem(ritirata).values()
                 .forEach(i -> p.getWorld().dropItemNaturally(p.getLocation(), i));
     }
 
@@ -292,6 +315,11 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     private void mandaPack(Player p) {
         String url = getConfig().getString("resource-pack.url", "");
         String sha1 = getConfig().getString("resource-pack.sha1", "");
+        // col link ufficiale vale lo sha1 del jar: un config.yml vecchio non blocca piu' il pack nuovo
+        var predefiniti = getConfig().getDefaults();
+        if (predefiniti != null && url.equals(predefiniti.getString("resource-pack.url"))) {
+            sha1 = predefiniti.getString("resource-pack.sha1", sha1);
+        }
         if (url.isBlank() || sha1.length() != 40) return;
         p.addResourcePack(UUID.nameUUIDFromBytes("veicoli".getBytes(StandardCharsets.UTF_8)), url,
                 HexFormat.of().parseHex(sha1), "Texture dei veicoli",
@@ -324,6 +352,28 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             else p.sendMessage(Component.text("Avvicinati al veicolo da verniciare.", NamedTextColor.RED));
             return true;
         }
+        if (sub.equals("hud") && s instanceof Player p) {
+            p.sendMessage(Component.text(hud.commuta(p) ? "HUD grafica attivata." : "HUD semplice attivata.", NamedTextColor.GOLD));
+            return true;
+        }
+        if ((sub.equals("ripara") || sub.equals("benzina")) && s instanceof Player p) {
+            if (!p.hasPermission("veicoli.meccanico")) {
+                p.sendMessage(Component.text("Solo il meccanico puo' farlo.", NamedTextColor.RED));
+                return true;
+            }
+            Veicolo v = p.getVehicle() != null ? daEntita(p.getVehicle()) : piuVicino(p, 5);
+            if (v == null) {
+                p.sendMessage(Component.text("Avvicinati a un veicolo.", NamedTextColor.RED));
+                return true;
+            }
+            if (sub.equals("ripara")) v.salute = 100;
+            else v.benzina = 100;
+            salva();
+            p.playSound(p.getLocation(), Sound.BLOCK_ANVIL_USE, 0.7f, 1.4f);
+            p.sendMessage(Component.text(v.tipo.nome() + (sub.equals("ripara") ? ": motore riparato." : ": pieno fatto."),
+                    NamedTextColor.GREEN));
+            return true;
+        }
         if (!s.hasPermission("veicoli.admin")) {
             s.sendMessage(Component.text("Non hai il permesso.", NamedTextColor.RED));
             return true;
@@ -332,7 +382,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             float yaw = p.getLocation().getYaw();
             double r = Math.toRadians(yaw);
             Location l = p.getLocation().add(-Math.sin(r) * 4, 0, Math.cos(r) * 4);
-            piazza(tipi.get(a[1]), p.getUniqueId(), l, yaw + 90, null);
+            piazza(tipi.get(a[1]), p.getUniqueId(), l, yaw + 90, null, 100, 100);
         } else if (sub.equals("dai") && a.length == 3 && getServer().getPlayerExact(a[1]) != null
                 && tipi.containsKey(a[2])) {
             getServer().getPlayerExact(a[1]).getInventory().addItem(chiave(tipi.get(a[2]), null));
@@ -341,7 +391,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             if (vicino != null) rimuovi(vicino);
             else s.sendMessage(Component.text("Nessun veicolo vicino.", NamedTextColor.RED));
         } else {
-            s.sendMessage(Component.text("/veicolo lista | sirena | colore | spawn <tipo> | dai <player> <tipo> | rimuovi",
+            s.sendMessage(Component.text("/veicolo lista | sirena | hud | colore | ripara | benzina | spawn <tipo> | dai <player> <tipo> | rimuovi",
                     NamedTextColor.GRAY));
         }
         return true;
@@ -350,7 +400,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
         List<String> out = new ArrayList<>();
-        if (a.length == 1) out.addAll(List.of("lista", "sirena", "colore", "spawn", "dai", "rimuovi"));
+        if (a.length == 1) out.addAll(List.of("lista", "sirena", "hud", "colore", "ripara", "benzina", "spawn", "dai", "rimuovi"));
         else if (a.length == 2 && a[0].equalsIgnoreCase("spawn")) out.addAll(tipi.keySet());
         else if (a.length == 2 && a[0].equalsIgnoreCase("dai")) {
             getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));

@@ -4,8 +4,15 @@ solo-proprietario: true
 # Se carichi Veicoli-ResourcePack.zip su un link diretto, mettilo qui e verra' inviato all'ingresso
 resource-pack:
   url: "https://raw.githubusercontent.com/oneofoneitaly-lgtm/sciroccaroleplay1.21.11/main/Veicoli-ResourcePack.zip"
-  sha1: "2ad1754c247218843725b1ae0591b7e0928ff1be"
+  sha1: "9905a925431c833dddb2fbdd1a428b842bced33c"
   obbligatorio: false
+
+# --- HUD, suoni, guasti e benzina
+hud: grafica          # grafica = stile FiveM in basso a destra; testo = riga semplice
+volume-motori: 1.0    # 0.5 = meta', 0 = muto
+danni: true           # gli urti rovinano il motore (/veicolo ripara)
+carburante: true      # la benzina si consuma (/veicolo benzina)
+consumo: 1.0          # 2.0 = consuma il doppio
 
 # --- colori del meccanico (/veicolo colore, permesso veicoli.meccanico). Massimo 10 per veicolo.
 # Ogni veicolo ha il suo colore di fabbrica + questi. Formato "Nome:RRGGBB".

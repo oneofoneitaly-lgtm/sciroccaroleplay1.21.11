@@ -55,6 +55,8 @@ public final class Veicolo {
     /** carrozzeria scelta dal meccanico (RRGGBB), null = di fabbrica. */
     String colore;
     private final Motore motore = new Motore(this);
+    /** Salute del motore e serbatoio, 0..100. */
+    double salute = 100, benzina = 100;
     private int eta;
 
     Veicolo(VeicoliPlugin plugin, UUID id, Tipo tipo, UUID proprietario, String mondo,
@@ -251,7 +253,7 @@ public final class Veicolo {
         if (lampo % 48 == 0) {
             String suono = tipo.categoria().equals("soccorso") ? "veicoli:sirena.ambulanza" : "veicoli:sirena.polizia";
             // i suoni partono dalla scocca: l'armor stand e' silent e il client li scarterebbe
-            corpo.getWorld().playSound(corpo, suono, SoundCategory.MASTER, 3.0f, 1.0f);
+            corpo.getWorld().playSound(corpo, suono, SoundCategory.MASTER, 2.0f, 1.0f);
         }
         lampo++;
     }
@@ -326,8 +328,16 @@ public final class Veicolo {
 
         Input in = p != null ? p.getCurrentInput() : null;
         double prevYaw = fisica.yaw;
-        fisica.tick(in != null && in.isForward(), in != null && in.isBackward(),
-                in != null && in.isLeft(), in != null && in.isRight(), in != null && in.isJump());
+        boolean avanti = in != null && in.isForward(), indietro = in != null && in.isBackward();
+        boolean acceso = salute > 0 && (benzina > 0 || !plugin.getConfig().getBoolean("carburante", true));
+        if (!acceso) {                       // motore spento: si puo' solo frenare
+            avanti &= fisica.speed < -0.02;
+            indietro &= fisica.speed > 0.02;
+        }
+        fisica.tick(avanti, indietro,
+                in != null && in.isLeft(), in != null && in.isRight(), acceso && in != null && in.isJump());
+        guasti();
+        if (p != null && acceso) consuma(avanti || indietro);
 
         World w = world();
         if (w.getBlockAt((int) Math.floor(x), (int) Math.floor(y + 0.4), (int) Math.floor(z)).isLiquid()) {
@@ -347,7 +357,10 @@ public final class Veicolo {
                 double forza = Math.abs(fisica.speed);
                 fisica.yaw = yawPrima;
                 fisica.stop(0.2);
-                if (forza > 0.25) w.playSound(base.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.35f, 0.6f);
+                if (forza > 0.25) {
+                    w.playSound(base.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.35f, 0.6f);
+                    danno((forza - 0.2) * 18);
+                }
                 break;
             }
             x = nx;
@@ -361,8 +374,53 @@ public final class Veicolo {
         muoviPosti();
 
         aggiornaModelli();
-        effetti(p);
-        motore.tick(corpo, p, in != null && (in.isForward() || in.isBackward()), eta);
+        effetti();
+        motore.tick(corpo, p, avanti || indietro, acceso, eta);
+        if (p != null && eta % 2 == 0) plugin.hud().mostra(p, this, motore);
+    }
+
+    // ------------------------------------------------------------------ guasti e benzina
+
+    boolean sirena() {
+        return sirena;
+    }
+
+    float volumeMotori() {
+        return (float) Math.max(0, plugin.getConfig().getDouble("volume-motori", 1.0));
+    }
+
+    private void danno(double quanto) {
+        if (!plugin.getConfig().getBoolean("danni", true) || quanto <= 0) return;
+        double prima = salute;
+        salute = Math.max(0, salute - Math.min(40, quanto));
+        Player p = guidatore();
+        if (p == null) return;
+        if (salute == 0 && prima > 0) p.sendMessage(Component.text("Motore rotto! Chiama il meccanico.", NamedTextColor.RED));
+        else if (salute < 50 && prima >= 50) p.sendMessage(Component.text("Motore danneggiato: l'auto perde potenza.", NamedTextColor.GOLD));
+    }
+
+    /** Un motore malconcio non raggiunge piu' la velocita' massima e fuma dal cofano. */
+    private void guasti() {
+        if (salute >= 50) return;
+        double limite = fisica.maxSpeed * (salute < 25 ? 0.45 : 0.75);
+        if (Math.abs(fisica.speed) > limite) {
+            fisica.vx *= 0.96;
+            fisica.vz *= 0.96;
+        }
+        if (eta % (salute < 25 ? 2 : 6) == 0) {
+            double[] o = ruotaYaw(0, tipo.lunghezza() * 0.38, fisica.yaw);
+            world().spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, x + o[0], y + 0.9, z + o[1], 0, 0, 0.05, 0, 1);
+        }
+    }
+
+    private void consuma(boolean gas) {
+        if (!plugin.getConfig().getBoolean("carburante", true)) return;
+        // a tavoletta il pieno dura circa 20 minuti
+        double passo = (gas ? 0.0006 + 0.0035 * motore.giri() : 0.0004) * plugin.getConfig().getDouble("consumo", 1.0);
+        double prima = benzina;
+        benzina = Math.max(0, benzina - passo);
+        Player p = guidatore();
+        if (p != null && benzina == 0 && prima > 0) p.sendMessage(Component.text("Sei rimasto senza benzina!", NamedTextColor.RED));
     }
 
     /** Terreno sotto il centro dell'auto e sotto le ruote: {altezza, davanti, dietro}. */
@@ -492,7 +550,7 @@ public final class Veicolo {
         d.setTransformation(new Transformation(translation, rotazione, new Vector3f(2, 2, 2), new Quaternionf()));
     }
 
-    private void effetti(Player p) {
+    private void effetti() {
         World w = world();
         if (fisica.drifting || fisica.burnout) {
             for (Tipo.Ruota r : tipo.ruote()) {
@@ -502,11 +560,6 @@ public final class Veicolo {
                         0, 0.03, 0, 1);
                 w.spawnParticle(Particle.CLOUD, x + o[0], y + 0.1, z + o[1], 3, 0.1, 0.05, 0.1, 0.01);
             }
-        }
-        if (p != null && eta % 4 == 0) {
-            p.sendActionBar(Component.text((int) Math.round(Math.hypot(fisica.vx, fisica.vz) / Fisica.KMH) + " km/h", NamedTextColor.WHITE)
-                    .append(Component.text(sirena ? "  SIRENA" : "", NamedTextColor.AQUA))
-                    .append(Component.text(fisica.drifting ? "  DERAPATA" : "", NamedTextColor.RED)));
         }
     }
 }

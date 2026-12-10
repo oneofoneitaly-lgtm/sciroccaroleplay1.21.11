@@ -8,7 +8,7 @@ import java.util.List;
 public record Tipo(String id, String nome, String categoria, double prezzo, boolean moto, double kmh,
                    double scatto, boolean sirena, double sterzo, double pivot, double raggioRuota, double[] sedile,
                    double lunghezza, double larghezza, List<Ruota> ruote, List<double[]> passeggeri,
-                   String suono, String colore) {
+                   String suono, String colore, int marce) {
 
     /** u = destra, y = alto, f = avanti, in blocchi dal centro dell'auto a terra. */
     public record Ruota(double u, double y, double f, boolean anteriore) {}
@@ -38,7 +38,8 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
                 c.getDouble("sterzo"), c.getDouble("pivot"), c.getDouble("raggio-ruota"),
                 new double[]{num(s, 0), num(s, 1), num(s, 2)}, c.getDouble("lunghezza"),
                 c.getDouble("larghezza"), List.copyOf(ruote), List.copyOf(passeggeri),
-                c.getString("suono", id), c.getString("colore", ""));
+                c.getString("suono", id), c.getString("colore", ""),
+                Math.max(1, Math.min(6, c.getInt("marce", 6))));
     }
 
     private static double num(List<?> l, int i) {

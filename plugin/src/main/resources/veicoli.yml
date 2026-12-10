@@ -9,6 +9,7 @@ veicoli:
     scatto: 3.8
     sirena: false
     suono: rs3
+    marce: 6
     colore: "4c7a34"
     sterzo: 32
     pivot: 0.5813
@@ -31,6 +32,7 @@ veicoli:
     scatto: 3.6
     sirena: false
     suono: rs6
+    marce: 6
     colore: "878b90"
     sterzo: 32
     pivot: 0.6125
@@ -53,6 +55,7 @@ veicoli:
     scatto: 3.9
     sirena: false
     suono: m4
+    marce: 6
     colore: "c9bd27"
     sterzo: 32
     pivot: 0.5938
@@ -75,6 +78,7 @@ veicoli:
     scatto: 4.1
     sirena: false
     suono: m2
+    marce: 6
     colore: "2769bd"
     sterzo: 32
     pivot: 0.5813
@@ -97,6 +101,7 @@ veicoli:
     scatto: 3.4
     sirena: false
     suono: m5
+    marce: 6
     colore: "1d3a72"
     sterzo: 32
     pivot: 0.6000
@@ -119,6 +124,7 @@ veicoli:
     scatto: 3.6
     sirena: false
     suono: urus
+    marce: 6
     colore: "e6b317"
     sterzo: 32
     pivot: 0.7375
@@ -141,6 +147,7 @@ veicoli:
     scatto: 2.9
     sirena: false
     suono: huracan
+    marce: 6
     colore: "58b514"
     sterzo: 32
     pivot: 0.5875
@@ -163,6 +170,7 @@ veicoli:
     scatto: 2.8
     sirena: false
     suono: f8
+    marce: 6
     colore: "c8170f"
     sterzo: 32
     pivot: 0.5938
@@ -185,6 +193,7 @@ veicoli:
     scatto: 2.7
     sirena: false
     suono: pista
+    marce: 6
     colore: "b9150d"
     sterzo: 32
     pivot: 0.5938
@@ -207,6 +216,7 @@ veicoli:
     scatto: 2.6
     sirena: false
     suono: mclaren
+    marce: 6
     colore: "ee7a0e"
     sterzo: 32
     pivot: 0.5875
@@ -229,6 +239,7 @@ veicoli:
     scatto: 2.3
     sirena: false
     suono: bugatti
+    marce: 6
     colore: "1750b0"
     sterzo: 32
     pivot: 0.6312
@@ -251,6 +262,7 @@ veicoli:
     scatto: 5.6
     sirena: false
     suono: classeg
+    marce: 6
     colore: "2a2b2e"
     sterzo: 32
     pivot: 0.6875
@@ -273,6 +285,7 @@ veicoli:
     scatto: 8.2
     sirena: false
     suono: classea
+    marce: 6
     colore: "e4e4e1"
     sterzo: 32
     pivot: 0.5687
@@ -295,6 +308,7 @@ veicoli:
     scatto: 4.8
     sirena: false
     suono: maybach
+    marce: 6
     colore: "b5b8be"
     sterzo: 32
     pivot: 0.6188
@@ -317,6 +331,7 @@ veicoli:
     scatto: 3.9
     sirena: false
     suono: a45
+    marce: 6
     colore: "6b7078"
     sterzo: 32
     pivot: 0.5875
@@ -339,6 +354,7 @@ veicoli:
     scatto: 4.5
     sirena: false
     suono: mustang
+    marce: 6
     colore: "1c4a9e"
     sterzo: 32
     pivot: 0.6000
@@ -361,6 +377,7 @@ veicoli:
     scatto: 4.9
     sirena: false
     suono: skyline
+    marce: 6
     colore: "1c45b0"
     sterzo: 32
     pivot: 0.5875
@@ -383,6 +400,7 @@ veicoli:
     scatto: 5.3
     sirena: false
     suono: rollsroyce
+    marce: 6
     colore: "15161a"
     sterzo: 32
     pivot: 0.6500
@@ -405,6 +423,7 @@ veicoli:
     scatto: 6.0
     sirena: false
     suono: ford
+    marce: 6
     colore: "1f4e96"
     sterzo: 32
     pivot: 0.7375
@@ -427,6 +446,7 @@ veicoli:
     scatto: 6.7
     sirena: false
     suono: ram
+    marce: 6
     colore: "1a1b1f"
     sterzo: 32
     pivot: 0.7125
@@ -449,6 +469,7 @@ veicoli:
     scatto: 4.8
     sirena: true
     suono: alfa
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.5938
@@ -471,6 +492,7 @@ veicoli:
     scatto: 11.0
     sirena: true
     suono: panda_forze
+    marce: 5
     colore: ""
     sterzo: 32
     pivot: 0.5625
@@ -493,6 +515,7 @@ veicoli:
     scatto: 8.4
     sirena: true
     suono: renegade
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.6250
@@ -515,6 +538,7 @@ veicoli:
     scatto: 4.8
     sirena: true
     suono: alfa
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.5938
@@ -537,6 +561,7 @@ veicoli:
     scatto: 11.0
     sirena: true
     suono: panda_forze
+    marce: 5
     colore: ""
     sterzo: 32
     pivot: 0.5625
@@ -559,6 +584,7 @@ veicoli:
     scatto: 8.4
     sirena: true
     suono: renegade
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.6250
@@ -581,6 +607,7 @@ veicoli:
     scatto: 4.8
     sirena: true
     suono: alfa
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.5938
@@ -603,6 +630,7 @@ veicoli:
     scatto: 11.0
     sirena: true
     suono: panda_forze
+    marce: 5
     colore: ""
     sterzo: 32
     pivot: 0.5625
@@ -625,6 +653,7 @@ veicoli:
     scatto: 8.4
     sirena: true
     suono: renegade
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.6250
@@ -647,6 +676,7 @@ veicoli:
     scatto: 12.0
     sirena: false
     suono: panda
+    marce: 5
     colore: "c8141a"
     sterzo: 32
     pivot: 0.5625
@@ -669,6 +699,7 @@ veicoli:
     scatto: 12.5
     sirena: false
     suono: sprinter
+    marce: 6
     colore: "e4e4e1"
     sterzo: 32
     pivot: 0.6875
@@ -691,6 +722,7 @@ veicoli:
     scatto: 8.8
     sirena: false
     suono: classev
+    marce: 6
     colore: "3b3f47"
     sterzo: 32
     pivot: 0.6375
@@ -719,6 +751,7 @@ veicoli:
     scatto: 8.5
     sirena: false
     suono: militare_jeep
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.7125
@@ -741,6 +774,7 @@ veicoli:
     scatto: 10.5
     sirena: false
     suono: militare_defender
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.7125
@@ -763,6 +797,7 @@ veicoli:
     scatto: 11.5
     sirena: true
     suono: ambulanza
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.6500
@@ -785,6 +820,7 @@ veicoli:
     scatto: 6.2
     sirena: true
     suono: automedica
+    marce: 6
     colore: ""
     sterzo: 32
     pivot: 0.6125
@@ -807,6 +843,7 @@ veicoli:
     scatto: 6.0
     sirena: false
     suono: ktm125
+    marce: 6
     colore: "f06a00"
     sterzo: 34
     pivot: 0.7500
@@ -827,6 +864,7 @@ veicoli:
     scatto: 5.2
     sirena: false
     suono: yz125
+    marce: 6
     colore: "1a45b4"
     sterzo: 34
     pivot: 0.7500
@@ -847,6 +885,7 @@ veicoli:
     scatto: 3.8
     sirena: false
     suono: crf450
+    marce: 5
     colore: "cc1414"
     sterzo: 34
     pivot: 0.7750
@@ -867,6 +906,7 @@ veicoli:
     scatto: 3.6
     sirena: false
     suono: ktm690
+    marce: 6
     colore: "f06a00"
     sterzo: 34
     pivot: 0.6875

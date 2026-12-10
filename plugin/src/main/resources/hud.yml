@@ -1,0 +1,8 @@
+# generato da tools/hud.py
+spie: { x: 0, w: 128, primo: 57344 }
+giri: { x: 0, w: 128, primo: 57360 }
+margine: { x: 0, w: 6, primo: 57379 }
+cifra: { x: 6, w: 24, primo: 57380 }
+marcia: { x: 78, w: 50, primo: 57391 }
+motore: { x: 0, w: 128, primo: 57399 }
+benzina: { x: 0, w: 128, primo: 57420 }

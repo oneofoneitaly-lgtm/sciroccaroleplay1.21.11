@@ -146,9 +146,9 @@ def clip(nome, tipo):
     if tipo == "minimo":
         return _sfuma(_norm(motore(p, cost(lo, 1.2), .15, rng), .45*v))
     if tipo == "marcia":                                          # giri medi, gas leggero
-        return _sfuma(_norm(motore(p, cost(lo + (hi-lo)*.36, .9), .4, rng), .6*v))
+        return _sfuma(_norm(motore(p, cost(lo + (hi-lo)*.36, .5), .4, rng), .6*v), .06, .06)
     if tipo == "tiro":                                            # gas tutto aperto
-        return _sfuma(_norm(motore(p, np.linspace(.52, .62, int(SR*.9))*hi, 1.0, rng), .85*v))
+        return _sfuma(_norm(motore(p, cost(hi*.58, .5), 1.0, rng), .85*v), .06, .06)
     if tipo == "passa":                                           # arriva, passa, se ne va (effetto doppler)
         n = int(SR*2.4); t = np.arange(n)/SR - .45
         x = motore(p, cost(hi*.62, 3.2), .85, rng)

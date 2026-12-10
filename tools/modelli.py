@@ -3,6 +3,7 @@
 import hashlib, json, os, shutil, subprocess, sys, wave, zipfile
 import numpy as np
 from motore import ROOT, PACK, NS, GRIGIO, face_corners, bake, save_item, save_bbmodel
+import hud
 import suono
 from auto import Car, wheel
 from moto import bike, fork
@@ -132,6 +133,9 @@ ALTRI = [
    rim="b4b6ba", flare=.6, exhaust="rect", fins=False), "automedica")),
 ]
 CARS += FORZE_AUTO + ALTRI
+
+# marce vere dei mezzi, con un massimo di 6 (RS3 7, F-150 10... diventano 6)
+MARCE = dict(panda=5, polizia_panda=5, carabinieri_panda=5, finanza_panda=5, crf450=5)
 
 # km/h massimi (mai oltre 200) e secondi per arrivare da 0 a 100
 PRESTAZIONI = dict(
@@ -271,6 +275,7 @@ def main(only=()):
                 f"    moto: {str(moto).lower()}", f"    velocita: {kmh}", f"    scatto: {scatto}",
                 f"    sirena: {str(bool(s.get('sirena'))).lower()}",
                 f"    suono: {suono.motore_di(vid)}",
+                f"    marce: {MARCE.get(vid, 6)}",
                 f"    colore: \"{'' if s.get('forza') else s['color']}\"",
                 f"    sterzo: {34 if moto else 32}", f"    pivot: {(R+2)/16:.4f}", f"    raggio-ruota: {R/16:.4f}",
                 f"    sedile: [{seat[0]/16:.4f}, {seat[1]/16:.4f}, {seat[2]/16:.4f}]",
@@ -281,6 +286,7 @@ def main(only=()):
     json.dump({"pack": {"description": "Veicoli - @Adryh01", "pack_format": 75, "min_format": 75, "max_format": 75}},
               open(f"{PACK}/pack.mcmeta", "w"), indent=1)
     suoni([v for v, *_ in CARS + BIKES])
+    hud.genera()
     zp = f"{ROOT}/Veicoli-ResourcePack.zip"
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         for d, _, fs in os.walk(PACK):
