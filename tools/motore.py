@@ -251,22 +251,50 @@ def bake(model, size=256):
     return img, parts
 
 
-def save_item(name, img, parts):
+GRIGIO = "ececec"                # vernice "neutra": in gioco viene moltiplicata per il colore scelto
+
+
+def tinta_di(hex_):
+    """colore da mandare al gioco perche' sul grigio neutro risulti hex_."""
+    return [min(255, round(c*255/rgb(GRIGIO)[0])) for c in rgb(hex_)]
+
+
+def save_item(name, img, parts, vernice=None):
+    """vernice = (immagine con carrozzeria grigia, immagine con carrozzeria di prova, colore di fabbrica)."""
     base = os.path.join(PACK, "assets", NS)
     for sub in ("textures/item", "models/item", "items"):
         os.makedirs(os.path.join(base, sub), exist_ok=True)
     s = 16/img.shape[0]
     els = []
-    for p in parts:
+    mask_ = None
+    if vernice:
+        grigia, prova, fabbrica = vernice
+        mask_ = (grigia != prova).any(axis=2) & (grigia[..., 3] > 0)     # pixel che sono carrozzeria
+        tinta = grigia.copy(); tinta[~mask_] = 0
+        img = grigia.copy(); img[mask_] = 0
+
+    def elemento(p, tex, tinto):
         u0, v0, u1, v1 = [v*s for v in p["px"]]
         rx, ry, rz = p["rot"]
-        els.append({"from": p["from"], "to": p["to"], "rotation": {"origin": p["origin"], "x": rx, "y": ry, "z": rz},
-                    "faces": {"south": {"uv": [u0, v0, u1, v1], "texture": "#t"},
-                              "north": {"uv": [u1, v0, u0, v1], "texture": "#t"}}})
+        facce = {"south": {"uv": [u0, v0, u1, v1], "texture": tex}, "north": {"uv": [u1, v0, u0, v1], "texture": tex}}
+        if tinto:
+            for f in facce.values(): f["tintindex"] = 0
+        return {"from": p["from"], "to": p["to"], "rotation": {"origin": p["origin"], "x": rx, "y": ry, "z": rz}, "faces": facce}
+
+    for p in parts:
+        x0, y0, x1, y1 = p["px"]
+        if img[y0:y1, x0:x1, 3].any(): els.append(elemento(p, "#t", False))
+        if mask_ is not None and mask_[y0:y1, x0:x1].any(): els.append(elemento(p, "#p", True))
     Image.fromarray(img).save(f"{base}/textures/item/{name}.png")
-    json.dump({"textures": {"t": f"{NS}:item/{name}", "particle": f"{NS}:item/{name}"}, "elements": els},
-              open(f"{base}/models/item/{name}.json", "w"), separators=(",", ":"))
-    json.dump({"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}}, open(f"{base}/items/{name}.json", "w"))
+    tex = {"t": f"{NS}:item/{name}", "particle": f"{NS}:item/{name}"}
+    item = {"type": "minecraft:model", "model": f"{NS}:item/{name}"}
+    if mask_ is not None:
+        Image.fromarray(tinta).save(f"{base}/textures/item/{name}_vernice.png")
+        tex["p"] = f"{NS}:item/{name}_vernice"
+        r, g, b = tinta_di(fabbrica)
+        item["tints"] = [{"type": "minecraft:custom_model_data", "index": 0, "default": (r << 16) | (g << 8) | b}]
+    json.dump({"textures": tex, "elements": els}, open(f"{base}/models/item/{name}.json", "w"), separators=(",", ":"))
+    json.dump({"model": item}, open(f"{base}/items/{name}.json", "w"))
 
 
 def save_bbmodel(path, name, body, wheel, wheels, pivot, R):

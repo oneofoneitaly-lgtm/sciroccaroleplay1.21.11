@@ -2,7 +2,8 @@
 `python3 modelli.py rs3 m4` rigenera solo quelli (per provare le modifiche)."""
 import hashlib, json, os, shutil, subprocess, sys, wave, zipfile
 import numpy as np
-from motore import ROOT, PACK, NS, face_corners, bake, save_item, save_bbmodel
+from motore import ROOT, PACK, NS, GRIGIO, face_corners, bake, save_item, save_bbmodel
+import suono
 from auto import Car, wheel
 from moto import bike, fork
 
@@ -208,6 +209,11 @@ def extras(car):
             m.box(sg*(x-1.3), sg*(x+1.3), y+.2, y+1.8, n-6.5, n-3.5, flat("orange"))
 
 
+def ricolora(spec, nuovo):
+    """stessa scheda con la carrozzeria (e tutto cio' che ha lo stesso colore) cambiata."""
+    return {k: (nuovo if v == spec["color"] else v) for k, v in spec.items()}
+
+
 def main(only=()):
     if not only:
         shutil.rmtree(PACK, ignore_errors=True)
@@ -235,14 +241,20 @@ def main(only=()):
             save_item("ruota_"+vid, *w)
             if moto:
                 body = bake(bike(s), 256); f = bake(fork(s), 128)
-                save_item(vid, *body); save_item("forcella_"+vid, *f)
+                for nome_, fn, lato, orig in ((vid, bike, 256, body), ("forcella_"+vid, fork, 128, f)):
+                    g, p = (bake(fn(ricolora(s, c)), lato)[0] for c in (GRIGIO, "ff00ff"))
+                    save_item(nome_, orig[0], orig[1], vernice=(g, p, s["color"]))
                 # nel file Blockbench la forcella sta davanti, sopra la ruota
                 merged = merge(body, f, R+2, (0, R, -s["fa"]))
                 save_bbmodel(f"{bb}/{vid}.bbmodel", vid, merged, w, pos, R+2, R)
             else:
                 car, m, _ = build_car(vid, spec)
                 body = bake(m, 512)
-                save_item(vid, *body)
+                if s.get("forza"):
+                    save_item(vid, *body)
+                else:                                               # civili: carrozzeria ricolorabile
+                    g, p = (bake(build_car(vid, ricolora(spec, c))[1], 512)[0] for c in (GRIGIO, "ff00ff"))
+                    save_item(vid, *body, vernice=(g, p, s["color"]))
                 if s.get("sirena"):
                     for stato in ("off", "a", "b"):
                         save_item(f"sirena_{vid}_{stato}", *bake(lampeggianti(car, stato), 128))
@@ -258,6 +270,8 @@ def main(only=()):
         yml += [f"  {vid}:", f"    nome: \"{nome}\"", f"    categoria: {cat}", f"    prezzo: {prezzo}",
                 f"    moto: {str(moto).lower()}", f"    velocita: {kmh}", f"    scatto: {scatto}",
                 f"    sirena: {str(bool(s.get('sirena'))).lower()}",
+                f"    suono: {suono.motore_di(vid)}",
+                f"    colore: \"{'' if s.get('forza') else s['color']}\"",
                 f"    sterzo: {34 if moto else 32}", f"    pivot: {(R+2)/16:.4f}", f"    raggio-ruota: {R/16:.4f}",
                 f"    sedile: [{seat[0]/16:.4f}, {seat[1]/16:.4f}, {seat[2]/16:.4f}]",
                 f"    lunghezza: {L/16:.3f}", f"    larghezza: {Wd/16:.3f}", f"    altezza: {H/16:.3f}", "    ruote:"] + [f"      - {x}" for x in wh]
@@ -266,7 +280,7 @@ def main(only=()):
     open(f"{ROOT}/plugin/src/main/resources/veicoli.yml", "w").write("\n".join(yml) + "\n")
     json.dump({"pack": {"description": "Veicoli - @Adryh01", "pack_format": 75, "min_format": 75, "max_format": 75}},
               open(f"{PACK}/pack.mcmeta", "w"), indent=1)
-    suoni()
+    suoni([v for v, *_ in CARS + BIKES])
     zp = f"{ROOT}/Veicoli-ResourcePack.zip"
     with zipfile.ZipFile(zp, "w", zipfile.ZIP_DEFLATED) as z:
         for d, _, fs in os.walk(PACK):
@@ -282,7 +296,7 @@ def main(only=()):
     print("\npack ok, sha1", sha)
 
 
-def suoni():
+def suoni(ids):
     """sirene a due toni (polizia) e tre toni (ambulanza), 2,4 secondi, mono cosi' si sentono nel punto giusto."""
     d = os.path.join(PACK, "assets", NS, "sounds", "sirena")
     os.makedirs(d, exist_ok=True)
@@ -299,7 +313,9 @@ def suoni():
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "3",
                         "-fflags", "+bitexact", "-flags:a", "+bitexact", os.path.join(d, nome+".ogg")], check=True)
         os.remove(wav)
-    json.dump({f"sirena.{n}": {"sounds": [f"{NS}:sirena/{n}"]} for n in ("polizia", "ambulanza")},
+    voci = {f"sirena.{n}": {"sounds": [f"{NS}:sirena/{n}"]} for n in ("polizia", "ambulanza")}
+    voci.update(suono.genera(ids))
+    json.dump(voci,
               open(os.path.join(PACK, "assets", NS, "sounds.json"), "w"), indent=1)
 
 

@@ -130,3 +130,18 @@ I file `.bbmodel` per Blockbench sono in `blockbench/`. Ogni auto ha circa 800 e
 ## Posti passeggeri
 
 La Classe V ha 6 posti veri (guidatore + 5). Chi ha le chiavi sale al volante cliccando il van; gli altri cliccando salgono come passeggeri. SHIFT per scendere.
+
+## Colori (meccanico)
+
+`/veicolo colore` vicino al veicolo (o seduto sopra) apre il menu con 10 colori: quello di fabbrica più 9.
+Serve il permesso `veicoli.meccanico` (di base solo op). Con LuckPerms: `/lp group meccanico permission set veicoli.meccanico true`.
+La lista si cambia in `config.yml` (`colori`, o `colori-veicolo.<id>` per un singolo mezzo).
+Il colore resta salvato anche quando il veicolo viene ritirato nelle chiavi.
+Le livree di Polizia, Carabinieri, Finanza, Esercito e soccorso non si verniciano.
+
+## Suoni
+
+Ogni veicolo ha un suo motore (le auto delle forze dell'ordine condividono quello del modello): minimo,
+marcia, accelerata con cambi di marcia, passaggio vicino ai giocatori e sgommata.
+Sono suoni sintetizzati sul tipo di motore reale (cilindri, turbo, diesel, due tempi), non registrazioni.
+Stanno nel resource pack: dopo l'aggiornamento va ricaricato. Anteprima: `anteprime/suoni_veicoli.mp4`.

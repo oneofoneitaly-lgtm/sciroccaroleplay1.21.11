@@ -48,12 +48,17 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     private final Map<UUID, Veicolo> veicoli = new LinkedHashMap<>();
     private File archivio;
     private int ticks;
+    private NamespacedKey chiaveColore;
+    private Meccanico meccanico;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         chiaveVeicolo = new NamespacedKey(this, "veicolo");
         chiaveTipo = new NamespacedKey(this, "tipo");
+        chiaveColore = new NamespacedKey(this, "colore");
+        meccanico = new Meccanico(this);
+        getServer().getPluginManager().registerEvents(meccanico, this);
         caricaTipi();
         archivio = new File(getDataFolder(), "parcheggiati.yml");
         carica();
@@ -101,13 +106,15 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             Tipo t = tipi.get(c.getString("tipo"));
             if (t == null) continue;
             UUID id = UUID.fromString(k);
-            veicoli.put(id, new Veicolo(this, id, t, UUID.fromString(c.getString("proprietario")),
+            Veicolo v = new Veicolo(this, id, t, UUID.fromString(c.getString("proprietario")),
                     c.getString("mondo"), c.getDouble("x"), c.getDouble("y"), c.getDouble("z"),
-                    (float) c.getDouble("yaw")));
+                    (float) c.getDouble("yaw"));
+            v.colore = c.getString("colore");
+            veicoli.put(id, v);
         }
     }
 
-    private void salva() {
+    void salva() {
         YamlConfiguration y = new YamlConfiguration();
         for (Veicolo v : veicoli.values()) {
             String k = v.id + ".";
@@ -118,6 +125,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             y.set(k + "y", v.y);
             y.set(k + "z", v.z);
             y.set(k + "yaw", v.fisica.yaw);
+            y.set(k + "colore", v.colore);
         }
         try {
             y.save(archivio);
@@ -128,9 +136,10 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
 
     // ------------------------------------------------------------------ creazione
 
-    private void piazza(Tipo t, UUID proprietario, Location l, float yaw) {
+    private void piazza(Tipo t, UUID proprietario, Location l, float yaw, String colore) {
         UUID id = UUID.randomUUID();
         Veicolo v = new Veicolo(this, id, t, proprietario, l.getWorld().getName(), l.getX(), l.getY(), l.getZ(), yaw);
+        v.colore = colore;
         veicoli.put(id, v);
         v.spawn();
         salva();
@@ -142,15 +151,40 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         salva();
     }
 
-    private ItemStack chiave(Tipo t) {
+    private ItemStack chiave(Tipo t, String colore) {
         ItemStack item = new ItemStack(Material.TRIPWIRE_HOOK);
         ItemMeta m = item.getItemMeta();
         m.displayName(Component.text("Chiavi: " + t.nome(), NamedTextColor.GOLD)
                 .decoration(TextDecoration.ITALIC, false));
         m.lore(List.of(Component.text("Click destro su un blocco per piazzare", NamedTextColor.GRAY)));
         m.getPersistentDataContainer().set(chiaveTipo, PersistentDataType.STRING, t.id());
+        if (colore != null) m.getPersistentDataContainer().set(chiaveColore, PersistentDataType.STRING, colore);
         item.setItemMeta(m);
         return item;
+    }
+
+    Veicolo veicolo(UUID id) {
+        return veicoli.get(id);
+    }
+
+    boolean vicino(Player p, Veicolo v, double raggio) {
+        if (!v.mondo.equals(p.getWorld().getName())) return false;
+        double dx = v.x - p.getLocation().getX(), dz = v.z - p.getLocation().getZ();
+        return dx * dx + dz * dz <= raggio * raggio;
+    }
+
+    private Veicolo piuVicino(Player p, double raggio) {
+        Veicolo vicino = null;
+        double best = raggio * raggio;
+        for (Veicolo v : veicoli.values()) {
+            if (!v.mondo.equals(p.getWorld().getName())) continue;
+            double dx = v.x - p.getLocation().getX(), dz = v.z - p.getLocation().getZ();
+            if (dx * dx + dz * dz < best) {
+                best = dx * dx + dz * dz;
+                vicino = v;
+            }
+        }
+        return vicino;
     }
 
     private Veicolo daEntita(Entity e) {
@@ -175,7 +209,8 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         Tipo t = tipi.get(id);
         if (t == null) return;
         Location l = e.getClickedBlock().getRelative(e.getBlockFace()).getLocation().add(0.5, 0, 0.5);
-        piazza(t, e.getPlayer().getUniqueId(), l, e.getPlayer().getLocation().getYaw());
+        piazza(t, e.getPlayer().getUniqueId(), l, e.getPlayer().getLocation().getYaw(),
+                item.getItemMeta().getPersistentDataContainer().get(chiaveColore, PersistentDataType.STRING));
         item.setAmount(item.getAmount() - 1);
     }
 
@@ -207,8 +242,9 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             return;
         }
         Tipo t = v.tipo;
+        String colore = v.colore;
         rimuovi(v);
-        p.getInventory().addItem(chiave(t)).values()
+        p.getInventory().addItem(chiave(t, colore)).values()
                 .forEach(i -> p.getWorld().dropItemNaturally(p.getLocation(), i));
     }
 
@@ -278,6 +314,16 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             else s.sendMessage(Component.text("Devi guidare un mezzo con la sirena.", NamedTextColor.RED));
             return true;
         }
+        if (sub.equals("colore") && s instanceof Player p) {
+            if (!p.hasPermission("veicoli.meccanico")) {
+                p.sendMessage(Component.text("Solo il meccanico puo' verniciare.", NamedTextColor.RED));
+                return true;
+            }
+            Veicolo v = p.getVehicle() != null ? daEntita(p.getVehicle()) : piuVicino(p, 5);
+            if (v != null) meccanico.apri(p, v);
+            else p.sendMessage(Component.text("Avvicinati al veicolo da verniciare.", NamedTextColor.RED));
+            return true;
+        }
         if (!s.hasPermission("veicoli.admin")) {
             s.sendMessage(Component.text("Non hai il permesso.", NamedTextColor.RED));
             return true;
@@ -286,25 +332,16 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             float yaw = p.getLocation().getYaw();
             double r = Math.toRadians(yaw);
             Location l = p.getLocation().add(-Math.sin(r) * 4, 0, Math.cos(r) * 4);
-            piazza(tipi.get(a[1]), p.getUniqueId(), l, yaw + 90);
+            piazza(tipi.get(a[1]), p.getUniqueId(), l, yaw + 90, null);
         } else if (sub.equals("dai") && a.length == 3 && getServer().getPlayerExact(a[1]) != null
                 && tipi.containsKey(a[2])) {
-            getServer().getPlayerExact(a[1]).getInventory().addItem(chiave(tipi.get(a[2])));
+            getServer().getPlayerExact(a[1]).getInventory().addItem(chiave(tipi.get(a[2]), null));
         } else if (sub.equals("rimuovi") && s instanceof Player p) {
-            Veicolo vicino = null;
-            double best = 36;
-            for (Veicolo v : veicoli.values()) {
-                if (!v.mondo.equals(p.getWorld().getName())) continue;
-                double dx = v.x - p.getLocation().getX(), dz = v.z - p.getLocation().getZ();
-                if (dx * dx + dz * dz < best) {
-                    best = dx * dx + dz * dz;
-                    vicino = v;
-                }
-            }
+            Veicolo vicino = piuVicino(p, 6);
             if (vicino != null) rimuovi(vicino);
             else s.sendMessage(Component.text("Nessun veicolo vicino.", NamedTextColor.RED));
         } else {
-            s.sendMessage(Component.text("/veicolo lista | sirena | spawn <tipo> | dai <player> <tipo> | rimuovi",
+            s.sendMessage(Component.text("/veicolo lista | sirena | colore | spawn <tipo> | dai <player> <tipo> | rimuovi",
                     NamedTextColor.GRAY));
         }
         return true;
@@ -313,7 +350,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
         List<String> out = new ArrayList<>();
-        if (a.length == 1) out.addAll(List.of("lista", "sirena", "spawn", "dai", "rimuovi"));
+        if (a.length == 1) out.addAll(List.of("lista", "sirena", "colore", "spawn", "dai", "rimuovi"));
         else if (a.length == 2 && a[0].equalsIgnoreCase("spawn")) out.addAll(tipi.keySet());
         else if (a.length == 2 && a[0].equalsIgnoreCase("dai")) {
             getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));

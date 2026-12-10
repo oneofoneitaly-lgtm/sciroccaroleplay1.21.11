@@ -11,3 +11,6 @@ commands:
 permissions:
   veicoli.admin:
     default: op
+  veicoli.meccanico:
+    description: Puo' verniciare i veicoli con /veicolo colore
+    default: op

@@ -8,14 +8,14 @@ CFG = yaml.safe_load(open(f"{ROOT}/plugin/src/main/resources/veicoli.yml"))["vei
 OUT = f"{ROOT}/anteprime"
 LAMPEGGIO = ["a"]
 
-def vehicle(vid, x=0, z=0, yaw=0, pitch=0, roll=0, steer=0, spin=0, y=0):
+def vehicle(vid, x=0, z=0, yaw=0, pitch=0, roll=0, steer=0, spin=0, y=0, colore=None):
     c = CFG[vid]; base = np.array([x,y,z], float)
     Y = Ry(-yaw)
-    quads = instance(vid, Y @ Rx(-pitch) @ Rz(roll), base + np.array([0, c["pivot"], 0]))
+    quads = instance(vid, Y @ Rx(-pitch) @ Rz(roll), base + np.array([0, c["pivot"], 0]), colore)
     if c["moto"]:
         piv = np.array([0, c["pivot"], 0]); Rb = Y @ Rx(-pitch) @ Rz(roll)
         axle = np.array([0, c["pivot"], c["ruote"][0][2]])
-        quads += instance("forcella_" + vid, Rb @ Ry(-steer), base + piv + Rb @ (axle - piv))
+        quads += instance("forcella_" + vid, Rb @ Ry(-steer), base + piv + Rb @ (axle - piv), colore)
     if c.get("sirena"):
         quads += instance(f"sirena_{vid}_{LAMPEGGIO[0]}", Y @ Rx(-pitch) @ Rz(roll), base + np.array([0, c["pivot"], 0]))
     for u, yy, f, front in c["ruote"]:
@@ -53,10 +53,10 @@ def shadow(vid, x=0, z=0, yaw=0):
         img[:] = (img*(1-a[...,None]*.7)).astype(np.uint8)
     return g
 
-def shot(vid, yaw, pitch, w=640, h=400, scale=None, driver_on=False):
+def shot(vid, yaw, pitch, w=640, h=400, scale=None, driver_on=False, colore=None):
     c = CFG[vid]; L = c["lunghezza"]; H = c["altezza"]
     cam = Cam(w, h, yaw, pitch, scale or min(w/(L*1.16 if not c["moto"] else L*1.35), h/(H*1.75)), (0, H*.47, 0))
-    q = vehicle(vid) + (driver(vid) if driver_on else [])
+    q = vehicle(vid, colore=colore) + (driver(vid) if driver_on else [])
     if driver_on == "tutti":
         for posto in c.get("passeggeri", []): q += driver(vid, posto=posto)
     return render(cam, q, ground=shadow(vid))

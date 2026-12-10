@@ -21,3 +21,8 @@ Render dei modelli (non screenshot dal gioco).
 ![Van](anteprime/11_van.png)
 ![Classe V a 6 posti](anteprime/12_classev_posti.png)
 ![Fiat Panda](anteprime/13_panda.png)
+![Colori](anteprime/14_colori_1.png)
+![Colori](anteprime/14_colori_2.png)
+![Colori](anteprime/14_colori_3.png)
+
+[Anteprima suoni (video)](anteprime/suoni_veicoli.mp4)

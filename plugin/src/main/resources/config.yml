@@ -4,8 +4,24 @@ solo-proprietario: true
 # Se carichi Veicoli-ResourcePack.zip su un link diretto, mettilo qui e verra' inviato all'ingresso
 resource-pack:
   url: "https://raw.githubusercontent.com/oneofoneitaly-lgtm/sciroccaroleplay1.21.11/main/Veicoli-ResourcePack.zip"
-  sha1: "7e415eb7f405e3ee8ed6963b000311c7d2cef454"
+  sha1: "2ad1754c247218843725b1ae0591b7e0928ff1be"
   obbligatorio: false
+
+# --- colori del meccanico (/veicolo colore, permesso veicoli.meccanico). Massimo 10 per veicolo.
+# Ogni veicolo ha il suo colore di fabbrica + questi. Formato "Nome:RRGGBB".
+colori:
+  - "Nero:141416"
+  - "Bianco:f2f2f0"
+  - "Argento:b4b7bd"
+  - "Grigio opaco:4a4d54"
+  - "Rosso:c4161c"
+  - "Blu:1b4fb5"
+  - "Verde:2f7d32"
+  - "Giallo:f2c200"
+  - "Arancione:e8660c"
+# Per dare a un veicolo la sua lista (sostituisce quella sopra):
+# colori-veicolo:
+#   rs3: ["Verde Kyalami:4c7a34", "Nero:141416"]
 
 # --- prestazioni: velocita in km/h (massimo 200) e secondi da 0 a 100. Modificale e riavvia.
 prestazioni:

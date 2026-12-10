@@ -22,6 +22,7 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Transformation;
@@ -51,6 +52,9 @@ public final class Veicolo {
     private Interaction cliccabile;
     private final ArmorStand[] posti;
     private double vy, pendenza;
+    /** carrozzeria scelta dal meccanico (RRGGBB), null = di fabbrica. */
+    String colore;
+    private final Motore motore = new Motore(this);
     private int eta;
 
     Veicolo(VeicoliPlugin plugin, UUID id, Tipo tipo, UUID proprietario, String mondo,
@@ -137,6 +141,15 @@ public final class Veicolo {
         return false;
     }
 
+    /** Guidatore o passeggero di questo veicolo. */
+    boolean aBordo(Player p) {
+        Entity sedile = p.getVehicle();
+        if (sedile == null) return false;
+        if (sedile.equals(base)) return true;
+        for (ArmorStand a : posti) if (sedile.equals(a)) return true;
+        return false;
+    }
+
     /** -1 = scende a sinistra, +1 = a destra. */
     double latoDi(Entity seggiolino) {
         for (int i = 0; i < posti.length; i++) {
@@ -190,7 +203,7 @@ public final class Veicolo {
         d.setPitch(0);
         ItemDisplay display = l.getWorld().spawn(d, ItemDisplay.class, i -> {
             prepara(i);
-            i.setItemStack(oggetto(modello));
+            i.setItemStack(oggetto(modello, tinta(modello)));
             i.setBillboard(Display.Billboard.FIXED);
             i.setViewRange(2f);
         });
@@ -198,10 +211,26 @@ public final class Veicolo {
         return display;
     }
 
-    private static ItemStack oggetto(String modello) {
+    /** Solo scocca e forcella hanno la vernice. */
+    private String tinta(String modello) {
+        return modello.equals(tipo.id()) || modello.equals("forcella_" + tipo.id()) ? colore : null;
+    }
+
+    void vernicia(String nuovo) {
+        colore = nuovo;
+        if (corpo != null) corpo.setItemStack(oggetto(tipo.id(), colore));
+        if (forcella != null) forcella.setItemStack(oggetto("forcella_" + tipo.id(), colore));
+    }
+
+    private static ItemStack oggetto(String modello, String vernice) {
         ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         meta.setItemModel(new NamespacedKey("veicoli", modello));
+        if (vernice != null) {
+            CustomModelDataComponent dati = meta.getCustomModelDataComponent();
+            dati.setColors(List.of(Colore.tinta(vernice)));
+            meta.setCustomModelDataComponent(dati);
+        }
         item.setItemMeta(meta);
         return item;
     }
@@ -211,13 +240,13 @@ public final class Veicolo {
     void commutaSirena() {
         sirena = !sirena;
         lampo = 0;
-        if (!sirena && barra != null) barra.setItemStack(oggetto("sirena_" + tipo.id() + "_off"));
+        if (!sirena && barra != null) barra.setItemStack(oggetto("sirena_" + tipo.id() + "_off", null));
     }
 
     private void tickSirena() {
         if (!sirena || barra == null) return;
         if (lampo % 4 == 0) {
-            barra.setItemStack(oggetto("sirena_" + tipo.id() + (lampo % 8 == 0 ? "_a" : "_b")));
+            barra.setItemStack(oggetto("sirena_" + tipo.id() + (lampo % 8 == 0 ? "_a" : "_b"), null));
         }
         if (lampo % 48 == 0) {
             String suono = tipo.categoria().equals("soccorso") ? "veicoli:sirena.ambulanza" : "veicoli:sirena.polizia";
@@ -332,7 +361,7 @@ public final class Veicolo {
 
         aggiornaModelli();
         effetti(p);
-
+        motore.tick(base, p, in != null && (in.isForward() || in.isBackward()), eta);
     }
 
     /** Terreno sotto il centro dell'auto e sotto le ruote: {altezza, davanti, dietro}. */
@@ -464,7 +493,6 @@ public final class Veicolo {
 
     private void effetti(Player p) {
         World w = world();
-        double v = Math.abs(fisica.speed);
         if (fisica.drifting || fisica.burnout) {
             for (Tipo.Ruota r : tipo.ruote()) {
                 if (r.anteriore()) continue;
@@ -473,10 +501,8 @@ public final class Veicolo {
                         0, 0.03, 0, 1);
                 w.spawnParticle(Particle.CLOUD, x + o[0], y + 0.1, z + o[1], 3, 0.1, 0.05, 0.1, 0.01);
             }
-            if (eta % 3 == 0) w.playSound(base.getLocation(), Sound.BLOCK_GRINDSTONE_USE, 0.5f, 1.7f);
         }
         if (p != null && eta % 4 == 0) {
-            w.playSound(base.getLocation(), Sound.ENTITY_MINECART_RIDING, 0.12f, (float) (0.6 + v));
             p.sendActionBar(Component.text((int) Math.round(Math.hypot(fisica.vx, fisica.vz) / Fisica.KMH) + " km/h", NamedTextColor.WHITE)
                     .append(Component.text(sirena ? "  SIRENA" : "", NamedTextColor.AQUA))
                     .append(Component.text(fisica.drifting ? "  DERAPATA" : "", NamedTextColor.RED)));

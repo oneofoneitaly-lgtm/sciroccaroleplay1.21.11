@@ -186,16 +186,14 @@ def vclasse(car, P, wn, ny, yl):
         car.m.poly([(r*math.cos(i*math.pi/8), cy + r*math.sin(i*math.pi/8), car.nose+dz) for i in range(16)], paint)
     def faro(p, n, e):
         u, y = abs(p[0]), p[1]
-        if edge_dist(p, e) < .4: return px(col("black"), 1.0)
-        led = top - .9 - max(0, u-(wn-3.0))*.35
-        if y > led: return px(col("lamp"), 1.15)
-        for c in (gw+2.9, wn-2.9):
-            r = math.hypot(u-c, y-(top-2.3))
-            if r < .85: return px(col("lamp"), 1.0)
-            if r < 1.35: return px(col("silver"), 1.0)
+        if edge_dist(p, e) < .35: return px(col("black"), 1.0)
+        if y > top-1.25: return px(col("lamp"), 1.15)
+        for c in (gw+2.4, wn-2.9):
+            r = math.hypot(u-c, y-(top-2.2))
+            if r < .8: return px(col("lamp"), 1.0)
+            if r < 1.25: return px(col("silver"), 1.0)
         return px(col("gloss"), 1.2)
-    _both(car, [(gw+.9, top-.1), (wn-.4, top+.3), (wn-.2, top-2.0), (wn-1.8, top-3.5), (gw+1.6, top-3.1)], faro, dz=.8)
-    _both(car, [(gw+.8, top+.15), (wn-.6, top+.55), (wn-.6, top+1.05), (gw+.8, top+.65)], flat("chrome", rim=False), dz=.9)
+    _both(car, [(gw-.2, top-.35), (wn-1.5, top-.35), (wn-1.4, top-2.2), (wn-2.4, top-3.2), (gw+.4, top-3.2)], faro, dz=.2)
     # presa centrale bassa, prese laterali a L e lama cromata
     _poly(car, [(-gw*.95, bot-1.3), (gw*.95, bot-1.3), (gw*.8, yl+1.2), (-gw*.8, yl+1.2)], _mesh(), dz=.5, frame="gloss", fw=.5)
     _both(car, [(wn-4.6, bot+.4), (wn-.6, bot+.9), (wn-1.0, yl+.9), (gw+.4, yl+.9), (gw+.9, yl+2.8), (wn-4.0, yl+3.0)], _mesh(), dz=.6, frame="gloss", fw=.6)

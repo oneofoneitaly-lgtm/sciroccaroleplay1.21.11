@@ -13,22 +13,30 @@ SHADE = {"up":1.0, "down":.55, "north":.84, "south":.84, "east":.68, "west":.68}
 LIGHT = np.array([.35, .85, .4]); LIGHT = LIGHT/np.linalg.norm(LIGHT)
 
 @functools.lru_cache(None)
-def load(name):
+def load(name, colore=None):
     """quad in blocchi, relativi al centro del modello, gia' ruotati di 180 e scalati x2 (come in gioco)."""
     j = json.load(open(f"{PACK}/assets/{NS}/models/item/{name}.json"))
     tex = np.array(Image.open(f"{PACK}/assets/{NS}/textures/item/{name}.png").convert("RGBA"))
     n = tex.shape[0]; quads = []
+    vern = None
+    if "p" in j["textures"]:                                          # carrozzeria tinta come in gioco
+        vern = np.array(Image.open(f"{PACK}/assets/{NS}/textures/item/{name}_vernice.png").convert("RGBA")).astype(float)
+        if colore is None:
+            d = json.load(open(f"{PACK}/assets/{NS}/items/{name}.json"))["model"]["tints"][0]["default"]
+            colore = ((d >> 16) & 255, (d >> 8) & 255, d & 255)
+        vern[..., :3] *= np.array(colore)/255
+        vern = vern.round().astype(np.uint8)
     F = Ry(math.pi)
     for e in j["elements"]:
         r = e["rotation"]; o = np.array(r["origin"])
         M = Rz(math.radians(r["z"])) @ Ry(math.radians(r["y"])) @ Rx(math.radians(r["x"]))
         pts = [F@((o + M@(np.array(p,float)-o) - 8)/16)*2 for p in face_corners("south", e["from"], e["to"])]
         u0,v0,u1,v1 = [v*n/16 for v in e["faces"]["south"]["uv"]]
-        quads.append((pts, (u0,v0,u1,v1), None, tex))
+        quads.append((pts, (u0,v0,u1,v1), None, vern if e["faces"]["south"]["texture"] == "#p" else tex))
     return quads
 
-def instance(name, R, t):
-    return [([R@p + t for p in pts], uv, sh, tex) for pts, uv, sh, tex in load(name)]
+def instance(name, R, t, colore=None):
+    return [([R@p + t for p in pts], uv, sh, tex) for pts, uv, sh, tex in load(name, colore)]
 
 def solid(a, b, color, R=np.eye(3), t=np.zeros(3)):
     tex = np.zeros((1,1,4), np.uint8); tex[0,0] = (*color, 255)
