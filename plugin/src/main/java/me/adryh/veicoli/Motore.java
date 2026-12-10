@@ -11,23 +11,30 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Voce e cambio del veicolo: marce legate alla velocita', minimo, tiro, sgommata e passaggio vicino. */
+/** Voce e cambio del veicolo: marce legate alla velocita', giri che salgono con inerzia, sgommata e passaggio. */
 final class Motore {
     /** Frazione della velocita' massima a cui finisce ogni marcia. */
     private static final double[][] LIMITI = {
-            {0.20, 0.38, 0.57, 0.78, 1.0},
-            {0.17, 0.30, 0.45, 0.62, 0.80, 1.0},
+            {0.30, 0.52, 0.70, 0.86, 1.0},
+            {0.28, 0.46, 0.62, 0.76, 0.89, 1.0},
     };
+    /** Una marcia dura almeno questi tick: niente raffiche di cambi in partenza. */
+    private static final int DURATA_MARCIA = 30;
 
     private final Veicolo v;
-    private String stato = "";
-    private int prossimo, ultimoCambio;
-    private double velPrima;
+    /** Quanti campioni di giri ha ogni motore (giri0 = minimo) e il rapporto fra uno e il successivo. */
+    private static final int LIVELLI = 8;
+    private static final double RAPPORTO = 1.27;
+
+    private int prossimo, prossimaSgommata;
+    private double suonati;        // giri "sentiti" 0..1: inseguono quelli veri senza salti
+    private double gasMotore;      // 0..1, quanto e' aperto il gas
     private final Set<UUID> vicini = new HashSet<>();
     private final Map<UUID, Integer> ultimoPassaggio = new HashMap<>();
 
     private int marcia;            // 0 = prima
-    private boolean retro, folle = true, cambiata;
+    private boolean retro, folle = true;
+    private int attesa;            // tick prima di poter salire ancora di marcia
     private double giri;           // 0..1
 
     Motore(Veicolo v) {
@@ -47,14 +54,14 @@ final class Motore {
     void tick(Entity sorgente, Player guidatore, boolean gas, boolean acceso, int eta) {
         double vel = Math.abs(v.fisica.speed);
         double max = v.tipo.kmh() * Fisica.KMH;
-        boolean accelera = gas && (vel > velPrima + 0.001 || vel < 0.05);
-        velPrima = vel;
         cambio(vel, max, gas);
-        if (guidatore != null && acceso) loop(sorgente, vel, gas, accelera, eta);
-        else {
-            stato = "";
-            giri = 0;
-        }
+        // il gas si apre in un paio di secondi, i giri non saltano mai: salgono e scendono a rampa
+        gasMotore = Fisica.clamp(gasMotore + (gas ? 0.035 : -0.07), 0, 1);
+        double meta = gas ? Math.min(giri, 0.2 + 0.8 * gasMotore) : giri * 0.75;
+        if (v.fisica.burnout) meta = 0.95 * gasMotore;
+        suonati += Fisica.clamp(meta - suonati, -0.04, 0.022);
+        if (guidatore != null && acceso) loop(sorgente, eta);
+        else suonati = gasMotore = 0;
         if (vel / Fisica.KMH > 35) passaggio(sorgente, vel, max, eta);
         else vicini.clear();
     }
@@ -62,48 +69,39 @@ final class Motore {
     private void cambio(double vel, double max, boolean gas) {
         double[] lim = LIMITI[v.tipo.marce() <= 5 ? 0 : 1];
         double f = Math.min(1, vel / max);
-        int prima = marcia;
         folle = vel < 0.02 && !gas;
         retro = v.fisica.speed < -0.02;
         if (retro || folle) {
             marcia = 0;
-            giri = folle ? 0.12 : Math.min(1, 0.25 + vel / 0.45 * 0.6);
+            giri = folle ? 0 : Math.min(0.6, 0.15 + vel);
         } else {
-            while (marcia < lim.length - 1 && f > lim[marcia]) marcia++;
-            while (marcia > 0 && f < lim[marcia - 1] - 0.03) marcia--;      // isteresi: niente sfarfallio
-            giri = v.fisica.burnout ? 0.95 : Math.max(0.2, Math.min(1, f / lim[marcia]));
+            if (attesa > 0) attesa--;
+            if (attesa == 0 && marcia < lim.length - 1 && f > lim[marcia]) {   // una marcia alla volta
+                marcia++;
+                attesa = DURATA_MARCIA;
+            }
+            while (marcia > 0 && f < lim[marcia - 1] - 0.06) marcia--;      // isteresi: niente sfarfallio
+            // dentro la marcia i giri vanno dal punto di innesto fino quasi al limite
+            double da = marcia == 0 ? 0 : lim[marcia - 1];
+            double base = marcia == 0 ? 0.1 : 0.4;
+            giri = Fisica.clamp(base + (f - da) / (lim[marcia] - da) * (0.97 - base), 0.1, 1);
         }
-        if (marcia != prima) cambiata = true;
     }
 
-    private void loop(Entity sorgente, double vel, boolean gas, boolean accelera, int eta) {
-        String ora = v.fisica.drifting || v.fisica.burnout ? "sgommata"
-                : vel < 0.04 && !gas ? "minimo" : accelera ? "tiro" : "marcia";
-        // se parte, molla, sgomma o cambia marcia il nuovo suono entra subito
-        boolean subito = (!ora.equals(stato) || cambiata) && eta - ultimoCambio >= 4;
-        if (!subito && eta < prossimo) return;
-        if (subito) {
-            stato = ora;
-            ultimoCambio = eta;
-            cambiata = false;
+    /** I campioni si danno il cambio in dissolvenza: quello giusto per i giri di adesso, rifinito col tono. */
+    private void loop(Entity sorgente, int eta) {
+        float volume = v.volumeMotori();
+        if ((v.fisica.drifting || v.fisica.burnout) && eta >= prossimaSgommata) {
+            suona(sorgente, "sgommata", 0.3f * volume, (float) (0.95 + ThreadLocalRandom.current().nextDouble(0.1)));
+            prossimaSgommata = eta + 15;
         }
-        double durata = 0.5, tono = 0.6 + 0.75 * giri, volume;
-        switch (stato) {
-            case "minimo" -> {
-                durata = 1.2;
-                tono = 1.0;
-                volume = 0.22;
-            }
-            case "sgommata" -> {
-                durata = 0.9;
-                tono = 0.95 + ThreadLocalRandom.current().nextDouble(0.1);
-                volume = 0.35;
-            }
-            case "tiro" -> volume = 0.42;
-            default -> volume = 0.3;
-        }
-        suona(sorgente, stato, (float) volume * v.volumeMotori(), (float) tono);
-        prossimo = eta + Math.max(2, (int) Math.round((durata - 0.06) / tono * 20));
+        if (eta < prossimo) return;
+        double punto = suonati * (LIVELLI - 1);
+        int livello = (int) Math.round(punto);
+        double tono = Math.pow(RAPPORTO, punto - livello);
+        double forte = 0.18 + 0.17 * suonati + 0.07 * gasMotore;
+        suona(sorgente, "giri" + livello, (float) forte * volume, (float) tono);
+        prossimo = eta + Math.max(2, (int) Math.round((0.55 - 0.15) / tono * 20));
     }
 
     private void suona(Entity sorgente, String tipo, float volume, float tono) {

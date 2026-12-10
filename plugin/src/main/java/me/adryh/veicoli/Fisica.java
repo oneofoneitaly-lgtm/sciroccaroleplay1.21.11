@@ -11,10 +11,15 @@ public final class Fisica {
     public boolean drifting, burnout;
     private double pitchVel, rollVel, lastSpeed;
     private boolean retro;
+    private double gas, freno;     // pedali 0..1: si premono e si rilasciano gradualmente
+    private double imbardata;      // velocita' di rotazione, con la sua inerzia
+    private double presaPosteriore = 1;   // 1 = gomme dietro attaccate
+    private int fermoDa;           // tick passati da fermi, per inserire la retro
 
     /** 1 blocco = 1 metro, 20 tick al secondo: km/h -> blocchi per tick. */
     public static final double KMH = 1.0 / 72.0;
-    private static final double GRIP = 0.16, FRENO_MIN = 0.045;
+    /** Aderenza e frenata in blocchi/tick^2 (0.025 = 1 g). */
+    private static final double GRIP = 0.036, FRENO = 0.028;
 
     /** Accelerazione (blocchi/tick^2) che porta da 0 a 100 km/h in "scatto" secondi con la curva usata in tick(). */
     public static double accelerazione(double kmh, double scatto) {
@@ -34,37 +39,50 @@ public final class Fisica {
     public void tick(boolean w, boolean s, boolean a, boolean d, boolean space) {
         double r = Math.toRadians(yaw);
         double vf = vx * -Math.sin(r) + vz * Math.cos(r);
-        double brake = Math.max(accel * 2.4, FRENO_MIN);
-
         burnout = space && w && Math.abs(vf) < 0.12;
+        // retromarcia: solo dopo essersi fermati un attimo, come col cambio vero
+        fermoDa = Math.abs(vf) < 0.01 ? fermoDa + 1 : 0;
+        boolean indietro = s && (vf < -0.01 || fermoDa > 6);
+        boolean frena = (s && vf > 0.01) || (w && vf < -0.01);
+        gas = clamp(gas + ((w && vf >= -0.01) || indietro ? 0.07 : -0.2), 0, 1);
+        freno = clamp(freno + (frena ? 0.12 : -0.3), 0, 1);
+
         if (burnout) {
             vf *= 0.8;
+        } else if (frena) {
+            double forza = (FRENO * (0.35 + 0.65 * freno)) * (bike ? 0.9 : 1);
+            vf = vf > 0 ? Math.max(0, vf - forza) : Math.min(0, vf + forza);
         } else if (w) {
-            if (vf < -0.01) vf = Math.min(0, vf + brake);
-            else vf = Math.min(maxSpeed, vf + accel * (1 - 0.6 * Math.pow(Math.max(0, vf) / maxSpeed, 2)));
-        } else if (s) {
-            if (vf > 0.02) vf = Math.max(0, vf - brake);
-            else vf = Math.max(-Math.min(0.45, maxSpeed * 0.35), vf - accel * 0.7);
+            double ripresa = 1 - 0.6 * Math.pow(Math.max(0, vf) / maxSpeed, 2);
+            vf = Math.min(maxSpeed, vf + accel * ripresa * (0.35 + 0.65 * gas));
+        } else if (indietro) {
+            vf = Math.max(-Math.min(0.3, maxSpeed * 0.2), vf - accel * 0.5 * gas);
         } else {
-            vf *= 0.99;
-            if (Math.abs(vf) < 0.008) vf = 0;
+            // rilascio: attrito delle gomme, aria e freno motore, la macchina scorre
+            double attrito = 0.0012 + 0.0004 * vf * vf;
+            vf = Math.copySign(Math.max(0, Math.abs(vf) - attrito), vf);
         }
-        if (space && !burnout) vf *= 0.99;
+        if (space && !burnout) vf = Math.copySign(Math.max(0, Math.abs(vf) - 0.006), vf);
 
         double ratio = Math.min(1, Math.abs(vf) / maxSpeed);
         double input = (d ? 1 : 0) - (a ? 1 : 0);
-        double target = input * maxSteer * (space ? 1.0 : 1.0 - 0.5 * ratio);
-        steer += clamp(target - steer, -6, 6);
+        double target = input * maxSteer * (space ? 1.0 : 1.0 - 0.65 * ratio);
+        // il volante gira piano quando si sterza e torna dritto un po' piu' in fretta
+        double passo = Math.abs(target) > Math.abs(steer) && target * steer >= 0 ? 2.5 : 4.5;
+        steer += clamp(target - steer, -passo, passo);
 
         // in derapata conta la velocita' totale, non solo quella lungo il muso
         // il verso di marcia si decide prima di tirare il freno, cosi' in testacoda lo sterzo non sfarfalla
         if (!space) retro = vf < -0.02;
         double giro = space ? (retro ? -1 : 1) * Math.min(maxSpeed, Math.hypot(vf, lateral(r))) : vf;
         double yawRate = giro / wheelBase * Math.tan(Math.toRadians(steer));   // modello a bicicletta
-        if (space) yawRate *= 1.25;
-        // in velocita' la curva si allarga, come un'auto vera
-        double limite = Math.min(Math.toRadians(space ? 6 : 7.5), GRIP * (space ? 1.4 : 1) / Math.max(0.01, Math.abs(giro)));
+        if (space) yawRate *= 1.2;
+        // oltre il limite delle gomme la curva si allarga (sottosterzo), come un'auto vera
+        double limite = Math.min(Math.toRadians(space ? 5 : 6), GRIP * (space ? 1.8 : 1) / Math.max(0.01, Math.abs(giro)));
         yawRate = clamp(yawRate, -limite, limite);
+        imbardata += (yawRate - imbardata) * (space ? 0.25 : 0.4);            // il peso non cambia direzione di colpo
+        if (Math.abs(vf) < 0.01 && !space) imbardata = 0;
+        yawRate = imbardata;
 
         // la velocita' laterale e' quella "vecchia" rispetto alla nuova direzione: e' lei la sgommata
         double oldVx = -Math.sin(r) * vf + lateral(r) * -Math.cos(r);
@@ -73,7 +91,9 @@ public final class Fisica {
         double n = Math.toRadians(yaw);
         double nf = oldVx * -Math.sin(n) + oldVz * Math.cos(n);
         double nl = oldVx * -Math.cos(n) + oldVz * -Math.sin(n);
-        nl *= space ? 0.94 : 0.35;
+        // lasciato il freno a mano le gomme riprendono aderenza poco alla volta
+        presaPosteriore = space ? Math.max(0, presaPosteriore - 0.2) : Math.min(1, presaPosteriore + 0.05);
+        nl *= 0.95 - 0.6 * presaPosteriore;
         // senza freno a mano la velocita' segue il muso senza perdere spinta
         if (!space) nf = Math.copySign(Math.min(maxSpeed, Math.hypot(vf, nl * 0.5)), vf);
         vx = -Math.sin(n) * nf - Math.cos(n) * nl;
@@ -86,7 +106,7 @@ public final class Fisica {
         lastSpeed = speed;
         double pitchTarget = clamp(acc / accel * 3.6, -5.5, 4.0);
         if (burnout) pitchTarget = 2.0;
-        double rollTarget = bike ? clamp(yawRate * speed * 520, -24, 24) : clamp(-yawRate * speed * 95, -3.2, 3.2);
+        double rollTarget = bike ? clamp(yawRate * speed * 700, -28, 28) : clamp(-yawRate * speed * 85, -3.2, 3.2);
         pitchVel = (pitchVel + (Math.toRadians(pitchTarget) - pitch) * 0.22) * 0.68;
         rollVel = (rollVel + (Math.toRadians(rollTarget) - roll) * 0.18) * 0.66;
         pitch += pitchVel;
@@ -102,6 +122,7 @@ public final class Fisica {
 
     public void stop(double bounce) {
         vx *= -bounce; vz *= -bounce; speed *= -bounce; lastSpeed = speed;
+        gas = 0; imbardata = 0;
     }
 
     static double clamp(double v, double min, double max) {

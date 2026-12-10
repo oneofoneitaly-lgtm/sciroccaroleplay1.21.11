@@ -22,24 +22,34 @@ def metti(buf, x, t, vol=1.0):
     buf[i:i+len(x)] += x*vol
 
 
-LIMITI = {5: (.20, .38, .57, .78, 1.0), 6: (.17, .30, .45, .62, .80, 1.0)}      # come Motore.java
+LIMITI = {5: (.30, .52, .70, .86, 1.0), 6: (.28, .46, .62, .76, .89, 1.0)}      # come Motore.java
 
 
 def dimostrazione(nome, marce):
-    """-> audio e istanti delle fasi, con gli stessi volumi e le stesse marce del plugin."""
+    """-> audio e istanti delle fasi, con le stesse rampe di gas, giri, volumi e marce del plugin."""
     c = {t: suono.clip(nome, t) for t in suono.TIPI}
-    buf = np.zeros(int(SR*14)); lim = LIMITI[marce]
+    buf = np.zeros(int(SR*20)); lim = LIMITI[marce]
     fasi = [("al minimo", 0)]
-    metti(buf, c["minimo"], 0, .5); metti(buf, c["minimo"], 1.1, .5)
-    t, g, ultima = 2.2, 0, -1
-    while t < 8.2:
-        f = (t-2.2)/6.0
-        while g < marce-1 and f > lim[g]: g += 1
-        if g != ultima: fasi.append((f"accelerata - marcia {g+1} di {marce}", t)); ultima = g
-        tono = .6 + .75*max(.2, f/lim[g])
-        metti(buf, al_tono(c["tiro"], tono), t, .8)
-        t += round((.5-.06)/tono*20)/20
-    t += .15; fasi.append(("passaggio vicino", t))
+    g = attesa = prossimo = 0
+    gas = suonati = 0.0
+    ultima = -1
+    for eta in range(int(13*20)):                       # un tick = 0.05 s
+        t = eta/20
+        premuto = t >= 2.0
+        f = max(0, min(1, (t-2.0)/10.0))
+        attesa = max(0, attesa-1)
+        if premuto and not attesa and g < marce-1 and f > lim[g]: g += 1; attesa = 30
+        if premuto and g != ultima: fasi.append((f"accelerata - marcia {g+1} di {marce}", t)); ultima = g
+        da = lim[g-1] if g else 0; base = .4 if g else .1
+        giri = max(.1, min(1, base + (f-da)/(lim[g]-da)*(.97-base))) if premuto else 0
+        gas = max(0, min(1, gas + (.035 if premuto else -.07)))
+        meta = min(giri, .2+.8*gas) if premuto else 0
+        suonati += max(-.04, min(.022, meta-suonati))
+        if eta >= prossimo:
+            punto = suonati*7; livello = round(punto); tono = 1.27**(punto-livello)
+            metti(buf, al_tono(c[f"giri{livello}"], tono), t, (.18+.17*suonati+.07*gas)*2.0)
+            prossimo = eta + max(2, round((.55-.15)/tono*20))
+    t = 13.4; fasi.append(("passaggio vicino", t))
     metti(buf, c["passa"], t, .9); t += 2.4
     fasi.append(("sgommata", t))
     for _ in range(2):

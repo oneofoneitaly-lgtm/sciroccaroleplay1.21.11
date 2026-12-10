@@ -30,30 +30,32 @@ def schermata(path, vid="rs3", **stato):
     d.rectangle([hx, H-22*S, hx+182*S, H-1], fill=(40, 40, 44, 255), outline=(150, 150, 155, 255), width=S)
     for i in range(1, 9):
         d.line([(hx+i*20*S+S, H-22*S), (hx+i*20*S+S, H)], fill=(110, 110, 116, 255), width=S)
-    h = hud.disegna(**stato).resize((hud.W*S, hud.H*S), Image.LANCZOS)
-    img.alpha_composite(h, (W - (hud.W+6)*S, H - (hud.H+6)*S))
+    h = hud.disegna(**stato)
+    h = h.resize((h.width*S, h.height*S), Image.NEAREST)
+    img.alpha_composite(h, (W - h.width - 6*S, H - h.height - 6*S))
     img.convert("RGB").save(path)
 
 
 def stati(path):
-    casi = [("In marcia", dict(rpm=11, kmh=96, gear=4, motore=20, benzina=16)),
-            ("Fuorigiri in derapata", dict(spie_=4, rpm=18, kmh=142, gear=5, motore=18, benzina=11)),
-            ("Polizia con sirena", dict(spie_=8, rpm=13, kmh=187, gear=7, motore=20, benzina=14)),
-            ("Guasto e riserva", dict(spie_=3, rpm=7, kmh=38, gear=3, motore=4, benzina=3)),
-            ("Retromarcia", dict(rpm=6, kmh=14, gear=1, motore=15, benzina=8)),
-            ("Fermo al minimo", dict(rpm=2, kmh=0, gear=0, motore=20, benzina=20))]
-    S = 3
-    cw, ch = hud.W*S+40, hud.H*S+70
-    img = Image.new("RGBA", (cw*2, ch*3), (52, 60, 74, 255))
+    casi = [("In marcia", dict(kmh=96, marcia="3", motore=100, benzina=80)),
+            ("Derapata", dict(kmh=142, marcia="4", motore=90, benzina=55, derapata=True)),
+            ("Polizia con sirena", dict(kmh=187, marcia="6", motore=100, benzina=70, sirena=True)),
+            ("Guasto e riserva", dict(kmh=38, marcia="2", motore=20, benzina=15)),
+            ("Retromarcia", dict(kmh=14, marcia="R", motore=75, benzina=40)),
+            ("Fermo", dict(kmh=0, marcia="N", motore=100, benzina=100))]
+    S = 4
+    cw, ch = 820, 330
+    img = Image.new("RGBA", (cw*2, ch*3), (104, 140, 96, 255))
     d = ImageDraw.Draw(img)
     for i, (nome, s) in enumerate(casi):
         x, y = (i % 2)*cw + 20, (i//2)*ch + 12
-        d.text((x, y), nome, font=a.font(24), fill=(245, 245, 245, 255))
-        img.alpha_composite(hud.disegna(**s).resize((hud.W*S, hud.H*S), Image.LANCZOS), (x, y+44))
+        d.text((x, y), nome, font=a.font(26), fill=(255, 255, 255, 255))
+        h = hud.disegna(**s)
+        img.alpha_composite(h.resize((h.width*S, h.height*S), Image.NEAREST), (x - 20, y + 40))
     img.convert("RGB").save(path)
 
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else a.OUT
-    schermata(f"{out}/15_hud.png", rpm=12, kmh=128, gear=6, motore=17, benzina=13)
+    schermata(f"{out}/15_hud.png", kmh=128, marcia="4", motore=85, benzina=65)
     stati(f"{out}/16_hud_stati.png")

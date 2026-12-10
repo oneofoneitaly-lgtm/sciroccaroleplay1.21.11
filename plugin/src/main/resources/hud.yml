@@ -1,8 +1,31 @@
 # generato da tools/hud.py
-spie: { x: 0, w: 128, primo: 57344 }
-giri: { x: 0, w: 128, primo: 57360 }
-margine: { x: 0, w: 6, primo: 57379 }
-cifra: { x: 6, w: 24, primo: 57380 }
-marcia: { x: 78, w: 50, primo: 57391 }
-motore: { x: 0, w: 128, primo: 57399 }
-benzina: { x: 0, w: 128, primo: 57420 }
+larghezze:
+  "A": 6
+  "B": 6
+  "C": 6
+  "D": 6
+  "E": 6
+  "H": 6
+  "I": 4
+  "K": 6
+  "M": 6
+  "N": 6
+  "P": 6
+  "R": 6
+  "S": 6
+  "T": 6
+  "V": 6
+  "Z": 6
+  "0": 6
+  "1": 6
+  "2": 6
+  "3": 6
+  "4": 6
+  "5": 6
+  "6": 6
+  "7": 6
+  "8": 6
+  "9": 6
+  "%": 6
+  "/": 6
+  "=": 4

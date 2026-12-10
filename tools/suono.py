@@ -139,16 +139,14 @@ def _sfuma(x, dentro=.08, fuori=.08):
 
 
 def clip(nome, tipo):
-    """-> campioni di un suono: minimo, marcia, tiro (in accelerazione), passa, sgommata."""
+    """-> campioni di un suono: giri0..giri7 (dal minimo al tiro pieno), passa, sgommata."""
     p = MOTORI[nome]; rng = np.random.default_rng(zlib.crc32(f"{nome}.{tipo}".encode()))
     lo, hi, v = p["minimo"], p["massimo"], min(1.0, p["volume"])
     cost = lambda r, s: np.full(int(SR*s), float(r))
-    if tipo == "minimo":
-        return _sfuma(_norm(motore(p, cost(lo, 1.2), .15, rng), .45*v))
-    if tipo == "marcia":                                          # giri medi, gas leggero
-        return _sfuma(_norm(motore(p, cost(lo + (hi-lo)*.36, .5), .4, rng), .6*v), .06, .06)
-    if tipo == "tiro":                                            # gas tutto aperto
-        return _sfuma(_norm(motore(p, cost(hi*.58, .5), 1.0, rng), .85*v), .06, .06)
+    if tipo.startswith("giri"):                                   # stesso motore a giri e carico crescenti
+        k = int(tipo[4:])/(LIVELLI-1)
+        rpm = lo*(hi*.72/lo)**k
+        return _sfuma(_norm(motore(p, cost(rpm, .55), .15 + .75*k, rng), (.45 + .38*k)*v), .15, .15)
     if tipo == "passa":                                           # arriva, passa, se ne va (effetto doppler)
         n = int(SR*2.4); t = np.arange(n)/SR - .45
         x = motore(p, cost(hi*.62, 3.2), .85, rng)
@@ -174,7 +172,8 @@ def clip(nome, tipo):
     raise ValueError(tipo)
 
 
-TIPI = ("minimo", "marcia", "tiro", "passa", "sgommata")
+LIVELLI = 8
+TIPI = tuple(f"giri{i}" for i in range(LIVELLI)) + ("passa", "sgommata")
 
 
 def scrivi_wav(path, x):

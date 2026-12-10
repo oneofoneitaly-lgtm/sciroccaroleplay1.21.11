@@ -4,11 +4,11 @@ solo-proprietario: true
 # Se carichi Veicoli-ResourcePack.zip su un link diretto, mettilo qui e verra' inviato all'ingresso
 resource-pack:
   url: "https://raw.githubusercontent.com/oneofoneitaly-lgtm/sciroccaroleplay1.21.11/main/Veicoli-ResourcePack.zip"
-  sha1: "9905a925431c833dddb2fbdd1a428b842bced33c"
+  sha1: "0e477e797cfd69c061fc56b2d9efa6e2bfe7a972"
   obbligatorio: false
 
 # --- HUD, suoni, guasti e benzina
-hud: grafica          # grafica = stile FiveM in basso a destra; testo = riga semplice
+hud: grafica          # grafica = riquadri stile Scirocca in basso a destra; testo = riga semplice
 volume-motori: 1.0    # 0.5 = meta', 0 = muto
 danni: true           # gli urti rovinano il motore (/veicolo ripara)
 carburante: true      # la benzina si consuma (/veicolo benzina)

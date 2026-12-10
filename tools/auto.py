@@ -40,7 +40,7 @@ class Car:
 
     def over(self, f):
         d = min(abs(f-self.fa), abs(f-self.ra))
-        t = max(0, min(1, 1 - (d - self.R*.45)/(self.R*1.45)))
+        t = max(0, min(1, 1 - (d - self.R*.3)/(self.R*2.1)))      # raccordo lungo: fiancata senza gobbe
         return t*t*(3-2*t)                      # parafango morbido, senza punte
 
     def section(self, f):

@@ -20,40 +20,36 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.Map;
+import java.util.List;
+import java.util.HashMap;
+import java.util.ArrayList;
+import net.kyori.adventure.text.TextComponent;
 
-/** HUD stile FiveM: glifi del resource pack, ancorati in basso a destra dallo shader del testo. */
+/** HUD nello stile di Scirocca Medievale, in basso a destra (font del resource pack + shader del testo). */
 final class Hud implements Listener {
-    /** Lo shader riconosce questo colore e sposta il testo nell'angolo. */
-    private static final TextColor MARCATORE = TextColor.color(254, 253, 252);
-    private static final Key FONT = Key.key("veicoli", "hud");
-    private static final int LARGHEZZA = 128;
-    private static final String[] MARCE = {"N", "R", "1", "2", "3", "4", "5", "6"};
+    /** Larghezza virtuale di una riga: tutto e' allineato al bordo destro (come in tools/hud.py). */
+    private static final int LARGHEZZA = 200;
+    private static final int BIANCO = 0, GRIGIO = 1, VERDE = 2, ROSSO = 3, ARANCIO = 4, GIALLO = 5, AZZURRO = 6, SPENTO = 7;
+    private static final int VELOCITA = 0, MARCIA = 1, MOTORE = 2, BENZINA = 3, AVARIA = 4, RISERVA = 5, DERAPATA = 6, SIRENA = 7;
 
-    /** x e larghezza in pixel GUI, primo = carattere dello stato 0. */
-    private record Pezzo(int x, int w, int primo) {}
+    private record Scritta(String testo, int tinta) {}
+
+    private record Riquadro(int icona, List<Scritta> scritte) {}
 
     private final VeicoliPlugin plugin;
     private final NamespacedKey chiaveStile;
     private final Set<UUID> senzaPack = new HashSet<>();
-    private final Pezzo spie, giri, margine, cifra, marcia, motore, benzina;
+    private final Map<Character, Integer> larghezze = new HashMap<>();
 
     Hud(VeicoliPlugin plugin) {
         this.plugin = plugin;
         chiaveStile = new NamespacedKey(plugin, "hud_testo");
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(
-                new InputStreamReader(plugin.getResource("hud.yml"), StandardCharsets.UTF_8));
-        spie = pezzo(y, "spie");
-        giri = pezzo(y, "giri");
-        margine = pezzo(y, "margine");
-        cifra = pezzo(y, "cifra");
-        marcia = pezzo(y, "marcia");
-        motore = pezzo(y, "motore");
-        benzina = pezzo(y, "benzina");
-    }
-
-    private static Pezzo pezzo(YamlConfiguration y, String nome) {
-        ConfigurationSection c = y.getConfigurationSection(nome);
-        return new Pezzo(c.getInt("x"), c.getInt("w"), c.getInt("primo"));
+        ConfigurationSection s = YamlConfiguration.loadConfiguration(
+                new InputStreamReader(plugin.getResource("hud.yml"), StandardCharsets.UTF_8))
+                .getConfigurationSection("larghezze");
+        for (String k : s.getKeys(false)) larghezze.put(k.charAt(0), s.getInt(k));
+        larghezze.put(' ', 4);
     }
 
     /** /veicolo hud: ognuno puo' passare alla riga di testo semplice. */
@@ -71,52 +67,122 @@ final class Hud implements Listener {
 
     void mostra(Player p, Veicolo v, Motore m) {
         int kmh = (int) Math.round(Math.hypot(v.fisica.vx, v.fisica.vz) / Fisica.KMH);
-        boolean avaria = v.salute < 50, riserva = v.benzina <= 20;
+        int salute = (int) Math.ceil(v.salute), benzina = (int) Math.ceil(v.benzina);
         if (!grafica(p)) {
-            p.sendActionBar(Component.text(kmh + " km/h  [" + m.marcia() + "]  motore " + (int) Math.ceil(v.salute)
-                            + "%  benzina " + (int) Math.ceil(v.benzina) + "%", NamedTextColor.WHITE)
+            p.sendActionBar(Component.text(kmh + " km/h  [" + m.marcia() + "]  motore " + salute + "%  benzina " + benzina + "%",
+                            NamedTextColor.WHITE)
                     .append(Component.text(v.sirena() ? "  SIRENA" : "", NamedTextColor.AQUA))
                     .append(Component.text(v.fisica.drifting ? "  DERAPATA" : "", NamedTextColor.RED)));
             return;
         }
-        Riga r = new Riga();
-        int flag = (avaria ? 1 : 0) | (riserva ? 2 : 0) | (v.fisica.drifting ? 4 : 0) | (v.sirena() ? 8 : 0);
-        r.metti(spie, spie.x(), flag);
-        r.metti(giri, giri.x(), (int) Math.round(m.giri() * 18));
-        r.metti(margine, margine.x(), 0);
-        String n = String.format("%03d", Math.min(999, kmh));
-        for (int i = 0; i < 3; i++) {
-            boolean spento = i < 2 && Integer.parseInt(n.substring(0, i + 1)) == 0;
-            r.metti(cifra, cifra.x() + i * cifra.w(), spento ? 10 : n.charAt(i) - '0');
-        }
-        r.metti(marcia, marcia.x(), java.util.Arrays.asList(MARCE).indexOf(m.marcia()));
-        r.metti(motore, motore.x(), (int) Math.ceil(v.salute / 5));
-        r.metti(benzina, benzina.x(), (int) Math.ceil(v.benzina / 5));
-        r.vai(LARGHEZZA);
-        p.sendActionBar(Component.text(r.testo.toString()).font(FONT).color(MARCATORE).shadowColor(ShadowColor.none()));
+        String marcia = m.marcia();
+        int tintaMarcia = marcia.equals("R") ? ROSSO : marcia.equals("N") ? GIALLO : BIANCO;
+        List<Riquadro> spie = new ArrayList<>();
+        if (v.salute < 50) spie.add(new Riquadro(AVARIA, List.of(new Scritta("AVARIA", ROSSO))));
+        if (v.benzina <= 20) spie.add(new Riquadro(RISERVA, List.of(new Scritta("RISERVA", GIALLO))));
+        if (v.fisica.drifting) spie.add(new Riquadro(DERAPATA, List.of(new Scritta("DERAPATA", ARANCIO))));
+        if (v.sirena()) spie.add(new Riquadro(SIRENA, List.of(new Scritta("SIRENA", AZZURRO))));
+
+        // dal basso verso l'alto: ogni riga ha il suo font (altezza diversa sullo schermo)
+        TextComponent.Builder testo = Component.text().shadowColor(ShadowColor.none());
+        riga(testo, 0, List.of(barra(BENZINA, benzina, AZZURRO)));
+        riga(testo, 1, List.of(barra(MOTORE, salute, VERDE)));
+        riga(testo, 2, List.of(new Riquadro(VELOCITA, List.of(new Scritta(String.valueOf(kmh), BIANCO), new Scritta(" KM/H", GRIGIO))),
+                new Riquadro(MARCIA, List.of(new Scritta(marcia, tintaMarcia)))));
+        if (!spie.isEmpty()) riga(testo, 3, spie);
+        p.sendActionBar(testo.build());
     }
 
-    /** Compone i glifi spostando il cursore con gli spazi del font. */
-    private static final class Riga {
-        private final StringBuilder testo = new StringBuilder();
-        private int cursore;
+    private static Riquadro barra(int icona, int valore, int colore) {
+        int piene = (valore + 9) / 10;
+        int tinta = valore <= 20 ? ROSSO : valore < 50 ? ARANCIO : colore;
+        return new Riquadro(icona, List.of(new Scritta("=".repeat(piene), tinta), new Scritta("=".repeat(10 - piene), SPENTO),
+                new Scritta(" " + valore + "%", valore > 20 ? BIANCO : ROSSO)));
+    }
+
+    /** Larghezza in pixel di un riquadro: bordo, icona, spazio, testo, bordo. */
+    private int larghezza(Riquadro q) {
+        int n = -1;
+        for (Scritta s : q.scritte()) for (char c : s.testo().toCharArray()) n += larghezze.get(c);
+        return 22 + n;
+    }
+
+    /** Aggiunge una riga allineata a destra; parte e finisce col cursore a zero. */
+    private void riga(TextComponent.Builder testo, int numero, List<Riquadro> riquadri) {
+        int totale = (riquadri.size() - 1) * 3;
+        for (Riquadro q : riquadri) totale += larghezza(q);
+        Key font = Key.key("veicoli", "hud_" + numero);
+        Penna penna = new Penna(testo, font);
+        int x = LARGHEZZA - totale;
+        for (Riquadro q : riquadri) {
+            int lungo = larghezza(q);
+            penna.vai(x);
+            penna.glifo('\ue100', 3);
+            for (int resto = lungo - 6, k = 7; k >= 0; k--) {
+                while (resto >= 1 << k) {
+                    penna.glifo((char) (0xE110 + k), 1 << k);
+                    resto -= 1 << k;
+                }
+            }
+            penna.glifo('\ue101', 3);
+            penna.vai(x + 3);
+            penna.glifo((char) (0xE120 + q.icona()), 11);
+            penna.vai(x + 18);
+            for (Scritta s : q.scritte()) {
+                penna.tinta(s.tinta());
+                for (char c : s.testo().toCharArray()) {
+                    penna.buffer.append(c);
+                    penna.cursore += larghezze.get(c);
+                }
+            }
+            penna.tinta(BIANCO);
+            x += lungo + 3;
+        }
+        penna.vai(0);
+        penna.scrivi();
+    }
+
+    /** Compone i glifi di una riga spostando il cursore con gli spazi del font. */
+    private static final class Penna {
+        private final TextComponent.Builder testo;
+        private final Key font;
+        private final StringBuilder buffer = new StringBuilder();
+        private int cursore, tinta;
+
+        private Penna(TextComponent.Builder testo, Key font) {
+            this.testo = testo;
+            this.font = font;
+        }
 
         void vai(int x) {
             int d = x - cursore, base = d < 0 ? 0xF810 : 0xF800;
             int resto = Math.abs(d);
             for (int k = 7; k >= 0; k--) {
                 while (resto >= 1 << k) {
-                    testo.append((char) (base + k));
+                    buffer.append((char) (base + k));
                     resto -= 1 << k;
                 }
             }
             cursore = x;
         }
 
-        void metti(Pezzo p, int x, int stato) {
-            vai(x);
-            testo.append((char) (p.primo() + stato));
-            cursore = x + p.w() + 1;
+        /** Disegna un glifo largo "largo": il gioco avanza di 1 pixel in piu', che si recupera. */
+        void glifo(char c, int largo) {
+            buffer.append(c).append((char) 0xF810);
+            cursore += largo;
+        }
+
+        void tinta(int nuova) {
+            if (nuova == tinta) return;
+            scrivi();
+            tinta = nuova;
+        }
+
+        void scrivi() {
+            if (buffer.isEmpty()) return;
+            // il colore (253, 254, n) dice allo shader di ancorare il testo e di colorarlo con la tinta n
+            testo.append(Component.text(buffer.toString()).font(font).color(TextColor.color(253, 254, tinta)));
+            buffer.setLength(0);
         }
     }
 

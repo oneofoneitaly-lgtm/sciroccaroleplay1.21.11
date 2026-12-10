@@ -141,18 +141,24 @@ Le livree di Polizia, Carabinieri, Finanza, Esercito e soccorso non si vernician
 
 ## Suoni
 
-Ogni veicolo ha un suo motore (le auto delle forze dell'ordine condividono quello del modello): minimo,
-marcia, accelerata con cambi di marcia, passaggio vicino ai giocatori e sgommata.
+Ogni veicolo ha un suo motore (le auto delle forze dell'ordine condividono quello del modello): 8 livelli
+di giri dal minimo al tiro pieno, che salgono e scendono gradualmente col gas, più passaggio vicino e sgommata.
 Sono suoni sintetizzati sul tipo di motore reale (cilindri, turbo, diesel, due tempi), non registrazioni.
 Stanno nel resource pack: dopo l'aggiornamento va ricaricato. Anteprima: `anteprime/suoni_veicoli.mp4`.
 
+## Guida
+
+Gas e freno sono graduali, lo sterzo si gira progressivamente, le gomme hanno un limite (in curva veloce
+l'auto allarga), rilasciando il gas scorre e per la retromarcia bisogna prima fermarsi un attimo.
+
 ## HUD, marce, guasti e benzina
 
-HUD in basso a destra (km/h, marcia, contagiri, motore, benzina, spie). Serve il resource pack: usa il font
-`veicoli:hud` e sostituisce lo shader del testo `rendertype_text` (1.21.11) per ancorarla all'angolo.
-Un altro pack che sostituisce lo stesso shader va in conflitto. `/veicolo hud` passa alla riga di testo semplice.
+HUD in basso a destra nello stile di Scirocca Medievale (km/h, marcia, motore, benzina, spie). Serve il resource
+pack: usa i font `veicoli:hud_0..3` e sostituisce lo shader del testo `rendertype_text` (1.21.11). Lo shader
+contiene anche i rami della HUD di Scirocca Medievale: con entrambi i pack, quello dei veicoli va sopra.
+`/veicolo hud` passa alla riga di testo semplice.
 
-Le marce seguono la velocità (massimo 6; Panda e CRF 450 ne hanno 5) e il suono cambia con loro.
+Le marce seguono la velocità (massimo 6; Panda e CRF 450 ne hanno 5), una alla volta e per almeno 1,5 secondi.
 Gli urti danneggiano il motore (sotto il 50% perde potenza, a 0 si ferma) e la benzina si consuma.
 Il meccanico usa `/veicolo ripara` e `/veicolo benzina` (permesso `veicoli.meccanico`).
 In `config.yml`: `hud`, `volume-motori`, `danni`, `carburante`, `consumo`.
