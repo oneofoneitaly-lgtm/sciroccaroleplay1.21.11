@@ -1,5 +1,5 @@
 """Anteprime dei menu (composte con le texture vere del pack), della chat e dei modelli 3D."""
-import math
+import json, math
 from PIL import Image, ImageDraw
 import server_pack as sp
 from server_pack import MENU, RP
@@ -100,16 +100,18 @@ def menu(nome, titolo, cose, mouse=None, suggerimento=None, mano=("pos",)):
         img.alpha_composite(im, (round(cx * S - lato / 2), round(cy * S - lato / 2)))
 
     for casella, cosa, *k in cose:
-        k = k[0] if k else (2.35 if isinstance(cosa, str) and cosa.startswith("auto_") else
-                            1.9 if isinstance(cosa, str) and cosa.startswith("mini_") else
-                            1.7 if cosa == "btn_x_grande" else 1.0)
+        k, giu = (k[0] if k else 1.0), 0
+        if isinstance(cosa, str):                     # scala e spostamento veri, presi dal modello del pack
+            with open(f"{RP}/models/item/{cosa}.json") as f:
+                vista = json.load(f)["display"]["gui"]
+            k, giu = vista["scale"][0], -vista["translation"][1]
         cx, cy = sp.centro_casella(casella)
-        metti(cx, cy + (2 if isinstance(cosa, str) and cosa.startswith("auto_") else 0), cosa, k)
+        metti(cx, cy + giu, cosa, k)
     for i, cosa in enumerate(mano):
         pezzo = sp.rendi(sp.MODELLI[cosa](), 64, 64, 24, 14) if cosa in sp.MODELLI else icona(cosa)
         metti(16 + 18 * i, 18 * righe + 96, pezzo, 1.0)
     d = ImageDraw.Draw(img)
-    pixel(d, 8 * S, 6 * S, sc(titolo), (64, 64, 64), S, False)
+    pixel(d, 8 * S, 6 * S, sc(titolo), BIA, S, True)
     pixel(d, 8 * S, (18 * righe + 20) * S, "Inventario".replace("nventario", sc("nventario")), (64, 64, 64), S, False)
     if suggerimento:
         casella = mouse
@@ -151,7 +153,7 @@ def nome_auto(v):
 
 def carta(i, vid, fuori):
     o = MENU["garage"]["carte"][i]
-    return [(o + 1, "auto_" + vid), (o + 9, "btn_info"), (o + 10, "btn_x" if fuori else "btn_play"),
+    return [(o + 1, "gar_" + vid), (o + 9, "btn_info"), (o + 10, "btn_x" if fuori else "btn_play"),
             (o + 11, "stato_fuori" if fuori else "stato_garage")]
 
 
@@ -164,8 +166,7 @@ def garage():
     serv = sum([carta(i, v, f) for i, (v, f) in enumerate((("polizia_alfa", True), ("polizia_panda", False),
                                                            ("polizia_jeep", False)))], [])
     g2 = menu("garage", "mezzi di servizio", serv + [(49, "btn_x")], mano=())
-    togli = menu("togli", nome_auto("rs6"), [(13, "btn_x_grande"), (26, "btn_info")], mouse=13, mano=(), suggerimento=[
-        (sc("togli il veicolo"), ROSSO), (sc("torna nel tuo garage"), GRI)])
+    togli = menu("togli", nome_auto("rs6"), [(13, "btn_x_grande"), (26, "btn_info")], mano=())
     lib = menu("libretto", "libretto del veicolo", [(13, "auto_rs6"), (49, "btn_x")] + list(zip(
         MENU["libretto"]["voci"], ["lib_targa", "lib_telaio", "lib_persona", "lib_data", "lib_venditore", "lib_stato"])),
         mouse=29, mano=(), suggerimento=[(sc("telaio"), AZZ), ("ZARK7M2PLQ4482019", BIA)])
@@ -181,9 +182,8 @@ def concessionario():
              + [(49, "btn_x"), (53, "btn_avanti")], mouse=MENU["catalogo"]["elenco"][5], suggerimento=[
         (sc(nome_auto("rs6")), BIA), (euro(CFG["rs6"]["prezzo"] * 1000), ORO),
         (sc(f"{CFG['rs6']['velocita']} km/h  0-100 in {CFG['rs6']['scatto']} s"), GRI), (sc("clicca per scegliere"), VERDE)])
-    m = menu("conferma", "manda fattura", [(13, "mini_rs6")], mouse=33, suggerimento=[(sc("manda fattura"), VERDE)])
-    p = menu("conferma", "pagamento", [(13, "fattura")], mouse=33, mano=("fattura",), suggerimento=[
-        (sc("paga ") + euro(CFG["rs6"]["prezzo"] * 1000), VERDE)])
+    m = menu("conferma", "manda fattura", [(13, "mini_rs6")])
+    p = menu("conferma", "pagamento", [(13, "fattura")], mano=("fattura",))
     foglio([("1. /vendi veicolo: i vicini (10 blocchi)", g), ("2. il veicolo, prezzo automatico", c),
             ("3. conferma del venditore", m), ("4. il cliente paga", p)], "concessionario", f"{OUT}/gui_concessionario.png", 2)
 

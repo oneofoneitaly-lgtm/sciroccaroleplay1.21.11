@@ -3,7 +3,6 @@ package me.adryh.base;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.ShadowColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
@@ -47,7 +46,7 @@ public class Menu implements InventoryHolder {
         Component sfondo = Component.text()
                 .append(Component.text(riquadri)
                         .font(Key.key("rp", "gui")).color(NamedTextColor.WHITE).shadowColor(ShadowColor.none()))
-                .append(Component.text(Testo.sc(titolo), TextColor.color(0x404040)).shadowColor(ShadowColor.none()))
+                .append(Component.text(Testo.sc(titolo), NamedTextColor.WHITE))
                 .build();
         inventario = Bukkit.createInventory(this, forma.getInt("righe") * 9, sfondo);
     }

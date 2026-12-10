@@ -114,7 +114,7 @@ public final class GaragePlugin extends JavaPlugin implements Listener {
         var nome = Testo.t(carta.tipo().nome(), NamedTextColor.WHITE);
         // tutta la carta e' cliccabile, il disegno del veicolo sta sulla casella centrale
         for (int d : new int[]{0, 2}) m.metti(origine + d, Oggetti.vuoto(nome, righe.toArray(Component[]::new)), azione);
-        m.metti(origine + 1, Oggetti.icona("auto_" + carta.tipo().id(), nome, righe), azione);
+        m.metti(origine + 1, Oggetti.icona("gar_" + carta.tipo().id(), nome, righe), azione);
         m.metti(origine + 9, Oggetti.icona("btn_info", Testo.t("libretto", Testo.AZZURRO)), c -> {
             if (v != null) libretto(p, v);
         });

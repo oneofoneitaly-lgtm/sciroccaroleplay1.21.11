@@ -7,8 +7,8 @@ giocatori:
 conferma:
   righe: 5
   centro: [13]
-  'no': [28, 29, 30, 37, 38, 39]
-  si: [32, 33, 34, 41, 42, 43]
+  'no': [29]
+  si: [33]
   carattere: 57348
 listino:
   righe: 6

@@ -27,7 +27,7 @@ def chiaro(c, k=.35):
 OTTO = [10, 12, 14, 16, 28, 30, 32, 34]
 MENU = {
     "giocatori": dict(righe=6, elenco=OTTO, chiudi=[49]),
-    "conferma": dict(righe=5, centro=[13], no=[28, 29, 30, 37, 38, 39], si=[32, 33, 34, 41, 42, 43]),
+    "conferma": dict(righe=5, centro=[13], no=[29], si=[33]),
     "listino": dict(righe=6, elenco=OTTO, indietro=[45], avanti=[53], chiudi=[49]),
     "garage": dict(righe=6, carte=[9, 12, 15, 27, 30, 33], tab_personali=[0, 1, 2, 3], tab_servizio=[5, 6, 7, 8],
                    vuoto=[22], indietro=[45], avanti=[53], chiudi=[49]),
@@ -58,8 +58,10 @@ def angolo(s):
 
 # ---------------------------------------------------------------- sfondi in stile Minecraft classico
 # disegnati a 1 pixel = 1 pixel della GUI, senza sfumature; poi raddoppiati senza ammorbidire.
-C_NERO, C_FONDO, C_LUCE, C_OMBRA = (0, 0, 0), (198, 198, 198), (255, 255, 255), (85, 85, 85)
-C_SLOT, C_SCURO = (139, 139, 139), (55, 55, 55)
+C_NERO, C_FONDO, C_LUCE, C_OMBRA = (0, 0, 0), (45, 53, 80), (104, 120, 170), (20, 23, 36)
+C_ALTO, C_BASSO = (58, 68, 102), (30, 35, 55)                   # chiaroscuro del pannello: chiaro in alto, scuro in basso
+C_SLOT, C_SCURO, C_BORDO = (27, 32, 50), (12, 14, 23), (84, 98, 142)
+C_BIANCO = (255, 255, 255)
 
 
 def finestra(d, w, h):
@@ -70,6 +72,9 @@ def finestra(d, w, h):
         d.point(p, fill=C_NERO)
     d.rectangle([1, 2, w - 2, h - 3], fill=C_FONDO)
     d.rectangle([2, 1, w - 4, h - 2], fill=C_FONDO)
+    for y in range(3, h - 3):                                          # sfumatura a fasce, in pixel
+        t = (y // 4 * 4) / h
+        d.line([3, y, w - 4, y], fill=tuple(round(a + (b - a) * t) for a, b in zip(C_ALTO, C_BASSO)))
     d.rectangle([2, 1, w - 4, 2], fill=C_LUCE)
     d.rectangle([1, 2, 2, h - 4], fill=C_LUCE)
     d.point((3, 3), fill=C_LUCE)
@@ -83,10 +88,10 @@ def incasso(d, x0, y0, w, h, pieno=C_SLOT):
     x1, y1 = x0 + w - 1, y0 + h - 1
     d.rectangle([x0, y0, x1, y1], fill=pieno)
     d.line([x0, y0, x1 - 1, y0], fill=C_SCURO); d.line([x0, y0, x0, y1 - 1], fill=C_SCURO)
-    d.line([x0 + 1, y1, x1, y1], fill=C_LUCE); d.line([x1, y0 + 1, x1, y1], fill=C_LUCE)
+    d.line([x0 + 1, y1, x1, y1], fill=C_BORDO); d.line([x1, y0 + 1, x1, y1], fill=C_BORDO)
 
 
-def rilievo(d, x0, y0, w, h, colore=(111, 111, 111)):
+def rilievo(d, x0, y0, w, h, colore=(70, 84, 128)):
     """bottone in rilievo come quelli dei menu di Minecraft."""
     x1, y1 = x0 + w - 1, y0 + h - 1
     d.rectangle([x0, y0, x1, y1], fill=C_NERO)
@@ -113,6 +118,10 @@ def disegno(d, x, y, righe, colori, k=1):
                 d.rectangle([x + i * k, y + j * k, x + i * k + k - 1, y + j * k + k - 1], fill=colori[c])
 
 
+NO = ["##......##", "###....###", ".###..###.", "..######..", "...####...", "...####...", "..######..", ".###..###.",
+      "###....###", "##......##"]
+SI = ["..........", "........##", ".......###", "......###.", "##...###..", "###.###...", ".#####....", "..###.....",
+      "...#......", ".........."]
 STOP = ["###.###.###.###", "#....#..#.#.#.#", "###..#..#.#.###", "..#..#..#.#.#..", "###..#..###.#.."]
 
 
@@ -127,23 +136,18 @@ def sfondo(nome):
             casella(d, s, 34)
     elif nome == "conferma":
         incasso(d, 64, 18, 48, 48)
-        rilievo(d, 25, 71, 54, 36, (170, 52, 52))
-        rilievo(d, 97, 71, 54, 36, (66, 140, 52))
-        for k in range(14):                                            # X e spunta a pixel
-            d.rectangle([45 + k, 82 + k, 47 + k, 83 + k], fill=C_LUCE)
-            d.rectangle([58 - k, 82 + k, 60 - k, 83 + k], fill=C_LUCE)
-        for k in range(6):
-            d.rectangle([113 + k, 89 + k, 115 + k, 91 + k], fill=C_LUCE)
-        for k in range(14):
-            d.rectangle([119 + k, 94 - k, 121 + k, 96 - k], fill=C_LUCE)
+        for s, colore, segno in ((m["no"][0], (170, 52, 52), NO), (m["si"][0], (66, 140, 52), SI)):
+            x, y = angolo(s)
+            rilievo(d, x, y, 18, 18, colore)
+            disegno(d, x + 4, y + 4, segno, {"#": C_BIANCO})
     elif nome == "garage":
         rilievo(d, 7, 17, 72, 18)
         rilievo(d, 97, 17, 72, 18)
         disegno(d, 36, 19, ["....##....", "...####...", "..######..", ".########.", "##########", ".########.",
-                            ".###..###.", ".###..###.", ".###..###.", ".###..###."], {"#": C_LUCE})
+                            ".###..###.", ".###..###.", ".###..###.", ".###..###."], {"#": C_BIANCO})
         disegno(d, 125, 20, ["......rrbbb.....", ".....rrrbbbb....", ".....rrrbbbb....", "...##########...", "...##########...",
                              "################", "################"],
-                {"#": C_LUCE, "r": (255, 70, 70), "b": (70, 130, 255)})
+                {"#": C_BIANCO, "r": (255, 70, 70), "b": (70, 130, 255)})
         for s in m["carte"]:
             x, y = angolo(s)
             incasso(d, x, y, 54, 18)
@@ -154,7 +158,7 @@ def sfondo(nome):
         for s in m["voci"]:
             casella(d, s)
     elif nome == "togli":
-        casella(d, 13, 30)
+        casella(d, 13)
         casella(d, m["libretto"][0])
     elif nome == "diagnosi":
         incasso(d, 58, 17, 60, 24, (20, 34, 24))
@@ -169,19 +173,19 @@ def sfondo(nome):
         for s in m["elenco"] + m["fabbrica"]:
             casella(d, s)
     elif nome == "candele":
-        incasso(d, 6, 17, 164, 19, (85, 85, 85))
+        incasso(d, 6, 17, 164, 19)
         rilievo(d, 25, 46, 126, 44, (130, 130, 138))                   # testata del motore
         for x in range(33, 140, 10):
             d.rectangle([x, 84, x + 4, 87], fill=C_SCURO)
         for x, y in ((29, 50), (144, 50), (29, 81), (144, 81), (86, 50), (86, 81)):
-            d.rectangle([x, y, x + 3, y + 3], fill=C_SCURO); d.rectangle([x + 1, y + 1, x + 2, y + 2], fill=C_LUCE)
+            d.rectangle([x, y, x + 3, y + 3], fill=C_SCURO); d.rectangle([x + 1, y + 1, x + 2, y + 2], fill=C_BIANCO)
         for s in m["cilindri"]:
             casella(d, s)
     elif nome == "freni":
         incasso(d, 61, 17, 54, 18)
         incasso(d, 6, 52, 164, 20)
         rilievo(d, 61, 89, 54, 18, (170, 52, 52))
-        disegno(d, 73, 93, STOP, {"#": C_LUCE}, 2)
+        disegno(d, 73, 93, STOP, {"#": C_BIANCO}, 2)
     elif nome == "bulloni":
         cx, cy = 88, 73
         d.ellipse([cx - 49, cy - 49, cx + 49, cy + 49], fill=(28, 28, 30), outline=C_NERO)
@@ -208,15 +212,21 @@ def sfondo(nome):
         incasso(d, 52, 56, 72, 26, (224, 170, 32))
         disegno(d, 78, 50, ["........###", ".......###.", "......###..", ".....###...", "....###....", "...########",
                             "..########.", "......###..", ".....###...", "....###....", "...###.....", "..###......",
-                            ".##........"], {"#": C_LUCE}, 2)
+                            ".##........"], {"#": C_BIANCO}, 2)
         for s in m["sinistra"] + m["destra"]:
             casella(d, s)
     elif nome == "lavori":
         for s in m["elenco"]:
             casella(d, s)
         rilievo(d, 61, 89, 54, 18, (66, 140, 52))
-        disegno(d, 84, 93, ["##......", "####....", "######..", "########", "######..", "####....", "##......"], {"#": C_LUCE})
+        disegno(d, 84, 93, ["##......", "####....", "######..", "########", "######..", "####....", "##......"], {"#": C_BIANCO})
         casella(d, m["stato"][0])
+
+    # targhetta chiara: la scritta "Inventario" la mette Minecraft in grigio scuro
+    y0 = 18 * righe + 18
+    d.rectangle([6, y0, 64, y0 + 11], fill=C_SCURO)
+    d.rectangle([7, y0 + 1, 63, y0 + 10], fill=(164, 178, 222))
+    d.line([7, y0 + 1, 63, y0 + 1], fill=(206, 216, 250))
 
     for r in range(3):                                                 # inventario del giocatore
         for c in range(9):
@@ -403,7 +413,7 @@ def icone():
     for nome, base in (("mg_cursore", out["mg_barra"]), ("mg_cursore_ok", out["mg_verde"])):
         img = base.copy(); d = ImageDraw.Draw(img)
         d.rectangle([5, 1, 10, 14], fill=(0, 0, 0)); d.rectangle([6, 2, 9, 13], fill=TAV["y"])
-        d.line([6, 2, 6, 13], fill=C_LUCE)
+        d.line([6, 2, 6, 13], fill=C_BIANCO)
         out[nome] = img
 
     cifre = {1: ["010", "110", "010", "010", "111"], 2: ["111", "001", "111", "100", "111"],
@@ -661,7 +671,7 @@ def genera():
                               "height": H // 2, "chars": [chr(m["carattere"] + i)]})
     scrivi(f"{RP}/font/gui.json", {"providers": fornitori})
     for nome, img in icone().items():
-        piatto(nome, img, scala=1.75 if nome == "btn_x_grande" else 1.0, tinta=nome == "campione")
+        piatto(nome, img, tinta=nome == "campione")
     for nome, fn in MODELLI.items():
         display = DISPLAY
         m = fn()
@@ -672,8 +682,12 @@ def genera():
     from anteprime import CFG
     for vid in CFG:
         img = icona_veicolo(vid)
-        piatto("auto_" + vid, img, scala=2.35, giu=2)
-        piatto("mini_" + vid, img, scala=1.9)
+        piatto("auto_" + vid, img, scala=2.35, giu=2)             # libretto (riquadro grande)
+        # scala calcolata sull'ingombro vero del veicolo, cosi' non esce dal riquadro
+        x0, y0, x1, y1 = img.getchannel("A").getbbox()
+        largo, alto = 16 * (x1 - x0) / img.width, 16 * (y1 - y0) / img.height
+        piatto("gar_" + vid, img, scala=round(min(16 / alto, 50 / largo), 3))
+        piatto("mini_" + vid, img, scala=round(min(1.9, 17 / alto, 32 / largo), 3))
     import pompa as distributore_3d
     distributore_3d.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
