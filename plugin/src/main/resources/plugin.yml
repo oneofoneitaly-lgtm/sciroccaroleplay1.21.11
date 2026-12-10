@@ -11,3 +11,8 @@ commands:
 permissions:
   veicoli.admin:
     default: op
+    children:
+      veicoli.staff: true
+  veicoli.staff:
+    description: Dare veicoli ai giocatori con /veicolo dai
+    default: op

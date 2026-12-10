@@ -3,6 +3,7 @@ package me.adryh.veicoli;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
@@ -391,6 +392,10 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
         String sub = a.length > 0 ? a[0].toLowerCase() : "";
+        if (sub.equals("dai")) {
+            dai(s, a);
+            return true;
+        }
         if (sub.equals("lista")) {
             tipi.values().forEach(t -> s.sendMessage(Component.text(t.id() + " - " + t.nome() + " (" + t.categoria()
                     + ", " + (int) t.kmh() + " km/h, 0-100 in " + t.scatto() + " s)", NamedTextColor.YELLOW)));
@@ -411,15 +416,52 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             if (vicino != null && ritira(vicino)) s.sendMessage(Component.text("Rimesso in garage: " + vicino.targa, NamedTextColor.GREEN));
             else s.sendMessage(Component.text("Nessun veicolo libero vicino.", NamedTextColor.RED));
         } else {
-            s.sendMessage(Component.text("/veicolo lista | sirena | hud | rimuovi", NamedTextColor.GRAY));
+            String staff = s.hasPermission("veicoli.staff") ? " | dai" : "";
+            s.sendMessage(Component.text("/veicolo lista | sirena | hud | rimuovi" + staff, NamedTextColor.GRAY));
         }
         return true;
+    }
+
+    /** /veicolo dai <giocatore> <modello>: lo staff mette un veicolo nel garage di qualcuno. */
+    private void dai(CommandSender s, String[] a) {
+        if (!s.hasPermission("veicoli.staff")) {
+            s.sendMessage(Component.text("Comando riservato allo staff.", NamedTextColor.RED));
+            return;
+        }
+        if (a.length != 3) {
+            s.sendMessage(Component.text("Uso: /veicolo dai <giocatore> <modello>", NamedTextColor.GRAY));
+            return;
+        }
+        OfflinePlayer chi = getServer().getPlayerExact(a[1]);
+        if (chi == null) chi = getServer().getOfflinePlayerIfCached(a[1]);
+        if (chi == null) {
+            s.sendMessage(Component.text("Giocatore mai entrato nel server: " + a[1], NamedTextColor.RED));
+            return;
+        }
+        Veicolo v = immatricola(a[2].toLowerCase(), chi.getUniqueId(), "Staff " + s.getName(), 0, "");
+        if (v == null) {
+            s.sendMessage(Component.text("Modello sconosciuto: " + a[2] + " (vedi /veicolo lista)", NamedTextColor.RED));
+            return;
+        }
+        s.sendMessage(Component.text("Hai dato " + v.tipo.nome() + " (" + v.targa + ") a " + a[1], NamedTextColor.GREEN));
+        Player online = chi.getPlayer();
+        if (online != null) {
+            online.sendMessage(Component.text("Hai ricevuto " + v.tipo.nome() + " (" + v.targa
+                    + "): lo trovi nel /garage.", NamedTextColor.GREEN));
+        }
+        getLogger().info(s.getName() + " ha dato " + v.tipo.id() + " " + v.targa + " a " + a[1]);
     }
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
         List<String> out = new ArrayList<>();
+        boolean staff = s.hasPermission("veicoli.staff");
         if (a.length == 1) out.addAll(List.of("lista", "sirena", "hud", "rimuovi"));
+        if (a.length == 1 && staff) out.add("dai");
+        if (staff && a.length > 1 && a[0].equalsIgnoreCase("dai")) {
+            if (a.length == 2) getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
+            if (a.length == 3) out.addAll(tipi.keySet());
+        }
         String q = a[a.length - 1].toLowerCase();
         out.removeIf(x -> !x.toLowerCase().startsWith(q));
         return out;
