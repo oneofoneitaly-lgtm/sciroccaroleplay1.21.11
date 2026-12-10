@@ -1,14 +1,13 @@
 """Musi e fari specifici per modello."""
 import math
 import numpy as np
-from motore import col, px, flat, edge_dist
+from motore import col, px, flat, edge_dist, rgb
 
 
 def _mesh(c1="black", c2="plastic", step=2.0, h=1.3):
+    """prese d'aria nere piene (stile pulito)."""
     def paint(p, n, e):
-        u, y = p[0], p[1]
-        x = (u + (step/2 if int(y/h) % 2 else 0)) % step
-        return px(col(c2), 1.5) if x < .5 or (y % h) < .32 else px(col(c1), .9)
+        return px(col("black"), 1.0)
     return paint
 
 
@@ -42,8 +41,7 @@ def audi(car, P, wn, ny, yl):
     gw = car.s.get("gw", 8.6); top = ny-.2; bot = yl+.7; mid = top-(top-bot)*.34
     def honey(p, n, e):
         u, y = p[0], p[1]
-        x = (u + (1.3 if int(y/1.5) % 2 else 0)) % 2.6
-        return px(col("silver"), .62) if x < .55 or (y % 1.5) < .4 else px(col("black"), .85)
+        return px(col("silver"), .7) if (y % 2.2) < .5 else px(col("black"), .9)
     _poly(car, [(-gw*.7, top), (gw*.7, top), (gw, mid), (gw*.74, bot), (-gw*.74, bot), (-gw, mid)], honey, frame="silver", fw=.95)
     _side_intakes(car, wn, yl, gw+.5, yl+5.4)
 
@@ -123,8 +121,7 @@ def alfa(car, P, wn, ny, yl):
     top = ny+.2
     def honey(p, n, e):
         u, y = p[0], p[1]
-        x = (u + (.9 if int(y/1.2) % 2 else 0)) % 1.8
-        return px(col("silver"), .8) if x < .45 or (y % 1.2) < .35 else px(col("black"), .85)
+        return px(col("silver"), .8) if (y % 1.8) < .45 else px(col("black"), .9)
     _poly(car, [(-4.6, top-.6), (-1.6, top), (1.6, top), (4.6, top-.6), (3.2, top-3.6), (0, yl+2.4), (-3.2, top-3.6)], honey, dz=.7, frame="chrome", fw=.8)
     _both(car, [(6.0, yl+4.2), (wn-.7, yl+5.0), (wn-1.2, yl+.8), (5.2, yl+.8)], _mesh(), dz=.5, frame="gloss", fw=.5)
 
@@ -233,43 +230,39 @@ def lamp_lambo(car):
     """lama appuntita con firma LED a Y."""
     n = car.nose; ny = car.hood[0][1]; wn = car.w(n)
     st = [(.3, .9, 7.8), (2.5, 1.0, 6.6), (5.0, 1.4, 5.4), (8.5, 2.2, 3.4)]
-    def paint(p, nn, e):
+    def paint(p, nn, e):                       # vetro pieno azzurrino con una sola lama LED
         d = n - p[2]; ao, ai = _interp(st, d); a = car.w(p[2]) - abs(p[0])
-        if _lens(car, p, d, ao, ai): return px(col("black"), 1.0)
-        mid = ao + (ai-ao)*.5
-        if abs(a - (ao+1.1)) < .55 or (d < 4.5 and abs(a - (mid + d*.25)) < .55) or (d < 1.7 and a > mid): return px(col("drl"), 1.0)
-        return px(col("gloss"), 1.35)
+        if a < ao+.3 or a > ai-.3: return px(col("black"), 1.0)
+        return px(col("drl"), 1.0) if abs(a - (ao+1.5)) < .6 else px(rgb("8fb4dc"), 1.0)
     _hoodlamp(car, st, paint)
     car.m.both([(wn-8, ny-.7, n+.5), (wn-.8, ny+.2, n+.5), (wn-1.4, ny-1.8, n+.5), (wn-6.6, ny-1.7, n+.5)],
-               lambda p, nn, e: px(col("drl"), 1.0) if abs(p[1]-(ny-.8)) < .45 else px(col("gloss"), 1.2))
+               lambda p, nn, e: px(rgb("8fb4dc"), 1.0))
 
 
 def lamp_ferrari(car):
     """goccia allungata sul parafango, LED a L."""
     n = car.nose; ny = car.hood[0][1]; wn = car.w(n)
     st = [(.4, 1.2, 5.6), (3.0, 1.0, 5.4), (7.0, 1.2, 4.6), (11.5, 2.0, 3.2)]
-    def paint(p, nn, e):
+    def paint(p, nn, e):                       # vetro pieno azzurrino con una sola lama LED
         d = n - p[2]; ao, ai = _interp(st, d); a = car.w(p[2]) - abs(p[0])
-        if _lens(car, p, d, ao, ai): return px(col("black"), 1.0)
-        if abs(a - (ao+1.1)) < .65 or abs(d-2.4) < .65: return px(col("drl"), 1.0)
-        return px(col("lamp"), 1.0) if math.hypot(a-(ao+2.6), (d-6)*.6) < 1.0 else px(col("gloss"), 1.35)
+        if a < ao+.3 or a > ai-.3: return px(col("black"), 1.0)
+        return px(col("drl"), 1.0) if abs(a - (ao+1.5)) < .7 else px(rgb("8fb4dc"), 1.0)
     _hoodlamp(car, st, paint, car.s["color"])
     car.m.both([(wn-5.6, ny-.2, n+.5), (wn-1.2, ny+.1, n+.5), (wn-1.6, ny-1.6, n+.5), (wn-4.8, ny-1.7, n+.5)],
-               lambda p, nn, e: px(col("drl"), 1.0) if abs(p[1]-(ny-.6)) < .45 else px(col("gloss"), 1.2))
+               lambda p, nn, e: px(rgb("8fb4dc"), 1.0))
 
 
 def lamp_mclaren(car):
     """orbita scura profonda con virgola LED."""
     n = car.nose; ny = car.hood[0][1]; wn = car.w(n)
     st = [(.3, .8, 7.6), (3.0, .9, 7.4), (6.5, 1.5, 6.4), (10.5, 2.6, 4.4)]
-    def paint(p, nn, e):
+    def paint(p, nn, e):                       # vetro pieno azzurrino con una sola lama LED
         d = n - p[2]; ao, ai = _interp(st, d); a = car.w(p[2]) - abs(p[0])
-        if a < ao+.5 or a > ai-.5: return px(col(car.s["color"]), 1.22)
-        if abs(a-(ao+1.4)) < .55: return px(col("drl"), 1.0)
-        return px(col("black"), 2.2 if math.hypot(a-(ao+3.6), (d-3.5)*.7) < 1.1 else .8)
+        if a < ao+.3 or a > ai-.3: return px(col("black"), 1.0)
+        return px(col("drl"), 1.0) if abs(a - (ao+1.6)) < .6 else px(rgb("8fb4dc"), 1.0)
     _hoodlamp(car, st, paint, "carbon")
     car.m.both([(wn-7.4, ny+.1, n+.6), (wn-1.0, ny+.4, n+.6), (wn-2.2, ny-2.6, n+.6), (wn-6.0, ny-2.4, n+.6)],
-               lambda p, nn, e: px(col("drl"), 1.0) if abs(p[1]-(ny-.5)) < .45 else px(col("black"), 1.0))
+               lambda p, nn, e: px(rgb("8fb4dc"), 1.0))
 
 
 LAMPS = dict(lambo=lamp_lambo, ferrari=lamp_ferrari, mclaren=lamp_mclaren)

@@ -38,12 +38,16 @@ def q(k, step=.045):
     return round(k/step)*step
 
 
+# stile pulito dei veicoli: niente grana e bordi appena accennati (modelli.py li imposta e li ripristina)
+STILE = {"grana": 1.0, "bordo": 1.0}
+
+
 def jitter(p):
     """variazione minima a blocchetti di 2 pixel (niente rumore a pixel singoli)."""
     h = (int(math.floor(p[0]/2))*73856093 ^ int(math.floor(p[1]/1.5))*19349663 ^ int(math.floor(p[2]/3))*83492791) & 0xffffffff
     h ^= h >> 13
     h = (h*0x5bd1e995) & 0xffffffff
-    return ((h >> 20) % 5 - 2)*.011
+    return ((h >> 20) % 5 - 2)*.011*STILE["grana"]
 
 
 def px(color, k=1.0, a=255):
@@ -66,8 +70,8 @@ def flat(mat, ao=1.0, rim=True, a=255):
         k = .93 + .12*max(0, n[1]) + jitter(p)*ao
         if rim:
             d = edge_dist(p, e)
-            if d < .45: k -= .16*ao
-            elif d < 1.1: k -= .06*ao
+            if d < .45: k -= .16*ao*STILE["bordo"]
+            elif d < 1.1: k -= .06*ao*STILE["bordo"]
         return px(base, q(k), a)
     return paint
 

@@ -5,7 +5,8 @@ import numpy as np
 from motore import ROOT, PACK, NS, GRIGIO, face_corners, bake, save_item, save_bbmodel
 import hud
 import suono
-from auto import Car, wheel
+from stile import Auto as Car, ruota as wheel
+import motore
 from moto import bike, fork
 
 # f = avanti (+) / indietro (-), y = altezza, in pixel (16 = 1 blocco).
@@ -236,6 +237,7 @@ def ricolora(spec, nuovo):
 
 
 def main(only=()):
+    motore.STILE.update(grana=0.0, bordo=.35)
     if not only:
         shutil.rmtree(PACK, ignore_errors=True)
     os.makedirs(PACK, exist_ok=True)
@@ -304,6 +306,7 @@ def main(only=()):
               open(f"{PACK}/pack.mcmeta", "w"), indent=1)
     suoni([v for v, *_ in CARS + BIKES])
     hud.genera()
+    motore.STILE.update(grana=1.0, bordo=1.0)
     import server_pack
     server_pack.genera()
     zp = f"{ROOT}/Veicoli-ResourcePack.zip"
