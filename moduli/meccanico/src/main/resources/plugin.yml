@@ -5,4 +5,4 @@ api-version: "1.21.11"
 author: "@Adryh01"
 depend: [SciroccaBase, Veicoli]
 commands:
-  officina: { description: Prendi gli attrezzi del meccanico, aliases: [attrezzi] }
+  officina: { description: Officina: attrezzi e elaborazione motore (solo meccanico), aliases: [attrezzi] }

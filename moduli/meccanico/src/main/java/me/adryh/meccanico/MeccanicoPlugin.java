@@ -68,6 +68,22 @@ public final class MeccanicoPlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         base.registraPos(LAVORO, p -> Listino.vendi(p, "pos officina", "officina", listino()));
         base.fatture().gestore("officina", (f, cliente) -> List.of("Lavoro eseguito in officina"));
+        base.fatture().gestore("tuning", new Fatture.Gestore() {
+            @Override
+            public List<String> pagata(Fattura f, Player cliente) {
+                Veicolo v = veicoli.perTarga(f.dati.get("targa"));
+                if (v == null) return null;
+                int stage = Integer.parseInt(f.dati.get("stage"));
+                if (stage != v.stage() + 1) return null;
+                v.stage(stage);
+                veicoli.salva();
+                if (v.posizioneMondo() != null) {
+                    v.posizioneMondo().getWorld().playSound(v.posizioneMondo(), Sound.BLOCK_ANVIL_USE, 1f, 0.6f);
+                    v.posizioneMondo().getWorld().spawnParticle(Particle.FLAME, v.posizioneMondo().add(0, 0.6, 0), 30, 0.6, 0.3, 0.6, 0.05);
+                }
+                return List.of("Targa " + v.targa(), "Motore stage " + stage);
+            }
+        });
         base.fatture().gestore("vernice", new Fatture.Gestore() {
             @Override
             public List<String> pagata(Fattura f, Player cliente) {
@@ -218,13 +234,11 @@ public final class MeccanicoPlugin extends JavaPlugin implements Listener {
         diagnosi(e.getPlayer(), e.veicolo());
     }
 
-    @Override
-    public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
-        if (!(s instanceof Player p)) return true;
-        if (!base.fa(p, LAVORO)) {
-            p.sendMessage(Testo.msg("solo il meccanico in servizio", Testo.ROSSO));
-            return true;
-        }
+    private double prezzoStage(int n) {
+        return getConfig().getDouble("stage.stage" + n, n == 1 ? 3000 : n == 2 ? 7500 : 15000);
+    }
+
+    private void attrezzi(Player p) {
         boolean ha = false;
         for (ItemStack i : p.getInventory().getContents()) ha |= "diagnosi".equals(Oggetti.tipo(i));
         if (!ha) {
@@ -233,6 +247,66 @@ public final class MeccanicoPlugin extends JavaPlugin implements Listener {
         }
         base.daiPos(p);
         p.sendMessage(Testo.msg("hai l'apparecchio di diagnosi e il pos", Testo.VERDE));
+    }
+
+    /** /officina: attrezzi oppure elaborazione del motore del veicolo piu' vicino. */
+    private void officina(Player p) {
+        Menu m = new Menu("negozio", "officina");
+        List<Integer> posti = m.zona("elenco");
+        m.metti(posti.get(1), Oggetti.icona("parte_motore", Testo.t("attrezzi", NamedTextColor.WHITE),
+                Testo.t("diagnosi e pos", Testo.GRIGIO), Testo.t("clicca per prenderli", Testo.VERDE)), c -> {
+            p.closeInventory();
+            attrezzi(p);
+        });
+        m.metti(posti.get(3), Oggetti.icona("parte_motore", Testo.t("elaborazione motore", Testo.ORO),
+                Testo.t("stage 1, 2 e 3", Testo.GRIGIO), Testo.t("vai al veicolo piu' vicino", Testo.VERDE)), c -> {
+            Veicolo v = veicoli.piuVicino(p, 7);
+            if (v == null) {
+                p.sendMessage(Testo.msg("nessun veicolo vicino", Testo.ROSSO));
+                p.closeInventory();
+            } else {
+                elabora(p, v);
+            }
+        });
+        m.metti(m.casella("chiudi"), Oggetti.icona("btn_x", Testo.t("chiudi", Testo.ROSSO)), c -> p.closeInventory());
+        m.apri(p);
+    }
+
+    private void elabora(Player p, Veicolo v) {
+        if (!lavorabile(p, v)) return;
+        Menu m = new Menu("negozio", "elaborazione " + v.targa());
+        List<Integer> posti = m.zona("elenco");
+        for (int n = 1; n <= 3; n++) {
+            int stage = n;
+            boolean fatto = v.stage() >= n, prossimo = v.stage() + 1 == n;
+            m.metti(posti.get(n * 2 - 1), Oggetti.icona("parte_motore", Testo.t("stage " + n, fatto ? Testo.VERDE : Testo.ORO),
+                    Testo.t("+" + (8 * n + (n == 3 ? 1 : 0)) + "% velocita'", Testo.GRIGIO), Testo.t("+" + 25 * n + "% ripresa", Testo.GRIGIO),
+                    Testo.n(Testo.euro(prezzoStage(n)), Testo.ORO),
+                    Testo.t(fatto ? "gia' montato" : prossimo ? "clicca: fattura al proprietario" : "prima lo stage " + (n - 1),
+                            fatto ? Testo.VERDE : prossimo ? Testo.VERDE : Testo.ROSSO)),
+                    prossimo ? c -> {
+                        Player cliente = getServer().getPlayer(v.proprietario());
+                        if (cliente == null || !lavorabile(p, v)) {
+                            p.sendMessage(Testo.msg("il proprietario deve essere online", Testo.ROSSO));
+                            return;
+                        }
+                        p.closeInventory();
+                        base.fatture().emetti("tuning", p, cliente, "Motore stage " + stage, prezzoStage(stage),
+                                Map.of("targa", v.targa(), "stage", String.valueOf(stage)));
+                    } : null);
+        }
+        m.metti(m.casella("chiudi"), Oggetti.icona("btn_x", Testo.t("chiudi", Testo.ROSSO)), c -> p.closeInventory());
+        m.apri(p);
+    }
+
+    @Override
+    public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
+        if (!(s instanceof Player p)) return true;
+        if (!base.fa(p, LAVORO)) {
+            p.sendMessage(Testo.msg("solo il meccanico in servizio", Testo.ROSSO));
+            return true;
+        }
+        officina(p);
         return true;
     }
 }

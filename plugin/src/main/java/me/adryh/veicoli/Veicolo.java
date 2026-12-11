@@ -70,6 +70,8 @@ public final class Veicolo {
     boolean fuori;
     /** true = auto in mostra al concessionario: non si usa, non si salva col resto. */
     boolean esposto;
+    /** Elaborazione del motore: 0 = di serie, 1..3 = stage. */
+    int stage;
     private int eta;
 
     Veicolo(VeicoliPlugin plugin, UUID id, Tipo tipo, UUID proprietario, String mondo,
@@ -92,6 +94,15 @@ public final class Veicolo {
 
     public UUID id() { return id; }
     public boolean esposto() { return esposto; }
+    public int stage() { return stage; }
+
+    /** Stage 1/2/3: piu' velocita' massima e ripresa. */
+    public void stage(int s) {
+        stage = Math.max(0, Math.min(3, s));
+        double kmh = tipo.kmh() * (1 + 0.08 * stage + (stage == 3 ? 0.01 : 0));
+        fisica.maxSpeed = kmh * Fisica.KMH;
+        fisica.accel = Fisica.accelerazione(kmh, tipo.scatto() / (1 + 0.25 * stage));
+    }
     /** Sterzata non voluta, per chi guida senza saper guidare. */
     public void sbanda(double gradi) { fisica.yaw += gradi; }
     public Tipo tipo() { return tipo; }

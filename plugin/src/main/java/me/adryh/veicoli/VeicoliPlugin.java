@@ -136,6 +136,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             v.freni = c.getDouble("freni", 100);
             v.gomme = c.getDouble("gomme", 100);
             v.batteria = c.getDouble("batteria", 100);
+            v.stage(c.getInt("stage"));
             v.targa = c.getString("targa", "");
             v.telaio = c.getString("telaio", "");
             v.venditore = c.getString("venditore", "");
@@ -157,6 +158,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
             String k = v.id + ".";
             y.set(k + "tipo", v.tipo.id());
             y.set(k + "proprietario", v.proprietario.toString());
+            y.set(k + "stage", v.stage);
             y.set(k + "targa", v.targa);
             y.set(k + "telaio", v.telaio);
             y.set(k + "venditore", v.venditore);

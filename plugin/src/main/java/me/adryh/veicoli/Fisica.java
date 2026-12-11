@@ -22,9 +22,9 @@ public final class Fisica {
     /** 1 blocco = 1 metro, 20 tick al secondo: km/h -> blocchi per tick. */
     public static final double KMH = 1.0 / 72.0;
     /** Aderenza e frenata in blocchi/tick^2 (0.025 = 1 g). */
-    private static final double GRIP = 0.052, FRENO = 0.028;
+    private static final double GRIP = 0.066, FRENO = 0.03;
     /** Quanto sterzano in piu' rispetto al valore "sterzo" di veicoli.yml. */
-    private static final double AGILITA = 1.35;
+    private static final double AGILITA = 1.7;
 
     /** Accelerazione (blocchi/tick^2) che porta da 0 a 100 km/h in "scatto" secondi con la curva usata in tick(). */
     public static double accelerazione(double kmh, double scatto) {
@@ -33,7 +33,8 @@ public final class Fisica {
         return max / (k * scatto * 20) * 0.5 * Math.log((1 + x) / (1 - x));
     }
 
-    public final double maxSpeed, accel, maxSteer, wheelBase, wheelRadius;
+    public double maxSpeed, accel;
+    public final double maxSteer, wheelBase, wheelRadius;
     public final boolean bike;
 
     public Fisica(double maxSpeed, double accel, double maxSteer, double wheelBase, double wheelRadius, boolean bike) {
@@ -49,8 +50,8 @@ public final class Fisica {
         fermoDa = Math.abs(vf) < 0.01 ? fermoDa + 1 : 0;
         boolean indietro = s && (vf < -0.01 || fermoDa > 6);
         boolean frena = (s && vf > 0.01) || (w && vf < -0.01);
-        gas = clamp(gas + ((w && vf >= -0.01) || indietro ? 0.07 : -0.2), 0, 1);
-        freno = clamp(freno + (frena ? 0.12 : -0.3), 0, 1);
+        gas = clamp(gas + ((w && vf >= -0.01) || indietro ? 0.16 : -0.3), 0, 1);
+        freno = clamp(freno + (frena ? 0.22 : -0.4), 0, 1);
 
         if (burnout) {
             vf *= 0.8;
@@ -59,7 +60,7 @@ public final class Fisica {
             vf = vf > 0 ? Math.max(0, vf - forza) : Math.min(0, vf + forza);
         } else if (w) {
             double ripresa = 1 - 0.6 * Math.pow(Math.max(0, vf) / maxSpeed, 2);
-            vf = Math.min(maxSpeed, vf + accel * ripresa * (0.35 + 0.65 * gas));
+            vf = Math.min(maxSpeed, vf + accel * ripresa * (0.6 + 0.4 * gas));
         } else if (indietro) {
             vf = Math.max(-Math.min(0.3, maxSpeed * 0.2), vf - accel * 0.5 * gas);
         } else {
@@ -71,9 +72,9 @@ public final class Fisica {
 
         double ratio = Math.min(1, Math.abs(vf) / maxSpeed);
         double input = (d ? 1 : 0) - (a ? 1 : 0);
-        double target = input * maxSteer * AGILITA * (space ? 1.0 : 1.0 - 0.5 * ratio);
+        double target = input * maxSteer * AGILITA * (space ? 1.0 : 1.0 - 0.4 * ratio);
         // il volante gira piano quando si sterza e torna dritto un po' piu' in fretta
-        double passo = Math.abs(target) > Math.abs(steer) && target * steer >= 0 ? 4.5 : 7;
+        double passo = Math.abs(target) > Math.abs(steer) && target * steer >= 0 ? 7.5 : 11;
         steer += clamp(target - steer, -passo, passo);
 
         // in derapata conta la velocita' totale, non solo quella lungo il muso
@@ -83,9 +84,9 @@ public final class Fisica {
         double yawRate = giro / wheelBase * Math.tan(Math.toRadians(steer));   // modello a bicicletta
         if (space) yawRate *= 1.2;
         // oltre il limite delle gomme la curva si allarga (sottosterzo), come un'auto vera
-        double limite = Math.min(Math.toRadians(space ? 7 : 8.5), GRIP * aderenza * (space ? 1.8 : 1) / Math.max(0.01, Math.abs(giro)));
+        double limite = Math.min(Math.toRadians(space ? 9 : 11), GRIP * aderenza * (space ? 1.8 : 1) / Math.max(0.01, Math.abs(giro)));
         yawRate = clamp(yawRate, -limite, limite);
-        imbardata += (yawRate - imbardata) * (space ? 0.25 : 0.4);            // il peso non cambia direzione di colpo
+        imbardata += (yawRate - imbardata) * (space ? 0.35 : 0.6);            // il peso non cambia direzione di colpo
         if (Math.abs(vf) < 0.01 && !space) imbardata = 0;
         yawRate = imbardata;
 
