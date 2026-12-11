@@ -2,8 +2,8 @@
 ritiro-distanza: 0
 # mezzi di servizio che compaiono in /garage per chi fa quel lavoro (ed e' in servizio)
 flotta:
-  polizia: [polizia_alfa, polizia_panda, polizia_jeep]
+  polizia: [polizia_alfa, polizia_panda, polizia_jeep, k_police_car, k_police_helicopter]
   carabinieri: [carabinieri_alfa, carabinieri_panda, carabinieri_jeep]
   finanza: [finanza_alfa, finanza_panda, finanza_jeep]
   militare: [militare_jeep, militare_defender]
-  ambulanza: [ambulanza, automedica, s_ambulanza, s_autopompa]
+  ambulanza: [k_ambulance, s_ambulanza, s_autopompa, k_firetruck, k_fire_helicopter, k_sea_rescue_speedboat]

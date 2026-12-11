@@ -1,0 +1,605 @@
+# generato da tools/city_pack.py (solo misure, nessun modello)
+categorie: {salotto: City casa, servizi: City servizi, svago: City svago}
+arredi:
+  k_bed:
+    nome: Letto
+    categoria: salotto
+    alto: 16
+    solidi: []
+    sedute:
+    - [0.0, 6, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_bed_double:
+    nome: Letto matrimoniale
+    categoria: salotto
+    alto: 21
+    solidi: []
+    sedute:
+    - [0.6, 4, 0.4]
+    - [-0.5, 4, 0.4]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.6
+  k_bed_new:
+    nome: Letto grande
+    categoria: salotto
+    alto: 25
+    solidi: []
+    sedute:
+    - [-0.55, 8, -0.45]
+    - [0.55, 8, -0.45]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_sofa:
+    nome: Divano
+    categoria: salotto
+    alto: 21
+    solidi: []
+    sedute:
+    - [-0.5, 3, 0.0]
+    - [0.45, 3, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 3.0
+  k_sofa2:
+    nome: Divanetto
+    categoria: salotto
+    alto: 24
+    solidi: []
+    sedute:
+    - [0.0, 6, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_sofa_chair:
+    nome: Poltrona
+    categoria: salotto
+    alto: 24
+    solidi: []
+    sedute:
+    - [0.0, 11, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.6
+  k_sofa_double:
+    nome: Divano ad angolo
+    categoria: salotto
+    alto: 25
+    solidi: []
+    sedute:
+    - [0.0, 8, 0.0]
+    - [1.3, 8, 1.2]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_chair:
+    nome: Sedia da ufficio
+    categoria: salotto
+    alto: 26
+    solidi: []
+    sedute:
+    - [0.0, 4, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.6
+  k_chair2:
+    nome: Sedia
+    categoria: salotto
+    alto: 27
+    solidi: []
+    sedute:
+    - [-0.0, 4, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_chair3:
+    nome: Sedia alta
+    categoria: salotto
+    alto: 25
+    solidi: []
+    sedute:
+    - [0.0, 14, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.4
+  k_chair_game:
+    nome: Sedia da gaming
+    categoria: salotto
+    alto: 29
+    solidi: []
+    sedute:
+    - [0.0, 4, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.6
+  k_bar_chair:
+    nome: Sgabello da bar
+    categoria: salotto
+    alto: 17
+    solidi: []
+    sedute:
+    - [0.0, 16, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.6
+  k_beach_chair:
+    nome: Sdraio
+    categoria: salotto
+    alto: 25
+    solidi: []
+    sedute:
+    - [-0.02, 6, -0.1]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_bench:
+    nome: Panchina
+    categoria: salotto
+    alto: 22
+    solidi: []
+    sedute:
+    - [-0.8, 9, -0.2]
+    - [0.8, 9, -0.2]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.4
+  k_table:
+    nome: Tavolo
+    categoria: salotto
+    alto: 18
+    solidi:
+    - [-1, 0, 0]
+    - [0, 0, 0]
+    - [1, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_glass_table:
+    nome: Tavolo di vetro
+    categoria: salotto
+    alto: 11
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.4
+  k_desk:
+    nome: Scrivania
+    categoria: salotto
+    alto: 17
+    solidi:
+    - [-1, 0, 0]
+    - [0, 0, 0]
+    - [1, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_tv_desk:
+    nome: Mobile TV
+    categoria: salotto
+    alto: 14
+    solidi:
+    - [-1, 0, 0]
+    - [0, 0, 0]
+    - [1, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 3.0
+  k_television:
+    nome: Televisione
+    categoria: salotto
+    alto: 20
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.4
+  k_pc:
+    nome: Computer
+    categoria: salotto
+    alto: 13
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_bookshelf:
+    nome: Libreria
+    categoria: salotto
+    alto: 34
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_closet:
+    nome: Armadio
+    categoria: salotto
+    alto: 40
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.6
+  k_cabinate:
+    nome: Credenza
+    categoria: salotto
+    alto: 14
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_piano:
+    nome: Pianoforte
+    categoria: salotto
+    alto: 25
+    solidi: []
+    sedute:
+    - [0.0, 3, -1.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_chandelier:
+    nome: Lampadario
+    categoria: salotto
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: true
+    parete: false
+    soffitto: true
+    scala: 2.0
+  k_ceiling_light:
+    nome: Plafoniera
+    categoria: salotto
+    alto: 14
+    solidi: []
+    sedute: []
+    luce: true
+    parete: false
+    soffitto: true
+    scala: 2.0
+  k_modern_plant:
+    nome: Pianta moderna
+    categoria: salotto
+    alto: 26
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_fridge:
+    nome: Frigorifero
+    categoria: servizi
+    alto: 33
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_freezer:
+    nome: Congelatore
+    categoria: servizi
+    alto: 16
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_oven:
+    nome: Forno
+    categoria: servizi
+    alto: 16
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_microwave:
+    nome: Microonde
+    categoria: servizi
+    alto: 10
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_sink:
+    nome: Lavandino
+    categoria: servizi
+    alto: 24
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_washing_machine:
+    nome: Lavatrice
+    categoria: servizi
+    alto: 22
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_toilet:
+    nome: WC
+    categoria: servizi
+    alto: 25
+    solidi: []
+    sedute:
+    - [0.0, 8, 0.0]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_shower:
+    nome: Doccia
+    categoria: servizi
+    alto: 47
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    - [0, 2, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_jacuzzi:
+    nome: Idromassaggio
+    categoria: servizi
+    alto: 16
+    solidi: []
+    sedute:
+    - [0.0, 3, -0.5]
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_grill:
+    nome: Barbecue
+    categoria: servizi
+    alto: 23
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.6
+  k_fan:
+    nome: Ventilatore
+    categoria: servizi
+    alto: 27
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.6
+  k_pooltable:
+    nome: Biliardo
+    categoria: svago
+    alto: 18
+    solidi:
+    - [0, 0, -1]
+    - [0, 0, 0]
+    - [0, 0, 1]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_pingpong:
+    nome: Ping pong
+    categoria: svago
+    alto: 19
+    solidi:
+    - [-1, 0, -1]
+    - [-1, 0, 0]
+    - [-1, 0, 1]
+    - [0, 0, -1]
+    - [0, 0, 0]
+    - [0, 0, 1]
+    - [1, 0, -1]
+    - [1, 0, 0]
+    - [1, 0, 1]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_telescope:
+    nome: Telescopio
+    categoria: svago
+    alto: 31
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_umbrella:
+    nome: Ombrellone
+    categoria: svago
+    alto: 48
+    solidi:
+    - [-1, 0, -1]
+    - [-1, 0, 0]
+    - [-1, 0, 1]
+    - [-1, 1, -1]
+    - [-1, 1, 0]
+    - [-1, 1, 1]
+    - [-1, 2, -1]
+    - [-1, 2, 0]
+    - [-1, 2, 1]
+    - [0, 0, -1]
+    - [0, 0, 0]
+    - [0, 0, 1]
+    - [0, 1, -1]
+    - [0, 1, 0]
+    - [0, 1, 1]
+    - [0, 2, -1]
+    - [0, 2, 0]
+    - [0, 2, 1]
+    - [1, 0, -1]
+    - [1, 0, 0]
+    - [1, 0, 1]
+    - [1, 1, -1]
+    - [1, 1, 0]
+    - [1, 1, 1]
+    - [1, 2, -1]
+    - [1, 2, 0]
+    - [1, 2, 1]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_lampost:
+    nome: Lampione
+    categoria: svago
+    alto: 85
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    - [0, 2, 0]
+    sedute: []
+    luce: true
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_cone:
+    nome: Cono stradale
+    categoria: svago
+    alto: 14
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_recycle_bin:
+    nome: Raccolta differenziata
+    categoria: svago
+    alto: 22
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_tank:
+    nome: Serbatoio
+    categoria: svago
+    alto: 18
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 1.4
+  k_boat_control:
+    nome: Plancia di comando
+    categoria: svago
+    alto: 26
+    solidi:
+    - [-2, 0, 0]
+    - [-2, 1, 0]
+    - [-1, 0, 0]
+    - [-1, 1, 0]
+    - [0, 0, 0]
+    - [0, 1, 0]
+    - [1, 0, 0]
+    - [1, 1, 0]
+    - [2, 0, 0]
+    - [2, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0
+  k_boat_control_rudder:
+    nome: Timone
+    categoria: svago
+    alto: 26
+    solidi:
+    - [-2, 0, 0]
+    - [-2, 1, 0]
+    - [-1, 0, 0]
+    - [-1, 1, 0]
+    - [0, 0, 0]
+    - [0, 1, 0]
+    - [1, 0, 0]
+    - [1, 1, 0]
+    - [2, 0, 0]
+    - [2, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+    scala: 2.0

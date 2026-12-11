@@ -40,15 +40,29 @@ public final class GaragePlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        // config vecchio: aggiunge i mezzi di soccorso del pacchetto extra (si vedono solo se attivi)
-        if (getConfig().getStringList("flotta.ambulanza").equals(java.util.List.of("ambulanza", "automedica"))) {
-            getConfig().set("flotta.ambulanza",
-                    java.util.List.of("ambulanza", "automedica", "s_ambulanza", "s_autopompa"));
-            saveConfig();
-        }
+        aggiornaFlotta();
         veicoli = (VeicoliPlugin) getServer().getPluginManager().getPlugin("Veicoli");
         base = BasePlugin.get();
         getServer().getPluginManager().registerEvents(this, this);
+    }
+
+    /** Config vecchio: toglie i mezzi che non esistono piu' e aggiunge quelli del City Pack (una volta sola). */
+    private void aggiornaFlotta() {
+        if (getConfig().isSet("flotta-city")) return;
+        aggiungi("polizia", "k_police_car", "k_police_helicopter");
+        aggiungi("ambulanza", "k_ambulance", "s_ambulanza", "s_autopompa", "k_firetruck", "k_fire_helicopter",
+                "k_sea_rescue_speedboat");
+        getConfig().set("flotta-city", true);
+        saveConfig();
+    }
+
+    private void aggiungi(String lavoro, String... mezzi) {
+        List<String> lista = new ArrayList<>(getConfig().getStringList("flotta." + lavoro));
+        lista.removeAll(List.of("ambulanza", "automedica"));
+        for (String m : mezzi) {
+            if (!lista.contains(m)) lista.add(m);
+        }
+        getConfig().set("flotta." + lavoro, lista);
     }
 
     // ------------------------------------------------------------------ menu garage

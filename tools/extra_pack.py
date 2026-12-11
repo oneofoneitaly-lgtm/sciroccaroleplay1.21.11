@@ -1,7 +1,7 @@
 """Pacchetto "extra" di Scirocca: veicoli di terze parti (pack sebxter) e armi Adryh.
 I loro file NON stanno nel progetto pubblico: si passano le cartelle gia' scompattate.
 
-    python3 tools/extra_pack.py <cartella veicoli> <cartella armi>
+    python3 tools/extra_pack.py <cartella veicoli> <cartella armi> [cartella City Pack]
 
 Scrive Scirocca-Extra-ResourcePack.zip (da caricare su un link privato) e
 plugin/src/main/resources/extra.yml (solo misure, nessun modello)."""
@@ -330,12 +330,15 @@ def armi(cartella):
                     f.write(z.read(n))
 
 
-def genera(cartella_veicoli, cartella_armi):
+def genera(cartella_veicoli, cartella_armi, cartella_citta=None):
     shutil.rmtree(USCITA, ignore_errors=True)
     os.makedirs(f"{USCITA}/assets")
     server_pack.RP = f"{USCITA}/assets/rp"
     catalogo = veicoli(cartella_veicoli)
     armi(cartella_armi)
+    if cartella_citta:
+        import city_pack
+        catalogo.update(city_pack.genera(cartella_citta, USCITA, icone)[0])
     shutil.copyfile(f"{ROOT}/resourcepack/pack.mcmeta", f"{USCITA}/pack.mcmeta")
     scrivi(f"{USCITA}/pack.mcmeta", {"pack": {**leggi(f"{USCITA}/pack.mcmeta")["pack"],
                                               "description": "Scirocca extra - veicoli e armi"}})
@@ -352,4 +355,4 @@ def genera(cartella_veicoli, cartella_armi):
 
 
 if __name__ == "__main__":
-    print(genera(sys.argv[1], sys.argv[2]), "veicoli,", os.path.getsize(ZIP) // 1024, "KB")
+    print(genera(*sys.argv[1:4]), "veicoli,", os.path.getsize(ZIP) // 1024, "KB")

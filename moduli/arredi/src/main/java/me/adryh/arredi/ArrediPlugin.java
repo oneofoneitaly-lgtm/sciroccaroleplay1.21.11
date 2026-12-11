@@ -52,7 +52,7 @@ import java.util.Map;
  */
 public final class ArrediPlugin extends JavaPlugin implements Listener {
     private record Arredo(String id, String nome, String categoria, int alto, List<List<Integer>> solidi,
-                          List<List<Integer>> sedute, boolean luce, boolean parete, boolean soffitto) {}
+                          List<List<Number>> sedute, boolean luce, boolean parete, boolean soffitto, float scala) {}
 
     private final Map<String, Arredo> arredi = new LinkedHashMap<>();
     private final Map<String, String> categorie = new LinkedHashMap<>();
@@ -66,8 +66,15 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
         chiaveCelle = new NamespacedKey(this, "celle");
         chiaveSeduta = new NamespacedKey(this, "seduta");
         chiaveSedia = new NamespacedKey(this, "sedia");
+        carica("arredi.yml");
+        carica("arredi_citta.yml");                     // oggetti del City Pack (modelli nel pacchetto extra)
+        getServer().getPluginManager().registerEvents(this, this);
+    }
+
+    @SuppressWarnings("unchecked")
+    private void carica(String file) {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(
-                new InputStreamReader(getResource("arredi.yml"), StandardCharsets.UTF_8));
+                new InputStreamReader(getResource(file), StandardCharsets.UTF_8));
         ConfigurationSection c = y.getConfigurationSection("categorie");
         for (String k : c.getKeys(false)) categorie.put(k, c.getString(k));
         ConfigurationSection a = y.getConfigurationSection("arredi");
@@ -75,10 +82,9 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
             ConfigurationSection s = a.getConfigurationSection(k);
             arredi.put(k, new Arredo(k, s.getString("nome"), s.getString("categoria"), s.getInt("alto"),
                     (List<List<Integer>>) s.getList("solidi", List.of()),
-                    (List<List<Integer>>) s.getList("sedute", List.of()), s.getBoolean("luce"),
-                    s.getBoolean("parete"), s.getBoolean("soffitto")));
+                    (List<List<Number>>) s.getList("sedute", List.of()), s.getBoolean("luce"),
+                    s.getBoolean("parete"), s.getBoolean("soffitto"), (float) s.getDouble("scala", 2)));
         }
-        getServer().getPluginManager().registerEvents(this, this);
     }
 
     @Override
@@ -156,6 +162,15 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
         };
     }
 
+    private static double[] gira(double x, double z, int q) {
+        return switch (q) {
+            case 1 -> new double[]{-z, x};
+            case 2 -> new double[]{-x, -z};
+            case 3 -> new double[]{z, -x};
+            default -> new double[]{x, z};
+        };
+    }
+
     @EventHandler
     public void onPiazza(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND || e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
@@ -197,7 +212,7 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
         centro.setYaw(q * 90f);
         ItemDisplay d = centro.getWorld().spawn(centro, ItemDisplay.class, x -> {
             x.setItemStack(oggetto(a, 1));
-            x.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(2, 2, 2), new Quaternionf()));
+            x.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(a.scala(), a.scala(), a.scala()), new Quaternionf()));
             x.setPersistent(true);
         });
         String capo = d.getUniqueId().toString();
@@ -220,9 +235,11 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
         }
         d.getPersistentDataContainer().set(chiaveCelle, PersistentDataType.STRING, salvate.toString());
 
-        for (List<Integer> s : a.sedute()) {
-            int[] o = gira(-s.get(0), 0, q);
-            interazione(base.getLocation().add(0.5 + o[0], 0, 0.5 + o[1]), capo, 0.9f, s.get(1) / 16f + 0.2f, s.get(1));
+        for (List<Number> s : a.sedute()) {
+            // [verso destra, altezza in pixel, avanti]: destra e avanti in blocchi, anche con la virgola
+            double[] o = gira(-s.get(0).doubleValue(), s.size() > 2 ? s.get(2).doubleValue() : 0.0, q);
+            int h = s.get(1).intValue();
+            interazione(base.getLocation().add(0.5 + o[0], 0, 0.5 + o[1]), capo, 0.7f, h / 16f + 0.2f, h);
         }
         if (a.sedute().isEmpty() && celle.isEmpty()) {
             interazione(base.getLocation().add(0.5, fondo, 0.5), capo, 0.8f, Math.max(0.2f, a.alto() / 16f), -1);

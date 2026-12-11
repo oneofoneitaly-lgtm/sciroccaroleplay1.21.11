@@ -1021,3 +1021,1263 @@ veicoli:
     modo: aereo
     eliche:
     - [0.0, -0.6289, 3.5039, z]
+  k_bc_car:
+    nome: Citycar BC
+    categoria: comuni
+    prezzo: 14
+    moto: false
+    velocita: 150
+    scatto: 11.0
+    sirena: false
+    suono: panda
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0795
+    avanti: -0.3431
+    pivot: 0.9013
+    raggio-ruota: 0.45
+    sedile: [-0.5, 0.25, -0.6]
+    passeggeri:
+    - [0.5, 0.25, -0.6]
+    lunghezza: 5.8112
+    larghezza: 2.6
+    altezza: 1.7813
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_golf_cart:
+    nome: Golf cart
+    categoria: comuni
+    prezzo: 6
+    moto: false
+    velocita: 50
+    scatto: 8.0
+    sirena: false
+    suono: panda
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0
+    avanti: 0.5625
+    pivot: 1.375
+    raggio-ruota: 0.45
+    sedile: [0.0, 0.6, -0.1]
+    passeggeri: []
+    lunghezza: 3.5
+    larghezza: 2.4062
+    altezza: 2.6875
+    ruote:
+    - [-0.9625, 0.45, 1.3, true]
+    - [0.9625, 0.45, 1.3, true]
+    - [-0.9625, 0.45, -1.3, false]
+    - [0.9625, 0.45, -1.3, false]
+    ruote-nel-modello: true
+  k_jeep:
+    nome: Jeep scoperta
+    categoria: comuni
+    prezzo: 26
+    moto: false
+    velocita: 150
+    scatto: 9.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0
+    avanti: 0.5302
+    pivot: 1.7344
+    raggio-ruota: 0.45
+    sedile: [-0.6, 1.5, 0.3]
+    passeggeri:
+    - [0.6, 1.5, 0.3]
+    - [-0.5, 1.5, -0.5]
+    - [0.5, 1.5, -0.5]
+    lunghezza: 5.5619
+    larghezza: 2.6
+    altezza: 3.4688
+    ruote:
+    - [-1.2, 0.45, 2.331, true]
+    - [1.2, 0.45, 2.331, true]
+    - [-1.2, 0.45, -2.331, false]
+    - [1.2, 0.45, -2.331, false]
+    ruote-nel-modello: true
+  k_car_ff40:
+    nome: NF40
+    categoria: sportivi
+    prezzo: 120
+    moto: false
+    velocita: 200
+    scatto: 3.0
+    sirena: false
+    suono: f8
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1965
+    avanti: -0.25
+    pivot: 0.9244
+    raggio-ruota: 0.45
+    sedile: [-0.55, 0.3, -0.45]
+    passeggeri:
+    - [0.55, 0.3, -0.45]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 1.8274
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_f1_car:
+    nome: Formula 1
+    categoria: sportivi
+    prezzo: 200
+    moto: false
+    velocita: 200
+    scatto: 2.0
+    sirena: false
+    suono: f8
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0
+    avanti: -0.1562
+    pivot: 0.7059
+    raggio-ruota: 0.45
+    sedile: [0.0, 0.25, -0.4]
+    passeggeri: []
+    lunghezza: 5.8125
+    larghezza: 2.2506
+    altezza: 1.4118
+    ruote:
+    - [-0.9003, 0.45, 2.4, true]
+    - [0.9003, 0.45, 2.4, true]
+    - [-0.9003, 0.45, -2.4, false]
+    - [0.9003, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_f488_car:
+    nome: Coupe' rossa
+    categoria: sportivi
+    prezzo: 100
+    moto: false
+    velocita: 200
+    scatto: 3.0
+    sirena: false
+    suono: pista
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.3079
+    avanti: -0.0423
+    pivot: 0.9088
+    raggio-ruota: 0.45
+    sedile: [-0.45, 0.3, -0.6]
+    passeggeri:
+    - [0.45, 0.3, -0.6]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 1.7962
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_lf_car:
+    nome: Supercar LF
+    categoria: lusso
+    prezzo: 110
+    moto: false
+    velocita: 200
+    scatto: 3.2
+    sirena: false
+    suono: huracan
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.2821
+    avanti: 0.0167
+    pivot: 0.9013
+    raggio-ruota: 0.45
+    sedile: [-0.45, 0.3, -0.6]
+    passeggeri:
+    - [0.45, 0.3, -0.6]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 1.7812
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_las_car:
+    nome: Hypercar LAS
+    categoria: lusso
+    prezzo: 150
+    moto: false
+    velocita: 200
+    scatto: 2.8
+    sirena: false
+    suono: bugatti
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.2752
+    avanti: 0.0374
+    pivot: 0.868
+    raggio-ruota: 0.45
+    sedile: [-0.6, 0.25, -0.5]
+    passeggeri:
+    - [0.45, 0.25, -0.5]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 1.7209
+    ruote:
+    - [-1.175, 0.45, 2.4, true]
+    - [1.175, 0.45, 2.4, true]
+    - [-1.175, 0.45, -2.4, false]
+    - [1.175, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_mlp_car:
+    nome: Supercar MLP
+    categoria: sportivi
+    prezzo: 95
+    moto: false
+    velocita: 200
+    scatto: 3.1
+    sirena: false
+    suono: mclaren
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1548
+    avanti: -0.1231
+    pivot: 0.898
+    raggio-ruota: 0.45
+    sedile: [-0.65, 0.25, -0.6]
+    passeggeri:
+    - [0.65, 0.25, -0.6]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 1.785
+    ruote:
+    - [-1.1268, 0.45, 2.4, true]
+    - [1.1268, 0.45, 2.4, true]
+    - [-1.1268, 0.45, -2.4, false]
+    - [1.1268, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_pgt3_car:
+    nome: GT3
+    categoria: sportivi
+    prezzo: 105
+    moto: false
+    velocita: 200
+    scatto: 3.0
+    sirena: false
+    suono: skyline
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0765
+    avanti: -0.1463
+    pivot: 0.9458
+    raggio-ruota: 0.45
+    sedile: [-0.55, 0.3, -0.5]
+    passeggeri:
+    - [0.45, 0.3, -0.5]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 1.8702
+    ruote:
+    - [-1.175, 0.45, 2.4, true]
+    - [1.175, 0.45, 2.4, true]
+    - [-1.175, 0.45, -2.4, false]
+    - [1.175, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_ps_car:
+    nome: Coupe' PS
+    categoria: sportivi
+    prezzo: 80
+    moto: false
+    velocita: 200
+    scatto: 3.8
+    sirena: false
+    suono: m4
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1354
+    avanti: -0.1679
+    pivot: 0.9071
+    raggio-ruota: 0.45
+    sedile: [-0.5, 0.3, -0.5]
+    passeggeri:
+    - [0.5, 0.3, -0.5]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 1.8011
+    ruote:
+    - [-1.175, 0.45, 2.4, true]
+    - [1.175, 0.45, 2.4, true]
+    - [-1.175, 0.45, -2.4, false]
+    - [1.175, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_police_car:
+    nome: Auto della polizia
+    categoria: polizia
+    prezzo: 0
+    moto: false
+    velocita: 190
+    scatto: 5.0
+    sirena: false
+    suono: m5
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.061
+    avanti: -0.1493
+    pivot: 1.0732
+    raggio-ruota: 0.45
+    sedile: [-0.5, 0.4, -0.45]
+    passeggeri:
+    - [0.5, 0.4, -0.5]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 2.125
+    ruote:
+    - [-1.1255, 0.45, 2.4, true]
+    - [1.1255, 0.45, 2.4, true]
+    - [-1.1255, 0.45, -2.4, false]
+    - [1.1255, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_ambulance:
+    nome: Ambulanza City
+    categoria: soccorso
+    prezzo: 0
+    moto: false
+    velocita: 140
+    scatto: 11.0
+    sirena: false
+    suono: ambulanza
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.4477
+    avanti: -0.2812
+    pivot: 1.6808
+    raggio-ruota: 0.45
+    sedile: [-0.6, 1.1, 1.3]
+    passeggeri:
+    - [0.6, 1.1, 1.3]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 3.3616
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_firetruck:
+    nome: Camion dei pompieri
+    categoria: soccorso
+    prezzo: 0
+    moto: false
+    velocita: 120
+    scatto: 15.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.2442
+    avanti: -3.3461
+    pivot: 2.232
+    raggio-ruota: 0.45
+    sedile: [-0.8, 1.6, -0.1]
+    passeggeri:
+    - [0.8, 1.5, -0.1]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.464
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_bus:
+    nome: Autobus City
+    categoria: lavoro
+    prezzo: 60
+    moto: false
+    velocita: 110
+    scatto: 18.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 4.1213
+    avanti: -4.9062
+    pivot: 2.1527
+    raggio-ruota: 0.45
+    sedile: [-0.9, 1.2, -0.4]
+    passeggeri:
+    - [-0.8, 1.2, -2.1]
+    - [0.8, 1.2, -2.1]
+    - [-0.8, 1.2, -3.42]
+    - [0.8, 1.2, -3.42]
+    - [-0.8, 1.2, -5.03]
+    - [0.8, 1.2, -5.03]
+    - [-0.8, 1.2, -6.8]
+    - [0.8, 1.2, -6.8]
+    - [-0.8, 1.2, -8.4]
+    - [0.8, 1.2, -8.4]
+    - [-0.8, 1.2, -10.0]
+    - [0.8, 1.2, -10.0]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.3053
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_truck:
+    nome: Camion City
+    categoria: lavoro
+    prezzo: 40
+    moto: false
+    velocita: 120
+    scatto: 16.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.1476
+    avanti: 0.1205
+    pivot: 1.813
+    raggio-ruota: 0.45
+    sedile: [-0.5, 1.4, 1.6]
+    passeggeri:
+    - [0.57, 1.4, 1.6]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 3.6261
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_garbage_truck:
+    nome: Camion rifiuti City
+    categoria: lavoro
+    prezzo: 45
+    moto: false
+    velocita: 100
+    scatto: 20.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.7135
+    avanti: -3.5625
+    pivot: 2.31
+    raggio-ruota: 0.45
+    sedile: [-0.85, 1.7, 0.0]
+    passeggeri:
+    - [0.75, 1.6, 0.0]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.62
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_electric_tow_truck:
+    nome: Carro attrezzi elettrico
+    categoria: lavoro
+    prezzo: 40
+    moto: false
+    velocita: 110
+    scatto: 15.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 4.7667
+    avanti: -6.2322
+    pivot: 1.2984
+    raggio-ruota: 0.45
+    sedile: [0.0, 0.9, -0.4]
+    passeggeri: []
+    lunghezza: 6.0
+    larghezza: 2.4418
+    altezza: 2.5796
+    ruote:
+    - [-0.9767, 0.45, 2.4, true]
+    - [0.9767, 0.45, 2.4, true]
+    - [-0.9767, 0.45, -2.4, false]
+    - [0.9767, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_aircraft_tow_tractor:
+    nome: Trattore aeroportuale
+    categoria: lavoro
+    prezzo: 20
+    moto: false
+    velocita: 40
+    scatto: 12.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0138
+    avanti: -1.9619
+    pivot: 1.2608
+    raggio-ruota: 0.45
+    sedile: [-0.6, 0.6, 0.0]
+    passeggeri:
+    - [0.6, 0.6, 0.0]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 2.5215
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_forklift:
+    nome: Muletto
+    categoria: lavoro
+    prezzo: 12
+    moto: false
+    velocita: 30
+    scatto: 8.0
+    sirena: false
+    suono: ford
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0
+    avanti: 1.0938
+    pivot: 1.75
+    raggio-ruota: 0.45
+    sedile: [0.0, 1.4, -0.6]
+    passeggeri: []
+    lunghezza: 5.0625
+    larghezza: 2.0312
+    altezza: 3.5
+    ruote:
+    - [-0.8125, 0.45, 2.0812, true]
+    - [0.8125, 0.45, 2.0812, true]
+    - [-0.8125, 0.45, -2.0812, false]
+    - [0.8125, 0.45, -2.0812, false]
+    ruote-nel-modello: true
+  k_excavator:
+    nome: Escavatore
+    categoria: lavoro
+    prezzo: 50
+    moto: false
+    velocita: 30
+    scatto: 12.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.8633
+    avanti: 1.7385
+    pivot: 2.7381
+    raggio-ruota: 0.45
+    sedile: [-0.8, 1.8, 0.5]
+    passeggeri: []
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 5.4762
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_excavator_car:
+    nome: Mini escavatore
+    categoria: lavoro
+    prezzo: 30
+    moto: false
+    velocita: 30
+    scatto: 10.0
+    sirena: false
+    suono: ford
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.5684
+    avanti: 1.1238
+    pivot: 2.7461
+    raggio-ruota: 0.45
+    sedile: [-0.8, 1.5, 0.2]
+    passeggeri: []
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 5.4831
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+  k_motorbike:
+    nome: Moto City
+    categoria: moto
+    prezzo: 8
+    moto: true
+    velocita: 160
+    scatto: 5.0
+    sirena: false
+    suono: ktm690
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0
+    avanti: 0.0625
+    pivot: 0.8247
+    raggio-ruota: 0.3564
+    sedile: [0.0, 0.7, 0.0]
+    passeggeri:
+    - [0.0, 0.7, -0.55]
+    lunghezza: 2.7414
+    larghezza: 1.0536
+    altezza: 1.6493
+    ruote:
+    - [0.0, 0.3564, 1.0143, true]
+    - [0.0, 0.3564, -1.0143, false]
+    ruote-nel-modello: true
+  k_motosport:
+    nome: Moto sportiva
+    categoria: moto
+    prezzo: 14
+    moto: true
+    velocita: 190
+    scatto: 3.5
+    sirena: false
+    suono: crf450
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0
+    avanti: -0.051
+    pivot: 0.9172
+    raggio-ruota: 0.4005
+    sedile: [0.0, 0.7, -0.45]
+    passeggeri: []
+    lunghezza: 3.0811
+    larghezza: 1.1786
+    altezza: 1.8344
+    ruote:
+    - [0.0, 0.4005, 1.14, true]
+    - [0.0, 0.4005, -1.14, false]
+    ruote-nel-modello: true
+  k_quadbike:
+    nome: Quad City
+    categoria: moto
+    prezzo: 9
+    moto: false
+    velocita: 110
+    scatto: 7.0
+    sirena: false
+    suono: crf450
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0
+    avanti: 0.1408
+    pivot: 0.7769
+    raggio-ruota: 0.2641
+    sedile: [0.0, 0.7, -0.1]
+    passeggeri: []
+    lunghezza: 2.0316
+    larghezza: 1.3125
+    altezza: 1.5538
+    ruote:
+    - [-0.525, 0.2641, 0.7517, true]
+    - [0.525, 0.2641, 0.7517, true]
+    - [-0.525, 0.2641, -0.7517, false]
+    - [0.525, 0.2641, -0.7517, false]
+    ruote-nel-modello: true
+  k_hoverboard:
+    nome: Hoverboard
+    categoria: moto
+    prezzo: 2
+    moto: true
+    velocita: 25
+    scatto: 4.0
+    sirena: false
+    suono: panda
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.0
+    avanti: -0.0011
+    pivot: 0.2777
+    raggio-ruota: 0.2
+    sedile: [0.0, 0.25, -0.2]
+    passeggeri: []
+    lunghezza: 0.6348
+    larghezza: 1.4688
+    altezza: 0.5553
+    ruote:
+    - [0.0, 0.2, 0.3, true]
+    - [0.0, 0.2, -0.3, false]
+    ruote-nel-modello: true
+  k_jetski:
+    nome: Moto d'acqua
+    categoria: nautica
+    prezzo: 18
+    moto: false
+    velocita: 90
+    scatto: 6.0
+    sirena: false
+    suono: yz125
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.2
+    avanti: 0.0289
+    pivot: 0.5016
+    raggio-ruota: 0.4202
+    sedile: [0.0, 0.4, -0.2]
+    passeggeri:
+    - [0.0, 0.25, -0.9]
+    lunghezza: 3.232
+    larghezza: 1.1
+    altezza: 1.0031
+    ruote:
+    - [-0.44, 0.4202, 1.1958, true]
+    - [0.44, 0.4202, 1.1958, true]
+    - [-0.44, 0.4202, -1.1958, false]
+    - [0.44, 0.4202, -1.1958, false]
+    ruote-nel-modello: true
+    modo: barca
+  k_speedboat:
+    nome: Motoscafo City
+    categoria: nautica
+    prezzo: 70
+    moto: false
+    velocita: 80
+    scatto: 7.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 4.0377
+    avanti: 1.1562
+    pivot: 2.2812
+    raggio-ruota: 0.45
+    sedile: [-0.4, 1.1, -0.8]
+    passeggeri:
+    - [0.5, 1.1, -0.8]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.5625
+    ruote:
+    - [-1.175, 0.45, 2.4, true]
+    - [1.175, 0.45, 2.4, true]
+    - [-1.175, 0.45, -2.4, false]
+    - [1.175, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: barca
+  k_sea_rescue_speedboat:
+    nome: Motovedetta di soccorso
+    categoria: soccorso
+    prezzo: 0
+    moto: false
+    velocita: 80
+    scatto: 7.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 4.0377
+    avanti: 1.1562
+    pivot: 2.2812
+    raggio-ruota: 0.45
+    sedile: [-0.4, 1.1, -0.8]
+    passeggeri:
+    - [0.5, 1.1, -0.8]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.5625
+    ruote:
+    - [-1.175, 0.45, 2.4, true]
+    - [1.175, 0.45, 2.4, true]
+    - [-1.175, 0.45, -2.4, false]
+    - [1.175, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: barca
+  k_luxury_boat:
+    nome: Yacht
+    categoria: nautica
+    prezzo: 220
+    moto: false
+    velocita: 60
+    scatto: 12.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.3368
+    avanti: 0.275
+    pivot: 1.2169
+    raggio-ruota: 0.45
+    sedile: [0.5, 0.6, -0.5]
+    passeggeri:
+    - [-0.5, 0.6, -0.5]
+    - [-0.6, 0.6, -2.2]
+    - [0.6, 0.6, -2.2]
+    - [0.0, 0.6, -3.7]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 2.2825
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: barca
+  k_nice_black_boat:
+    nome: Yacht nero
+    categoria: nautica
+    prezzo: 260
+    moto: false
+    velocita: 60
+    scatto: 12.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 5.1213
+    avanti: -0.0
+    pivot: 3.1219
+    raggio-ruota: 0.45
+    sedile: [0.0, 1.8, -1.0]
+    passeggeri:
+    - [-0.6, 1.8, -2.5]
+    - [0.6, 1.8, -2.5]
+    - [0.0, 1.8, -3.7]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 6.2438
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: barca
+  k_sailboat:
+    nome: Barca a vela
+    categoria: nautica
+    prezzo: 60
+    moto: false
+    velocita: 35
+    scatto: 10.0
+    sirena: false
+    suono: panda
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 6.8577
+    avanti: 0.6531
+    pivot: 6.1188
+    raggio-ruota: 0.45
+    sedile: [-0.1, 1.1, -1.4]
+    passeggeri:
+    - [-0.1, 1.3, 5.7]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 12.2375
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: barca
+  k_submarine:
+    nome: Sottomarino
+    categoria: nautica
+    prezzo: 150
+    moto: false
+    velocita: 40
+    scatto: 12.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.6724
+    avanti: -0.7587
+    pivot: 1.6138
+    raggio-ruota: 0.45
+    sedile: [-0.45, 1.2, 0.9]
+    passeggeri:
+    - [0.45, 1.2, 0.9]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 3.1656
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: barca
+    eliche:
+    - [-0.0, 0.4487, -3.7413, y]
+  k_plane:
+    nome: Aereo a elica
+    categoria: aerei
+    prezzo: 220
+    moto: false
+    velocita: 120
+    scatto: 9.0
+    sirena: false
+    suono: ford
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.6402
+    avanti: -1.125
+    pivot: 1.9688
+    raggio-ruota: 0.45
+    sedile: [-0.2, 0.5, 0.0]
+    passeggeri: []
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 3.9375
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: aereo
+    eliche:
+    - [0.3291, -0.9375, 4.3125, z]
+  k_aerobatics_plane:
+    nome: Aereo acrobatico
+    categoria: aerei
+    prezzo: 280
+    moto: false
+    velocita: 150
+    scatto: 7.0
+    sirena: false
+    suono: ford
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.9958
+    avanti: -3.6137
+    pivot: 2.0702
+    raggio-ruota: 0.45
+    sedile: [0.0, 1.0, 0.0]
+    passeggeri: []
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.1404
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: aereo
+  k_f_jet:
+    nome: Caccia
+    categoria: aerei
+    prezzo: 900
+    moto: false
+    velocita: 200
+    scatto: 5.0
+    sirena: false
+    suono: bugatti
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.9958
+    avanti: -3.6137
+    pivot: 2.0702
+    raggio-ruota: 0.45
+    sedile: [0.0, 1.0, 0.0]
+    passeggeri: []
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.1404
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: aereo
+  k_passenger_plane:
+    nome: Aereo di linea
+    categoria: aerei
+    prezzo: 1200
+    moto: false
+    velocita: 170
+    scatto: 12.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 6.5381
+    avanti: -7.2946
+    pivot: 3.1348
+    raggio-ruota: 0.45
+    sedile: [-0.75, 1.3, -0.4]
+    passeggeri:
+    - [0.75, 1.3, -0.4]
+    - [0.7, 1.1, -4.1]
+    - [0.7, 1.1, -5.3]
+    - [0.7, 1.1, -6.6]
+    - [0.7, 1.1, -8.0]
+    - [0.7, 1.1, -9.2]
+    - [0.7, 1.1, -10.5]
+    - [-0.7, 1.1, -4.1]
+    - [-0.7, 1.1, -5.3]
+    - [-0.7, 1.1, -6.6]
+    - [-0.7, 1.1, -8.0]
+    - [-0.7, 1.1, -9.2]
+    - [-0.7, 1.1, -10.5]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 6.2696
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: aereo
+    eliche:
+    - [2.8438, -2.3976, 4.2946, y]
+    - [-2.8438, -2.3976, 4.2946, x]
+  k_helicopter15:
+    nome: Elicottero City
+    categoria: aerei
+    prezzo: 450
+    moto: false
+    velocita: 110
+    scatto: 8.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.9214
+    avanti: -4.0895
+    pivot: 2.1626
+    raggio-ruota: 0.45
+    sedile: [0.5, 1.0, -0.2]
+    passeggeri:
+    - [-0.5, 1.0, -0.2]
+    - [-0.5, 1.0, -1.7]
+    - [0.5, 1.0, -1.7]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.3125
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: elicottero
+    eliche:
+    - [-0.0, 1.2124, 2.0895, y]
+    - [-0.0, 0.1186, -4.5667, x]
+  k_m_helicopter:
+    nome: Elicottero militare
+    categoria: aerei
+    prezzo: 600
+    moto: false
+    velocita: 120
+    scatto: 8.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.7713
+    avanti: -4.2083
+    pivot: 2.3501
+    raggio-ruota: 0.45
+    sedile: [0.5, 1.0, -0.6]
+    passeggeri:
+    - [-0.5, 1.0, -0.6]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.6875
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: elicottero
+    eliche:
+    - [-0.0, 1.0249, 1.7083, y]
+    - [0.3125, 1.5561, -4.3854, x]
+  k_m_helicopter2:
+    nome: Elicottero d'assalto
+    categoria: aerei
+    prezzo: 700
+    moto: false
+    velocita: 130
+    scatto: 8.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 4.0586
+    avanti: -3.5938
+    pivot: 2.125
+    raggio-ruota: 0.45
+    sedile: [-0.55, 0.8, -0.4]
+    passeggeri:
+    - [0.45, 0.8, -0.4]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.25
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: elicottero
+    eliche:
+    - [-0.0, 1.3125, 2.9688, y]
+    - [-0.0, 1.9375, -2.9688, x]
+  k_m_helicopter3:
+    nome: Elicottero da trasporto
+    categoria: aerei
+    prezzo: 700
+    moto: false
+    velocita: 110
+    scatto: 9.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 6.7364
+    avanti: -4.919
+    pivot: 2.095
+    raggio-ruota: 0.45
+    sedile: [-0.55, 0.8, -0.4]
+    passeggeri:
+    - [0.45, 0.8, -0.4]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.19
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: elicottero
+    eliche:
+    - [5.75, -0.095, 1.2315, y]
+    - [-5.75, -0.22, 1.2315, x]
+  k_police_helicopter:
+    nome: Elicottero polizia
+    categoria: polizia
+    prezzo: 0
+    moto: false
+    velocita: 130
+    scatto: 8.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.7713
+    avanti: -4.2083
+    pivot: 2.3501
+    raggio-ruota: 0.45
+    sedile: [0.5, 1.0, -0.6]
+    passeggeri:
+    - [-0.5, 1.0, -0.6]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.6875
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: elicottero
+    eliche:
+    - [-0.0, 1.0249, 1.7083, y]
+    - [0.3125, 1.5561, -4.3854, x]
+  k_fire_helicopter:
+    nome: Elicottero pompieri
+    categoria: soccorso
+    prezzo: 0
+    moto: false
+    velocita: 120
+    scatto: 9.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 3.7713
+    avanti: -4.2083
+    pivot: 2.3501
+    raggio-ruota: 0.45
+    sedile: [0.5, 1.0, -0.6]
+    passeggeri:
+    - [-0.5, 1.0, -0.6]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.6875
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: elicottero
+    eliche:
+    - [-0.0, 1.0249, 1.7083, y]
+    - [0.3125, 1.5561, -4.3854, x]
