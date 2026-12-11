@@ -92,7 +92,7 @@ def sfondo(nome):
         if h >= 3:
             icona(img, arte, x + 9 * w, y + (alto - 12) // 2 + 1, 3)
         else:
-            icona(img, arte, x + 9 * w, y + 13, 1)
+            icona(img, arte, x + 9 * w, y + 13, 2)
         parola(img, testo, x + 9 * w, y + alto - 11)
         d = ImageDraw.Draw(img)
     for s in libere:
