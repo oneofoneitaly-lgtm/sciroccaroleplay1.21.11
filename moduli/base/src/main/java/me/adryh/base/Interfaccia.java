@@ -8,6 +8,7 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.CommandSender;
@@ -15,6 +16,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -52,6 +54,8 @@ final class Interfaccia implements Listener {
     /** meta' hotbar (91) piu' lo spazio; con qualcosa nella seconda mano a sinistra serve posto per la sua casella. */
     private static final int A_SINISTRA = 91 + 5, SECONDA_MANO = 29, A_DESTRA = 91 + 5;
 
+    private static final TextColor ANONIMO = TextColor.color(0xC9CED8);
+
     private record Riquadro(int icona, String testo, int tinta) {}
 
     private final BasePlugin base;
@@ -73,37 +77,77 @@ final class Interfaccia implements Listener {
         base.getServer().getScheduler().runTaskTimer(base, this::aggiorna, 20L, 10L);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onEntra(PlayerJoinEvent e) {
+        if (!base.getConfig().getBoolean("messaggi-entrata-uscita", false)) e.joinMessage(null);
         base.getServer().getScheduler().runTaskLater(base, () -> {
             if (e.getPlayer().isOnline()) mostra(e.getPlayer());
         }, 40L);
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onEsce(PlayerQuitEvent e) {
+        if (!base.getConfig().getBoolean("messaggi-entrata-uscita", false)) e.quitMessage(null);
         barre.remove(e.getPlayer().getUniqueId());
         Team t = squadre().getEntryTeam(e.getPlayer().getName());
         if (t != null && t.getName().startsWith("sc")) t.removeEntry(e.getPlayer().getName());
     }
 
-    /** In chat: targhetta, nome e cognome dei documenti, sesso, messaggio. Il nick si vede passandoci sopra. */
+    /** In chat: targhetta, nome e cognome, sesso, messaggio. Si legge solo da vicino. */
     @EventHandler(ignoreCancelled = true)
     public void onChat(AsyncChatEvent e) {
+        Player p = e.getPlayer();
+        double raggio = base.getConfig().getDouble("chat.distanza", 10);
+        e.viewers().removeIf(a -> a instanceof Player altro && !vicino(p, altro, raggio));
         if (!base.getConfig().getBoolean("tag.chat", true)) return;
-        Team t = squadre().getEntryTeam(e.getPlayer().getName());
+        Component testa = intestazione(p);
+        e.renderer((da, nome, messaggio, chi) -> Component.text().append(testa)
+                .append(Component.text(" » ", Testo.GRIGIO))
+                .append(messaggio.colorIfAbsent(NamedTextColor.WHITE)).build());
+    }
+
+    /** Targhetta e nome di chi parla; col passamontagna solo "ANONIMO". */
+    private Component intestazione(Player p) {
+        if (Vestiti.coperto(p)) return Testo.t("anonimo", ANONIMO);
+        Team t = squadre().getEntryTeam(p.getName());
         Component targa = t != null && t.getName().startsWith("sc") ? t.prefix() : Component.empty();
         Anagrafe anagrafe = base.getServer().getServicesManager().load(Anagrafe.class);
-        String[] dati = anagrafe == null ? null : anagrafe.dati(e.getPlayer().getUniqueId());
-        String nick = e.getPlayer().getName();
+        String[] dati = anagrafe == null ? null : anagrafe.dati(p.getUniqueId());
+        String nick = p.getName();
         Component chiParla = dati == null ? Component.text(nick, NamedTextColor.WHITE)
                 : Component.text().append(Component.text(dati[0], NamedTextColor.WHITE))
                         .append(Component.text(" [" + dati[1] + "]", "F".equals(dati[1]) ? TextColor.color(0xFF8AC4) : Testo.AZZURRO))
                         .build().hoverEvent(Testo.n(nick, Testo.GRIGIO));
-        e.renderer((da, nome, messaggio, chi) -> Component.text().append(targa)
-                .append(chiParla)
+        return Component.text().append(targa).append(chiParla).build();
+    }
+
+    private static boolean vicino(Player chi, Player altro, double raggio) {
+        return altro.equals(chi) || altro.getWorld().equals(chi.getWorld())
+                && altro.getLocation().distanceSquared(chi.getLocation()) <= raggio * raggio;
+    }
+
+    /** /urla e /sussurra. */
+    boolean comandoVoce(CommandSender s, String comando, String[] a) {
+        if (!(s instanceof Player p)) return true;
+        boolean urlo = comando.equals("urla");
+        if (a.length == 0) {
+            p.sendMessage(Testo.msg("/" + comando + " <messaggio>", Testo.GRIGIO));
+            return true;
+        }
+        double raggio = base.getConfig().getDouble(urlo ? "chat.urlo" : "chat.sussurro", urlo ? 20 : 3);
+        TextColor colore = urlo ? Testo.ROSSO : ANONIMO;
+        Component riga = Component.text().append(intestazione(p))
+                .append(Component.text(" "))
+                .append(Testo.t(urlo ? "urla" : "sussurra", colore))
                 .append(Component.text(" » ", Testo.GRIGIO))
-                .append(messaggio.colorIfAbsent(NamedTextColor.WHITE)).build());
+                .append(Component.text(String.join(" ", a), urlo ? NamedTextColor.WHITE : ANONIMO)
+                        .decoration(TextDecoration.BOLD, urlo)
+                        .decoration(TextDecoration.ITALIC, !urlo)).build();
+        for (Player altro : base.getServer().getOnlinePlayers()) {
+            if (vicino(p, altro, raggio)) altro.sendMessage(riga);
+        }
+        base.getServer().getConsoleSender().sendMessage(Component.text("[" + p.getName() + "] ").append(riga));
+        return true;
     }
 
     // ------------------------------------------------------------------ targhette dei lavori
@@ -161,12 +205,14 @@ final class Interfaccia implements Listener {
         int i = indiceTag(p);
         int peso = Math.max(0, Math.min(9999, base.getConfig().getInt("tag.pesi." + targhette.get(i), 0)));
         // la lista TAB mette in alto chi pesa di piu'; il nome della squadra segue lo stesso ordine
-        String nome = String.format("sc%04d%02d", 9999 - peso, i);
+        boolean coperto = Vestiti.coperto(p);
+        String nome = String.format("sc%04d%02d%s", 9999 - peso, i, coperto ? "m" : "");
         if (p.getPlayerListOrder() != peso) p.setPlayerListOrder(peso);
         Team t = squadre().getTeam(nome);
         if (t == null) {
             t = squadre().registerNewTeam(nome);
         }
+        t.setOption(Team.Option.NAME_TAG_VISIBILITY, coperto ? Team.OptionStatus.NEVER : Team.OptionStatus.ALWAYS);
         Component targa = Component.text(String.valueOf((char) (0xE300 + i)), NamedTextColor.WHITE)
                 .font(FONT_TAG).shadowColor(ShadowColor.none());
         t.prefix(Component.text().append(targa).append(Component.space()).build());

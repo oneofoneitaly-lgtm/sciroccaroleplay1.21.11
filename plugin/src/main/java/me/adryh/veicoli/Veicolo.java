@@ -3,6 +3,7 @@ package me.adryh.veicoli;
 import io.papermc.paper.entity.TeleportFlag;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -188,7 +189,7 @@ public final class Veicolo {
             double[] s = tipo.passeggeri().get(i);
             posti[i] = seggiolino(posizione(s[0], s[2]), s[1]);
             posti[i].addPassenger(p);
-            p.sendActionBar(Component.text("Passeggero - SHIFT scendi", NamedTextColor.GOLD));
+            p.sendActionBar(Component.text(piccolo("passeggero · shift per scendere"), NamedTextColor.GOLD));
             return true;
         }
         return false;
@@ -325,15 +326,41 @@ public final class Veicolo {
         // con i posti dietro il punto cliccabile resta, cosi' gli altri possono salire
         if (cliccabile != null && posti.length == 0) cliccabile.remove();
         base.addPassenger(p);
-        String comandi = switch (tipo.modo()) {
-            case "aereo" -> "W motore - S frena - A/D gira - SPAZIO sali (a tutta velocita') - CTRL scendi";
-            case "elicottero" -> "W/S avanti e indietro - A/D gira - SPAZIO sali - CTRL scendi";
-            case "barca" -> "WASD naviga";
-            case "bici" -> "W pedala - S frena - A/D gira";
-            default -> "WASD guida - SPAZIO sgomma";
+        p.sendMessage(riquadroComandi());
+    }
+
+    /** Il riquadro dei tasti che compare quando si sale. */
+    private Component riquadroComandi() {
+        String[][] tasti = switch (tipo.modo()) {
+            case "aereo" -> new String[][]{{"W", "motore"}, {"S", "freno"}, {"A D", "virata"}, {"SPAZIO", "sali"}, {"CTRL", "scendi di quota"}};
+            case "elicottero" -> new String[][]{{"W S", "avanti e indietro"}, {"A D", "virata"}, {"SPAZIO", "sali"}, {"CTRL", "scendi di quota"}};
+            case "barca" -> new String[][]{{"W A S D", "naviga"}};
+            case "bici" -> new String[][]{{"W", "pedala"}, {"S", "freno"}, {"A D", "sterza"}};
+            default -> new String[][]{{"W A S D", "guida"}, {"SPAZIO", "sgommata"}};
         };
-        p.sendMessage(Component.text(comandi + " - SHIFT scendi"
-                + (tipo.sirena() ? " - CTRL sirena" : ""), NamedTextColor.GOLD));
+        List<String[]> tutti = new ArrayList<>(List.of(tasti));
+        if (tipo.sirena()) tutti.add(new String[]{"CTRL", "sirena"});
+        tutti.add(new String[]{"SHIFT", "smonta"});
+        TextColor barra = TextColor.color(0xFFD23F), tasto = TextColor.color(0x3FC1FF), testo = TextColor.color(0xE6E9F2);
+        var out = Component.text().append(Component.text("\n▍ ", barra))
+                .append(Component.text(piccolo("comandi del veicolo"), barra));
+        for (int i = 0; i < tutti.size(); i++) {
+            if (i % 2 == 0) out.append(Component.text("\n▍ ", barra));
+            else out.append(Component.text("   ", testo));
+            out.append(Component.text("[" + tutti.get(i)[0] + "] ", tasto))
+                    .append(Component.text(piccolo(tutti.get(i)[1]), testo));
+        }
+        return out.build();
+    }
+
+    static String piccolo(String s) {
+        String normali = "abcdefghijklmnopqrstuvwxyz", piccole = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘꞯʀꜱᴛᴜᴠᴡxʏᴢ";
+        StringBuilder b = new StringBuilder(s.length());
+        for (char c : s.toCharArray()) {
+            int i = normali.indexOf(c);
+            b.append(i < 0 ? c : piccole.charAt(i));
+        }
+        return b.toString();
     }
 
     void despawn() {
@@ -538,8 +565,8 @@ public final class Veicolo {
         salute = Math.max(0, salute - Math.min(40, quanto));
         Player p = guidatore();
         if (p == null) return;
-        if (salute == 0 && prima > 0) p.sendMessage(Component.text("Motore rotto! Chiama il meccanico.", NamedTextColor.RED));
-        else if (salute < 50 && prima >= 50) p.sendMessage(Component.text("Motore danneggiato: l'auto perde potenza.", NamedTextColor.GOLD));
+        if (salute == 0 && prima > 0) p.sendMessage(Component.text("⚠ " + piccolo("motore rotto! chiama il meccanico."), NamedTextColor.RED));
+        else if (salute < 50 && prima >= 50) p.sendMessage(Component.text("⚠ " + piccolo("motore danneggiato: l'auto perde potenza."), NamedTextColor.GOLD));
     }
 
     /** Un motore malconcio non raggiunge piu' la velocita' massima e fuma dal cofano. */
@@ -572,7 +599,7 @@ public final class Veicolo {
         double prima = benzina;
         benzina = Math.max(0, benzina - passo);
         Player p = guidatore();
-        if (p != null && benzina == 0 && prima > 0) p.sendMessage(Component.text("Sei rimasto senza benzina!", NamedTextColor.RED));
+        if (p != null && benzina == 0 && prima > 0) p.sendMessage(Component.text("⚠ " + piccolo("sei rimasto senza benzina!"), NamedTextColor.RED));
     }
 
     private void avanza(double prevYaw) {

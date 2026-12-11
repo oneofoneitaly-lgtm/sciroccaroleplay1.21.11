@@ -75,3 +75,12 @@ sete:
 hud:
   attiva: true
   fuori-region: "Scirocca"   # nome mostrato dove non c'e' nessuna region (/rg per crearle)
+
+# --- chat a distanza (in blocchi)
+chat:
+  distanza: 10
+  urlo: 20
+  sussurro: 3
+# cuori in piu' col giubbotto antiproiettile (2 = un cuore)
+giubbotto-vita: 8
+messaggi-entrata-uscita: false

@@ -66,6 +66,7 @@ public final class BasePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(cassa, this);
         interfaccia = new Interfaccia(this);
         getServer().getPluginManager().registerEvents(interfaccia, this);
+        getServer().getPluginManager().registerEvents(new Ban(this), this);
     }
 
     /** Porta nel config gia' creato le novita': 500 euro di partenza, listini e pesi dei nuovi lavori. */
@@ -234,6 +235,8 @@ public final class BasePlugin extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
         if (cmd.getName().equals("acqua")) return sete.comando(s, a);
+        if (cmd.getName().equals("urla") || cmd.getName().equals("sussurra")) return interfaccia.comandoVoce(s, cmd.getName(), a);
+        if (cmd.getName().equals("giubbotto") || cmd.getName().equals("passamontagna")) return Vestiti.comando(s, cmd.getName(), a);
         if (cmd.getName().equals("staff")) return interfaccia.comandoStaff(s, a);
         if (cmd.getName().equals("cassa")) {
             if (s instanceof Player p) cassa.comando(p, a);

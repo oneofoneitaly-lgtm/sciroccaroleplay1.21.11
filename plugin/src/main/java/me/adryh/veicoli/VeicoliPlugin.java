@@ -359,9 +359,9 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (guida && v.guidatore() == null) {
             v.sali(p);
         } else if (v.guidatore() == null && !guida) {
-            p.sendActionBar(Component.text("Non hai le chiavi di questo veicolo.", NamedTextColor.RED));
+            p.sendActionBar(Component.text(Veicolo.piccolo("non hai le chiavi di questo veicolo."), NamedTextColor.RED));
         } else if (!v.saliDietro(p) && !v.tipo.passeggeri().isEmpty()) {
-            p.sendActionBar(Component.text("Posti finiti.", NamedTextColor.RED));
+            p.sendActionBar(Component.text(Veicolo.piccolo("posti finiti."), NamedTextColor.RED));
         }
     }
 
@@ -446,17 +446,17 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (sub.equals("sirena") && s instanceof Player p) {
             Veicolo v = p.getVehicle() == null ? null : daEntita(p.getVehicle());
             if (v != null && v.tipo.sirena()) v.commutaSirena();
-            else s.sendMessage(Component.text("Devi guidare un mezzo con la sirena.", NamedTextColor.RED));
+            else s.sendMessage(Component.text(Veicolo.piccolo("devi guidare un mezzo con la sirena."), NamedTextColor.RED));
             return true;
         }
         if (sub.equals("hud") && s instanceof Player p) {
-            p.sendMessage(Component.text(hud.commuta(p) ? "HUD grafica attivata." : "HUD semplice attivata.", NamedTextColor.GOLD));
+            p.sendMessage(Component.text(Veicolo.piccolo(hud.commuta(p) ? "hud grafica attivata." : "hud semplice attivata."), NamedTextColor.GOLD));
             return true;
         }
         if (sub.equals("rimuovi") && s instanceof Player p && p.hasPermission("veicoli.admin")) {
             Veicolo vicino = piuVicino(p, 6);
             if (vicino != null && ritira(vicino)) s.sendMessage(Component.text("Rimesso in garage: " + vicino.targa, NamedTextColor.GREEN));
-            else s.sendMessage(Component.text("Nessun veicolo libero vicino.", NamedTextColor.RED));
+            else s.sendMessage(Component.text(Veicolo.piccolo("nessun veicolo libero vicino."), NamedTextColor.RED));
         } else {
             String staff = s.hasPermission("veicoli.staff") ? " | dai" : "";
             s.sendMessage(Component.text("/veicolo lista | sirena | hud | rimuovi" + staff, NamedTextColor.GRAY));
@@ -467,7 +467,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
     /** /veicolo dai <giocatore> <modello>: lo staff mette un veicolo nel garage di qualcuno. */
     private void dai(CommandSender s, String[] a) {
         if (!s.hasPermission("veicoli.staff")) {
-            s.sendMessage(Component.text("Comando riservato allo staff.", NamedTextColor.RED));
+            s.sendMessage(Component.text(Veicolo.piccolo("comando riservato allo staff."), NamedTextColor.RED));
             return;
         }
         if (a.length != 3) {

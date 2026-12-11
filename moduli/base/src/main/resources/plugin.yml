@@ -5,6 +5,10 @@ api-version: "1.21.11"
 author: "@Adryh01"
 description: Soldi, fatture, scontrini, POS e menu
 commands:
+  urla: { description: "Ti sentono entro 20 blocchi" }
+  sussurra: { description: "Ti sentono entro 3 blocchi", aliases: [sussura] }
+  giubbotto: { description: "Dai un giubbotto antiproiettile", permission: scirocca.admin }
+  passamontagna: { description: "Dai un passamontagna", permission: scirocca.admin }
   staff: { description: "Gradi dello staff: /staff <giocatore> <1-4|togli>", permission: scirocca.staff.gestisci }
   soldi: { description: Il tuo saldo, aliases: [saldo, banca] }
   paga: { description: Paga un giocatore vicino }

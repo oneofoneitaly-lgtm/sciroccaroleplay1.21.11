@@ -812,6 +812,8 @@ def genera():
     import arredi_pack
     arredi_pack.genera()
     citta_pack.genera()
+    import rp_extra
+    rp_extra.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)
