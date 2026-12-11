@@ -57,7 +57,8 @@ final class Ban implements Listener {
             Duration d = Duration.between(Instant.now(), fine.toInstant()).plusSeconds(59);
             long g = d.toDays(), h = d.toHoursPart(), min = d.toMinutesPart();
             durata = (g > 0 ? g + (g == 1 ? " giorno " : " giorni ") : "") + (h > 0 ? h + (h == 1 ? " ora " : " ore ") : "")
-                    + min + " min";
+                    + (min > 0 || g + h == 0 ? min + " min" : "");
+            durata = durata.trim();
             scadenza = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm").withZone(ZoneId.of("Europe/Rome")).format(fine.toInstant());
         }
         String discord = base.getConfig().getString("tab.discord", "").replace("https://", "");
