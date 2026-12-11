@@ -9,6 +9,7 @@ import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
@@ -16,6 +17,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -26,6 +28,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -37,6 +40,39 @@ public final class OlogrammiPlugin extends JavaPlugin {
     private static final String PRIMO = "benvenuto";
     private static final String TESTO_PRIMO =
             "BENVENUTO SU SCIROCCA|Prosegui dritto per il noleggio|⬆ ⬆ ⬆|Buon divertimento in citta'!";
+    /** Un ologramma per ogni tappa del tutorial: chiave in tutorial.yml, altezza, testo. */
+    private record Tappa(String chiave, double su, String testo) {}
+
+    private static final List<Tappa> TUTORIAL = List.of(
+            new Tappa("arrivo", 2.6, "AEROPORTO DI SCIROCCA|Benvenuto!|Segui le frecce verdi per terra"),
+            new Tappa("npc.dogana", 2.7, "1 · CONTROLLO DOCUMENTI|Parla con il doganiere"),
+            new Tappa("scanner", 3.4, "2 · CONTROLLO SICUREZZA|Passa dentro lo scanner"),
+            new Tappa("npc.carabiniere1", 2.7, "3 · CARABINIERI|Fermati per il controllo"),
+            new Tappa("npc.turista", 2.7, "4 · CONSIGLI|Fai due chiacchiere con il turista"),
+            new Tappa("npc.business", 2.7, "5 · AFFARI|L'imprenditore ha una proposta"),
+            new Tappa("npc.informatore", 2.7, "6 · DALLA STRADA|Ascolta l'informatore"),
+            new Tappa("porta", 3.6, "7 · USCITA|Benvenuto in città!|Il noleggio auto è qui fuori"));
+
+    /** Scritte pronte per l'aeroporto, da mettere dove si vuole. */
+    private static final Map<String, String> PRONTI = pronti();
+
+    private static Map<String, String> pronti() {
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("partenze", "PARTENZE|Imbarco ai gate A e B|⬆");
+        m.put("arrivi", "ARRIVI|Benvenuti a Scirocca");
+        m.put("gate", "GATE|Tieni pronto il biglietto");
+        m.put("sicurezza", "CONTROLLO SICUREZZA|Vietati armi e liquidi|Attendi il tuo turno");
+        m.put("dogana", "DOGANA|Documenti in mano, grazie");
+        m.put("bagagli", "RITIRO BAGAGLI|Non lasciare valigie incustodite");
+        m.put("info", "INFORMAZIONI|Hai bisogno di aiuto?|Chiedi allo staff");
+        m.put("noleggio", "NOLEGGIO AUTO|Prosegui dritto|⬆ ⬆ ⬆");
+        m.put("taxi", "TAXI|Aspetta qui fuori");
+        m.put("bagni", "BAGNI|Toilette");
+        m.put("riservato", "ACCESSO RISERVATO|Solo personale autorizzato");
+        m.put("fumo", "VIETATO FUMARE|In tutto l'aeroporto");
+        return m;
+    }
+
     private File file;
     private YamlConfiguration dati;
     private final Map<String, List<TextDisplay>> vivi = new HashMap<>();
@@ -121,6 +157,53 @@ public final class OlogrammiPlugin extends JavaPlugin {
         }
     }
 
+    /** Mette un ologramma sopra ogni punto del tutorial gia' impostato (si puo' rifare dopo gli spostamenti). */
+    private void tutorial(Player p, boolean togli) {
+        Plugin tutorial = getServer().getPluginManager().getPlugin("SciroccaTutorial");
+        YamlConfiguration punti = tutorial == null ? new YamlConfiguration()
+                : YamlConfiguration.loadConfiguration(new File(tutorial.getDataFolder(), "tutorial.yml"));
+        int messi = 0;
+        List<String> mancano = new ArrayList<>();
+        for (Tappa t : TUTORIAL) {
+            String nome = "tut_" + t.chiave().replace("npc.", "");
+            if (togli) {
+                dati.set(nome, null);
+                nascondi(nome);
+                continue;
+            }
+            Location dove = leggi(punti.getString(t.chiave()));
+            if (dove == null) {
+                mancano.add(t.chiave().replace("npc.", "npc "));
+                continue;
+            }
+            // all'arrivo la scritta sta 4 blocchi davanti a chi atterra, non in faccia
+            if (t.chiave().equals("arrivo")) dove.add(dove.getDirection().multiply(4));
+            dove.add(0, t.su(), 0);
+            dati.set(nome + ".dove", dove);
+            if (!dati.isSet(nome + ".testo")) dati.set(nome + ".testo", t.testo());
+            mostra(nome);
+            messi++;
+        }
+        salva();
+        if (togli) {
+            dillo(p, "ologrammi del tutorial tolti");
+            return;
+        }
+        dillo(p, "ologrammi del tutorial piazzati: " + messi);
+        if (!mancano.isEmpty()) {
+            p.sendMessage(Testo.msg("mancano ancora: " + String.join(", ", mancano), Testo.ORO));
+        }
+    }
+
+    /** Formato di tutorial.yml: mondo;x;y;z;yaw */
+    private Location leggi(String s) {
+        if (s == null) return null;
+        String[] v = s.split(";");
+        World w = getServer().getWorld(v[0]);
+        return w == null ? null : new Location(w, Double.parseDouble(v[1]), Double.parseDouble(v[2]),
+                Double.parseDouble(v[3]), Float.parseFloat(v[4]), 0);
+    }
+
     /** Dove sta il giocatore, rivolto verso di lui. */
     private static Location davanti(Player p, double su) {
         Location l = p.getLocation().add(0, su, 0);
@@ -137,7 +220,21 @@ public final class OlogrammiPlugin extends JavaPlugin {
         String testo = a.length > 2 ? String.join(" ", Arrays.copyOfRange(a, 2, a.length)) : "";
         boolean esiste = !nome.isEmpty() && dati.isConfigurationSection(nome);
 
-        if (azione.equals("benvenuto")) {
+        if (azione.equals("tutorial")) {
+            tutorial(p, nome.equals("togli"));
+        } else if (azione.equals("pronto")) {
+            if (!PRONTI.containsKey(nome)) {
+                dillo(p, "scritte pronte: " + String.join(", ", PRONTI.keySet()));
+            } else {
+                String nuovo = nome;
+                for (int i = 2; dati.isConfigurationSection(nuovo); i++) nuovo = nome + i;
+                dati.set(nuovo + ".dove", davanti(p, 1.2));
+                dati.set(nuovo + ".testo", PRONTI.get(nome));
+                salva();
+                mostra(nuovo);
+                dillo(p, "ologramma " + nuovo + " creato");
+            }
+        } else if (azione.equals("benvenuto")) {
             dati.set(PRIMO + ".dove", davanti(p, 1.2));
             if (!dati.isSet(PRIMO + ".testo")) dati.set(PRIMO + ".testo", TESTO_PRIMO);
             salva();
@@ -172,7 +269,8 @@ public final class OlogrammiPlugin extends JavaPlugin {
         } else if (azione.equals("lista")) {
             dillo(p, dati.getKeys(false).isEmpty() ? "nessun ologramma" : String.join(", ", dati.getKeys(false)));
         } else {
-            p.sendMessage(Testo.msg("/ologramma benvenuto | crea <nome> <riga1|riga2> | testo <nome> <testo>", Testo.ORO));
+            p.sendMessage(Testo.msg("/ologramma tutorial [togli] | pronto <tipo> | benvenuto", Testo.ORO));
+            p.sendMessage(Testo.msg("/ologramma crea <nome> <riga1|riga2> | testo <nome> <testo>", Testo.ORO));
             p.sendMessage(Testo.msg("/ologramma sposta <nome> | grandezza <nome> <numero> | togli <nome> | lista", Testo.ORO));
         }
         return true;

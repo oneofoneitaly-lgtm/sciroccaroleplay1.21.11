@@ -399,6 +399,7 @@ def _lettere():
     from interfaccia import LETTERE
     out = {c: g for c, g in LETTERE.items()}
     out.update(FONT)
+    out["X"] = "#...#|#...#|.#.#.|..#..|.#.#.|#...#|#...#"          # maiuscola intera, non la x piccola
     return out
 
 

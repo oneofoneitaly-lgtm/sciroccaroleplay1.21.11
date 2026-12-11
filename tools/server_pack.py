@@ -60,7 +60,7 @@ MENU["scambio"] = dict(righe=6, mie=[r * 9 + c for r in range(4) for c in range(
                        conferma_a=[45, 46, 47, 48], annulla=[49], conferma_b=[50, 51, 52, 53])
 MENU["rapina"] = dict(righe=6, bottino=list(range(36)), presi=[39, 40, 41], fine=[47, 48, 49, 50, 51])
 MENU["scheda"] = dict(righe=6, persona=[4], identita=[19], passaporto=[22], visto=[25], chiudi=[48, 49, 50])
-MENU["arredi"] = dict(righe=6, schede=[2, 3, 4, 5, 6], elenco=list(range(18, 45)), chiudi=[49])
+MENU["arredi"] = dict(righe=6, schede=[1, 2, 3, 5, 6, 7], elenco=list(range(18, 45)), chiudi=[49])
 for i, k in enumerate(MENU):
     MENU[k]["carattere"] = 0xE000 + i * 4
 

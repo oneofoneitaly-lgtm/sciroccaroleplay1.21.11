@@ -10,6 +10,7 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.type.Light;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -51,7 +52,7 @@ import java.util.Map;
  */
 public final class ArrediPlugin extends JavaPlugin implements Listener {
     private record Arredo(String id, String nome, String categoria, int alto, List<List<Integer>> solidi,
-                          List<List<Integer>> sedute, boolean luce) {}
+                          List<List<Integer>> sedute, boolean luce, boolean parete, boolean soffitto) {}
 
     private final Map<String, Arredo> arredi = new LinkedHashMap<>();
     private final Map<String, String> categorie = new LinkedHashMap<>();
@@ -74,7 +75,8 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
             ConfigurationSection s = a.getConfigurationSection(k);
             arredi.put(k, new Arredo(k, s.getString("nome"), s.getString("categoria"), s.getInt("alto"),
                     (List<List<Integer>>) s.getList("solidi", List.of()),
-                    (List<List<Integer>>) s.getList("sedute", List.of()), s.getBoolean("luce")));
+                    (List<List<Integer>>) s.getList("sedute", List.of()), s.getBoolean("luce"),
+                    s.getBoolean("parete"), s.getBoolean("soffitto")));
         }
         getServer().getPluginManager().registerEvents(this, this);
     }
@@ -98,7 +100,9 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
         ItemMeta m = item.getItemMeta();
         m.setItemModel(new NamespacedKey("veicoli", "arr_" + a.id()));
         m.displayName(Testo.t(a.nome(), Testo.ORO));
-        m.lore(List.of(Testo.t("destro su un blocco: piazza", Testo.GRIGIO),
+        String dove = a.parete() ? "destro su un muro: appendi" : a.soffitto() ? "destro sul soffitto (o a terra)"
+                : "destro su un blocco: piazza";
+        m.lore(List.of(Testo.t(dove, Testo.GRIGIO),
                 Testo.t("accovacciato + sinistro: togli", Testo.GRIGIO)));
         m.getPersistentDataContainer().set(chiaveArredo, PersistentDataType.STRING, a.id());
         item.setItemMeta(m);
@@ -167,6 +171,15 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
         Block base = cliccato.isReplaceable() ? cliccato : cliccato.getRelative(e.getBlockFace());
         // il fronte guarda chi piazza
         int q = Math.floorMod(Math.round((p.getLocation().getYaw() + 180f) / 90f), 4);
+        // cartelli: sul muro cliccato guardano in fuori
+        if (a.parete() && e.getBlockFace().getModY() == 0) {
+            q = switch (e.getBlockFace()) {
+                case WEST -> 1;
+                case NORTH -> 2;
+                case EAST -> 3;
+                default -> 0;
+            };
+        }
 
         List<Block> celle = new ArrayList<>();
         for (List<Integer> s : a.solidi()) {
@@ -178,7 +191,9 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
             return;
         }
 
-        Location centro = base.getLocation().add(0.5, a.alto() / 32.0, 0.5);
+        // quelli appesi: sotto il soffitto cliccato, altrimenti sospesi a 3 blocchi da terra
+        double fondo = !a.soffitto() ? 0 : e.getBlockFace() == BlockFace.DOWN ? 1 - a.alto() / 16.0 : 3;
+        Location centro = base.getLocation().add(0.5, fondo + a.alto() / 32.0, 0.5);
         centro.setYaw(q * 90f);
         ItemDisplay d = centro.getWorld().spawn(centro, ItemDisplay.class, x -> {
             x.setItemStack(oggetto(a, 1));
@@ -210,7 +225,7 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
             interazione(base.getLocation().add(0.5 + o[0], 0, 0.5 + o[1]), capo, 0.9f, s.get(1) / 16f + 0.2f, s.get(1));
         }
         if (a.sedute().isEmpty() && celle.isEmpty()) {
-            interazione(base.getLocation().add(0.5, 0, 0.5), capo, 0.8f, Math.max(0.2f, a.alto() / 16f), -1);
+            interazione(base.getLocation().add(0.5, fondo, 0.5), capo, 0.8f, Math.max(0.2f, a.alto() / 16f), -1);
         }
         p.playSound(centro, Sound.BLOCK_WOOD_PLACE, 1f, 1f);
         if (p.getGameMode() != GameMode.CREATIVE) inMano.setAmount(inMano.getAmount() - 1);

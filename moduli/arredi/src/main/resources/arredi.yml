@@ -1,5 +1,5 @@
 # generato da tools/arredi_pack.py
-categorie: {aeroporto: Aeroporto, ristorante: Ristorante, polizia: Polizia, segnali: Segnali stradali, casa: Casa}
+categorie: {aeroporto: Aeroporto, ristorante: Ristorante, polizia: Polizia, segnali: Segnali stradali, casa: Casa, cartelli: Cartelli}
 arredi:
   panchina:
     nome: Panchina d'attesa
@@ -11,6 +11,8 @@ arredi:
     - [0, 7]
     - [1, 7]
     luce: false
+    parete: false
+    soffitto: false
   checkin:
     nome: Banco check-in
     categoria: aeroporto
@@ -21,6 +23,8 @@ arredi:
     - [1, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   tabellone:
     nome: Tabellone voli
     categoria: aeroporto
@@ -28,6 +32,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   carrello:
     nome: Carrello bagagli
     categoria: aeroporto
@@ -35,6 +41,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   valigia:
     nome: Valigia
     categoria: aeroporto
@@ -42,6 +50,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   transenna:
     nome: Colonnina con nastro
     categoria: aeroporto
@@ -49,6 +59,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   nastro:
     nome: Nastro bagagli
     categoria: aeroporto
@@ -59,6 +71,8 @@ arredi:
     - [1, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   snack:
     nome: Distributore snack
     categoria: aeroporto
@@ -68,6 +82,8 @@ arredi:
     - [0, 1, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   tavolo:
     nome: Tavolo con tovaglia
     categoria: ristorante
@@ -76,6 +92,8 @@ arredi:
     - [0, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   sedia:
     nome: Sedia
     categoria: ristorante
@@ -84,6 +102,8 @@ arredi:
     sedute:
     - [0, 8]
     luce: false
+    parete: false
+    soffitto: false
   bancone:
     nome: Bancone bar
     categoria: ristorante
@@ -92,6 +112,8 @@ arredi:
     - [0, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   frigo_bibite:
     nome: Frigo bibite
     categoria: ristorante
@@ -101,6 +123,8 @@ arredi:
     - [0, 1, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   forno:
     nome: Forno per pizza
     categoria: ristorante
@@ -110,6 +134,8 @@ arredi:
     - [0, 1, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   cucina:
     nome: Cucina con fornelli
     categoria: ristorante
@@ -118,6 +144,8 @@ arredi:
     - [0, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   divanetto:
     nome: Divanetto ristorante
     categoria: ristorante
@@ -126,6 +154,8 @@ arredi:
     sedute:
     - [0, 8]
     luce: false
+    parete: false
+    soffitto: false
   menu_esterno:
     nome: Lavagna del menu
     categoria: ristorante
@@ -133,6 +163,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   scrivania:
     nome: Scrivania con computer
     categoria: polizia
@@ -141,6 +173,8 @@ arredi:
     - [0, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   sedia_ufficio:
     nome: Sedia da ufficio
     categoria: polizia
@@ -149,6 +183,8 @@ arredi:
     sedute:
     - [0, 8]
     luce: false
+    parete: false
+    soffitto: false
   armadietto:
     nome: Armadietti
     categoria: polizia
@@ -158,6 +194,8 @@ arredi:
     - [0, 1, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   sbarre:
     nome: Sbarre della cella
     categoria: polizia
@@ -168,6 +206,8 @@ arredi:
     - [0, 2, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   brandina:
     nome: Brandina della cella
     categoria: polizia
@@ -176,6 +216,8 @@ arredi:
     sedute:
     - [0, 7]
     luce: false
+    parete: false
+    soffitto: false
   transenna_polizia:
     nome: Transenna
     categoria: polizia
@@ -184,6 +226,8 @@ arredi:
     - [0, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   cono:
     nome: Cono stradale
     categoria: polizia
@@ -191,6 +235,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   ricercati:
     nome: Bacheca ricercati
     categoria: polizia
@@ -198,6 +244,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   banco_polizia:
     nome: Banco accettazione
     categoria: polizia
@@ -208,6 +256,8 @@ arredi:
     - [1, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   stop:
     nome: STOP
     categoria: segnali
@@ -215,6 +265,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   divieto_accesso:
     nome: Senso vietato
     categoria: segnali
@@ -222,6 +274,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   divieto_sosta:
     nome: Divieto di sosta
     categoria: segnali
@@ -229,6 +283,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   limite_50:
     nome: Limite 50
     categoria: segnali
@@ -236,6 +292,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   precedenza:
     nome: Dare precedenza
     categoria: segnali
@@ -243,6 +301,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   parcheggio:
     nome: Parcheggio
     categoria: segnali
@@ -250,6 +310,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   pedonale:
     nome: Attraversamento pedonale
     categoria: segnali
@@ -257,6 +319,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   semaforo:
     nome: Semaforo
     categoria: segnali
@@ -264,6 +328,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   direzione:
     nome: Indicazione aeroporto
     categoria: segnali
@@ -271,6 +337,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   lavori_corso:
     nome: Lavori in corso
     categoria: segnali
@@ -279,6 +347,8 @@ arredi:
     - [0, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   divano:
     nome: Divano
     categoria: casa
@@ -288,6 +358,8 @@ arredi:
     - [0, 8]
     - [1, 8]
     luce: false
+    parete: false
+    soffitto: false
   poltrona:
     nome: Poltrona
     categoria: casa
@@ -296,6 +368,8 @@ arredi:
     sedute:
     - [0, 8]
     luce: false
+    parete: false
+    soffitto: false
   tv:
     nome: Televisore con mobile
     categoria: casa
@@ -304,6 +378,8 @@ arredi:
     - [0, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   letto:
     nome: Letto matrimoniale
     categoria: casa
@@ -315,6 +391,8 @@ arredi:
     - [1, 0, -1]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   tavolino:
     nome: Tavolino da salotto
     categoria: casa
@@ -322,6 +400,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   libreria:
     nome: Libreria
     categoria: casa
@@ -331,6 +411,8 @@ arredi:
     - [0, 1, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   armadio:
     nome: Armadio
     categoria: casa
@@ -340,6 +422,8 @@ arredi:
     - [0, 1, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   frigo:
     nome: Frigorifero
     categoria: casa
@@ -349,6 +433,8 @@ arredi:
     - [0, 1, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   lampada:
     nome: Lampada da terra
     categoria: casa
@@ -356,6 +442,8 @@ arredi:
     solidi: []
     sedute: []
     luce: true
+    parete: false
+    soffitto: false
   lavandino:
     nome: Lavandino con specchio
     categoria: casa
@@ -364,6 +452,8 @@ arredi:
     - [0, 0, 0]
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   wc:
     nome: WC
     categoria: casa
@@ -372,6 +462,8 @@ arredi:
     sedute:
     - [0, 8]
     luce: false
+    parete: false
+    soffitto: false
   pianta:
     nome: Pianta in vaso
     categoria: casa
@@ -379,6 +471,8 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
   tappeto:
     nome: Tappeto
     categoria: casa
@@ -386,3 +480,296 @@ arredi:
     solidi: []
     sedute: []
     luce: false
+    parete: false
+    soffitto: false
+  tabellone_partenze:
+    nome: 'Tabellone grande: partenze'
+    categoria: aeroporto
+    alto: 44
+    solidi: []
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: true
+  tabellone_arrivi:
+    nome: 'Tabellone grande: arrivi'
+    categoria: aeroporto
+    alto: 44
+    solidi: []
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: true
+  tabellone_alto:
+    nome: Tabellone alto su pilastri
+    categoria: aeroporto
+    alto: 76
+    solidi:
+    - [-2, 0, 0]
+    - [-2, 1, 0]
+    - [2, 0, 0]
+    - [2, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  metal_detector:
+    nome: Metal detector
+    categoria: aeroporto
+    alto: 40
+    solidi:
+    - [-1, 0, 0]
+    - [-1, 1, 0]
+    - [1, 0, 0]
+    - [1, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  raggi_x:
+    nome: Scanner bagagli a raggi X
+    categoria: aeroporto
+    alto: 24
+    solidi:
+    - [-1, 0, 0]
+    - [0, 0, 0]
+    - [1, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  controllo_passaporti:
+    nome: Cabina controllo passaporti
+    categoria: aeroporto
+    alto: 40
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  totem:
+    nome: Totem check-in automatico
+    categoria: aeroporto
+    alto: 28
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  banco_info:
+    nome: Banco informazioni
+    categoria: aeroporto
+    alto: 38
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  banco_gate:
+    nome: Banco del gate
+    categoria: aeroporto
+    alto: 38
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  fioriera:
+    nome: Pianta in vaso
+    categoria: aeroporto
+    alto: 28
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  cestino:
+    nome: Cestini differenziata
+    categoria: aeroporto
+    alto: 16
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  orologio:
+    nome: Orologio sospeso
+    categoria: aeroporto
+    alto: 26
+    solidi: []
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: true
+  acqua:
+    nome: Distributore d'acqua
+    categoria: aeroporto
+    alto: 28
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  cambio:
+    nome: Sportello cambio valuta
+    categoria: aeroporto
+    alto: 32
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  vietato_fumare:
+    nome: Vietato fumare
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  accesso_riservato:
+    nome: Accesso riservato
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  bagagli_incustoditi:
+    nome: Bagagli incustoditi
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  controllo_sicurezza:
+    nome: Controllo sicurezza
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  videosorveglianza:
+    nome: Area videosorvegliata
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  polizia_frontiera:
+    nome: Polizia di frontiera
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  uscita:
+    nome: Uscita
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  uscita_emergenza:
+    nome: Uscita di emergenza
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  bagni:
+    nome: Bagni
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  ritiro_bagagli:
+    nome: Ritiro bagagli
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  partenze_cartello:
+    nome: Partenze
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  arrivi_cartello:
+    nome: Arrivi
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  info_cartello:
+    nome: Informazioni
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  noleggio:
+    nome: Noleggio auto
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  taxi_cartello:
+    nome: Taxi
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false
+  estintore:
+    nome: Estintore
+    categoria: cartelli
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: true
+    soffitto: false

@@ -5,6 +5,7 @@ api-version: "1.21.11"
 author: "@Adryh01"
 description: Ologrammi fissi
 depend: [SciroccaBase]
+softdepend: [SciroccaTutorial]
 commands:
   ologramma: { description: Crea e gestisci gli ologrammi, aliases: [holo], permission: scirocca.ologrammi }
 permissions:

@@ -14,16 +14,17 @@ from pompa import SCALA, righe
 from tutorial_pack import _largo, _lettere, _scrivi
 
 CATEGORIE = {"aeroporto": "Aeroporto", "ristorante": "Ristorante", "polizia": "Polizia",
-             "segnali": "Segnali stradali", "casa": "Casa"}
+             "segnali": "Segnali stradali", "casa": "Casa", "cartelli": "Cartelli"}
 ARREDI = {}                                    # id -> dati del catalogo
 
 
-def arredo(ident, nome, categoria, alto, solidi=(), sedute=(), luce=False):
+def arredo(ident, nome, categoria, alto, solidi=(), sedute=(), luce=False, parete=False, soffitto=False):
     """solidi: (k, y, z) blocchi occupati, k verso destra del modello, z in profondita'.
     sedute: (k, altezza in pixel)."""
     def registra(fn):
         ARREDI[ident] = dict(nome=nome, categoria=categoria, alto=alto, fn=fn,
-                             solidi=[list(s) for s in solidi], sedute=[list(s) for s in sedute], luce=luce)
+                             solidi=[list(s) for s in solidi], sedute=[list(s) for s in sedute], luce=luce,
+                             parete=parete, soffitto=soffitto)
         return fn
     return registra
 
@@ -81,8 +82,9 @@ def pannello(testo, fondo, colore=(255, 255, 255), k=1, bordo=(20, 22, 28)):
         righe_t = testo.split("|")
         y = (H - (len(righe_t) * 10 - 3) * k) // 2
         for r in righe_t:
-            _scrivi(d, (W - _largo(r, k)) // 2, y + (2 * k if any(c in "ÀÈÌÒÙ" for c in r) else 0), r,
-                    colore + (255,), k)
+            scrivi = netto if sum(colore) < 200 else _scrivi          # sul chiaro niente ombra
+            scrivi(d, (W - _largo(r, k)) // 2, y + (2 * k if any(c in "ÀÈÌÒÙ" for c in r) else 0), r,
+                   colore + (255,), k)
             y += 10 * k
     return disegna
 
@@ -738,6 +740,349 @@ def tappeto(m):
         m.box(u - 1.4, u + 1.4, .8, .9, -1.4, 1.4, flat("e8e0c8", rim=False))
 
 
+# ---------------------------------------------------------------------------- AEROPORTO: interni
+def _tabella(titolo, colore_titolo, voci):
+    """tabellone grande: intestazione, colonne, righe con orario, citta', uscita e stato."""
+    def d_(d, W, H):
+        d.rectangle([0, 0, W - 1, H - 1], fill=(10, 13, 24, 255))
+        d.rectangle([0, 0, W - 1, 19], fill=colore_titolo + (255,))
+        _scrivi(d, (W - _largo(titolo, 2)) // 2, 5, titolo, (255, 255, 255, 255), 2)
+        for x, t in ((5, "ORA"), (38, "CITTA'"), (96, "GATE"), (124, "STATO")):
+            _scrivi(d, x, 24, t, (130, 145, 180, 255))
+        for i, (ora, citta, gate, stato, c) in enumerate(voci):
+            y = 36 + i * 11
+            if i % 2 == 0:
+                d.rectangle([2, y - 3, W - 3, y + 7], fill=(22, 28, 48, 255))
+            _scrivi(d, 5, y, ora, (255, 210, 80, 255))
+            _scrivi(d, 38, y, citta, (232, 235, 244, 255))
+            _scrivi(d, 102, y, gate, (232, 235, 244, 255))
+            _scrivi(d, 124, y, stato, c + (255,))
+    return d_
+
+
+VERDE_V, GIALLO_V, ROSSO_V = (90, 230, 130), (255, 190, 70), (255, 100, 100)
+PARTENZE = (("09:40", "ROMA", "A1", "IMBARCO", VERDE_V), ("11:15", "MILANO", "A2", "IN ORARIO", VERDE_V),
+            ("12:30", "NAPOLI", "B1", "RITARDO", GIALLO_V), ("14:05", "PALERMO", "B2", "ANNULLATO", ROSSO_V),
+            ("15:50", "LONDRA", "A3", "IN ORARIO", VERDE_V))
+ARRIVI = (("09:05", "TORINO", "A1", "ATTERRATO", VERDE_V), ("10:20", "PARIGI", "B2", "ATTERRATO", VERDE_V),
+          ("11:45", "BARI", "A2", "IN ARRIVO", GIALLO_V), ("13:10", "MADRID", "B1", "RITARDO", GIALLO_V),
+          ("16:00", "CATANIA", "A3", "IN ORARIO", VERDE_V))
+
+
+def _tabellone_sospeso(m, disegno):
+    m.box(-32, 32, 0, 32, -1.6, 1.6, flat("26272a"))
+    for f in (1, -1):
+        decalco(m, -31, 31, 1, 31, f * 1.8, disegno, lucido=True, verso=f)
+    for u in (-24, 23):
+        m.box(u, u + 1, 32, 44, -.5, .5, flat(FERRO_S))
+        m.box(u - 1.5, u + 2.5, 43, 44, -2, 2, flat(FERRO_S))
+
+
+@arredo("tabellone_partenze", "Tabellone grande: partenze", "aeroporto", 44, soffitto=True)
+def tabellone_partenze(m):
+    _tabellone_sospeso(m, _tabella("PARTENZE", (24, 80, 160), PARTENZE))
+
+
+@arredo("tabellone_arrivi", "Tabellone grande: arrivi", "aeroporto", 44, soffitto=True)
+def tabellone_arrivi(m):
+    _tabellone_sospeso(m, _tabella("ARRIVI", (30, 120, 80), ARRIVI))
+
+
+@arredo("tabellone_alto", "Tabellone alto su pilastri", "aeroporto", 76,
+        solidi=[(-2, 0, 0), (-2, 1, 0), (2, 0, 0), (2, 1, 0)])
+def tabellone_alto(m):
+    for u in (-32, 32):
+        m.box(u - 3, u + 3, 0, 44, -3, 3, flat("9aa0a8"))
+        m.box(u - 5, u + 5, 0, 2, -5, 5, flat("55575e"))
+    m.box(-35, 35, 43, 76, -1.8, 1.8, flat("26272a"))
+    for f in (1, -1):
+        decalco(m, -34, 34, 44, 75, f * 2, _tabella("PARTENZE", (24, 80, 160), PARTENZE), lucido=True, verso=f)
+
+
+@arredo("metal_detector", "Metal detector", "aeroporto", 40,
+        solidi=[(-1, 0, 0), (-1, 1, 0), (1, 0, 0), (1, 1, 0)])
+def metal_detector(m):
+    for u in (-12, 12):
+        m.box(u - 3, u + 3, 0, 34, -4, 4, flat("b9bdc3"))
+        m.box(u - 1, u + 1, 4, 30, 4, 4.4, flat("2a2b30"))
+        for y in (22, 25, 28):
+            m.box(u - .8, u + .8, y, y + 1.6, 4.4, 4.6, led("3ce27a"))
+    m.box(-15, 15, 34, 40, -4.4, 4.4, flat("8d9199"))
+    for f in (1, -1):
+        decalco(m, -13, 13, 34.8, 39.2, f * 4.6, pannello("CONTROLLO", (18, 58, 116)), lucido=True, verso=f)
+
+
+@arredo("raggi_x", "Scanner bagagli a raggi X", "aeroporto", 24, solidi=[(-1, 0, 0), (0, 0, 0), (1, 0, 0)])
+def raggi_x(m):
+    m.box(-24, 24, 0, 8, -6, 6, flat("b9bdc3"))
+    m.box(-24, 24, 8, 8.6, -5, 5, righe("2c2d31", "36373c", 3.0))
+    m.box(-11, 11, 8, 22, -7, 7, flat("dfe1e4"))
+    for u in (-11.4, 11):
+        m.box(u, u + .4, 8.6, 18, -5, 5, flat("26272a"))
+        for f in (-4, -1.4, 1.2, 3.8):
+            m.box(u - .1, u + .5, 8.6, 15, f - 1, f + 1, flat("4a4d55"))
+    m.box(-11, 11, 17, 19, 7, 7.4, flat("e8b21c"))
+    m.box(14, 21, 8.6, 14, -3, 3, flat("2f62b8"))
+    m.box(-4, 4, 22, 24, -2, 2, flat("26272a"))
+    decalco(m, -9, 9, 9.4, 16, 7.4, pannello("RAGGI X", (223, 225, 228), (20, 52, 116), bordo=(200, 202, 206)))
+
+
+@arredo("controllo_passaporti", "Cabina controllo passaporti", "aeroporto", 40,
+        solidi=[(0, 0, 0), (0, 1, 0)])
+def controllo_passaporti(m):
+    m.box(-8, 8, 0, 15, -8, 7, flat("1f3f78"))
+    m.box(-8.4, 8.4, 15, 16.4, -8.4, 8.4, flat("303134"))
+    for u in (-8, 6.8):
+        for f in (-8, 5.8):
+            m.box(u, u + 1.2, 16.4, 32, f, f + 1.2, flat(FERRO))
+    m.box(-6.8, 6.8, 21, 31, 6.2, 6.5, flat("9fd0ee", a=90))
+    m.box(-8.4, 8.4, 32, 40, -8.4, 8.4, flat("123a74"))
+    decalco(m, -8, 8, 33, 39, 8.6, pannello("DOGANA", (18, 58, 116)), lucido=True)
+    decalco(m, -6, 6, 4, 11, 7.2, pannello("STOP|QUI", (240, 190, 30), (20, 22, 28)))
+
+
+@arredo("totem", "Totem check-in automatico", "aeroporto", 28, solidi=[(0, 0, 0)])
+def totem(m):
+    m.box(-6, 6, 0, 1.4, -5, 5, flat("55575e"))
+    m.box(-3, 3, 1.4, 12, -2.4, 1.6, flat(FERRO))
+    m.box(-6, 6, 12, 28, -3, 2, flat("123a74"))
+    decalco(m, -5, 5, 15, 25.6, 2.2, pannello("CHECK|IN", (40, 130, 200)), lucido=True)
+    m.box(-4, 1, 12.8, 14, 2, 3, flat(NERO))
+    m.box(2.4, 4.4, 12.8, 14.2, 2, 2.4, led("3ce27a"))
+
+
+def _banco(m, scritta, fondo, sopra):
+    m.box(-16, 16, 0, 15, -5, 5, flat("dfe1e4"))
+    m.box(-16.4, 16.4, 15, 16.4, -7, 7, flat("303134"))
+    m.box(-16, 16, 1, 3, 5, 5.4, flat(fondo))
+    colore = tuple(int(fondo[i:i + 2], 16) for i in (0, 2, 4))
+    decalco(m, -15, 15, 4.4, 12.6, 5.3, pannello(sopra, colore, bordo=colore), lucido=True)
+    for u in (-14, 12.6):
+        m.box(u, u + 1.4, 16.4, 30, -4, -2.6, flat(FERRO))
+    m.box(-15, 15, 29, 38, -4.4, -2.4, flat(fondo))
+    decalco(m, -14, 14, 29.8, 37.2, -2.2, pannello(scritta, colore, bordo=colore), lucido=True)
+
+
+@arredo("banco_info", "Banco informazioni", "aeroporto", 38, solidi=[(0, 0, 0)])
+def banco_info(m):
+    _banco(m, "INFO", "123a74", "SCIROCCA")
+
+
+@arredo("banco_gate", "Banco del gate", "aeroporto", 38, solidi=[(0, 0, 0)])
+def banco_gate(m):
+    _banco(m, "GATE A1", "7a1d24", "IMBARCO")
+
+
+@arredo("fioriera", "Pianta in vaso", "aeroporto", 28, solidi=[(0, 0, 0)])
+def fioriera(m):
+    m.box(-5, 5, 0, 9, -5, 5, flat("d4d8de"))
+    m.box(-5.6, 5.6, 9, 10.4, -5.6, 5.6, flat("8d9199"))
+    m.box(-.8, .8, 10.4, 17, -.8, .8, flat(LEGNO_S))
+    for u0, u1, y0, y1, f0, f1, c in ((-6, 6, 15, 21, -5, 5, "2f7a3a"), (-4.6, 4.6, 21, 25, -6, 6, "3a8a4c"),
+                                      (-3, 3, 25, 28, -3, 3, "4a9e58"), (-7, -3, 17, 23, -2, 3, "3a8a4c"),
+                                      (3, 7, 18, 24, -3, 2, "2f7a3a")):
+        m.box(u0, u1, y0, y1, f0, f1, flat(c))
+
+
+@arredo("cestino", "Cestini differenziata", "aeroporto", 16, solidi=[(0, 0, 0)])
+def cestino(m):
+    for u, c in ((-8, "2f62b8"), (-2.6, "e0b01f"), (2.8, "3a8a4c")):
+        m.box(u, u + 5.2, 0, 13, -3.4, 3.4, flat(FERRO))
+        m.box(u - .1, u + 5.3, 13, 16, -3.6, 3.6, flat(c))
+        m.box(u + 1, u + 4.2, 13.8, 15.2, 3.6, 3.8, flat(NERO))
+        m.box(u + 1.4, u + 3.8, 5, 9, 3.4, 3.7, flat(c))
+
+
+@arredo("orologio", "Orologio sospeso", "aeroporto", 26, soffitto=True)
+def orologio(m):
+    m.box(-.7, .7, 16, 26, -.7, .7, flat(FERRO_S))
+    m.box(-8.5, 8.5, 0, 16, -1.4, 1.4, flat("26272a"))
+
+    def quadrante(d, W, H):
+        d.ellipse([0, 0, W - 1, H - 1], fill=(30, 32, 40, 255))
+        d.ellipse([3, 3, W - 4, H - 4], fill=(244, 244, 240, 255))
+        cx, cy = W / 2 - .5, H / 2 - .5
+        for i in range(12):
+            a = math.radians(i * 30)
+            d.line([cx + math.sin(a) * (W / 2 - 8), cy - math.cos(a) * (H / 2 - 8),
+                    cx + math.sin(a) * (W / 2 - 5), cy - math.cos(a) * (H / 2 - 5)], fill=(30, 32, 40, 255), width=2)
+        d.line([cx, cy, cx - 9, cy - 5], fill=(30, 32, 40, 255), width=3)
+        d.line([cx, cy, cx + 8, cy - 13], fill=(30, 32, 40, 255), width=2)
+        d.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=(200, 30, 36, 255))
+    for f in (1, -1):
+        decalco(m, -8, 8, 0, 16, f * 1.6, quadrante, lucido=True, verso=f)
+
+
+@arredo("acqua", "Distributore d'acqua", "aeroporto", 28, solidi=[(0, 0, 0)])
+def acqua(m):
+    m.box(-4.4, 4.4, 0, 17, -4, 4, flat("e8eaee"))
+    m.box(-3, 3, 8, 14, 4, 4.4, flat("3b3d44"))
+    m.box(-2, -.8, 12.6, 14, 4.4, 5.4, flat("2f62b8"))
+    m.box(.8, 2, 12.6, 14, 4.4, 5.4, flat("c01f1a"))
+    m.box(-3, 3, 7.4, 8.4, 4, 6, flat(FERRO))
+    m.box(-1.4, 1.4, 17, 19, -1.4, 1.4, flat("2f62b8"))
+    m.box(-3.8, 3.8, 19, 28, -3.8, 3.8, flat("7ec6ee", a=190))
+
+
+@arredo("cambio", "Sportello cambio valuta", "aeroporto", 32, solidi=[(0, 0, 0), (0, 1, 0)])
+def cambio(m):
+    m.box(-8, 8, 0, 32, -7, 4, flat("1f5a3c"))
+    decalco(m, -7, 7, 24, 30.6, 4.2, pannello("CAMBIO", (22, 66, 44)), lucido=True)
+    decalco(m, -6, 6, 15, 23, 4.2, pannello("€|SOLDI", (150, 205, 235), (20, 40, 60)), lucido=True)
+    m.box(-6, 6, 10, 12, 4, 7, flat(FERRO))
+    m.box(-3, 3, 12, 12.4, 5, 6.4, flat(NERO))
+    m.box(-5, 5, 3, 8, 4, 4.4, flat(FERRO_S))
+
+
+# ---------------------------------------------------------------------------- CARTELLI A PARETE
+def cartello(m, largo, alto, disegno):
+    """appeso al muro: pannello sottile sul fondo del blocco, centrato in altezza."""
+    y0 = 8 - alto / 2
+    m.box(-largo / 2, largo / 2, y0, y0 + alto, -8, -7, flat("55575e"))
+    decalco(m, -largo / 2, largo / 2, y0, y0 + alto, -6.8, disegno, lucido=True)
+
+
+def _icona(d, nome, cx, cy, c):
+    """pittogrammi 30x30 circa."""
+    def omino(x, y):
+        d.rectangle([x - 2, y, x + 2, y + 4], fill=c)
+        d.rectangle([x - 4, y + 6, x + 4, y + 17], fill=c)
+        d.rectangle([x - 4, y + 18, x - 1, y + 27], fill=c)
+        d.rectangle([x + 1, y + 18, x + 4, y + 27], fill=c)
+    if nome == "scudo":
+        d.polygon([(cx - 13, cy - 13), (cx + 13, cy - 13), (cx + 12, cy + 4), (cx, cy + 15), (cx - 12, cy + 4)], fill=c)
+        d.line([cx - 7, cy - 1, cx - 2, cy + 5, cx + 8, cy - 7], fill=(24, 80, 170, 255), width=4)
+    elif nome == "telecamera":
+        d.rectangle([cx - 13, cy - 8, cx + 7, cy + 3], fill=c)
+        d.polygon([(cx + 7, cy - 6), (cx + 14, cy - 9), (cx + 14, cy + 4), (cx + 7, cy + 1)], fill=c)
+        d.rectangle([cx - 4, cy + 3, cx, cy + 12], fill=c)
+        d.rectangle([cx - 10, cy + 12, cx + 6, cy + 14], fill=c)
+    elif nome == "uscita":
+        d.rectangle([cx + 5, cy - 14, cx + 15, cy + 14], outline=c, width=2)
+        d.rectangle([cx - 6, cy - 14, cx - 1, cy - 9], fill=c)
+        d.line([cx - 4, cy - 7, cx - 6, cy + 2], fill=c, width=5)
+        d.line([cx - 5, cy - 5, cx - 13, cy - 1], fill=c, width=3)
+        d.line([cx - 4, cy - 4, cx + 3, cy], fill=c, width=3)
+        d.line([cx - 6, cy + 2, cx - 13, cy + 13], fill=c, width=3)
+        d.line([cx - 6, cy + 2, cx + 1, cy + 13], fill=c, width=3)
+    elif nome == "bagni":
+        omino(cx - 9, cy - 14)
+        omino(cx + 9, cy - 14)
+        d.polygon([(cx + 9, cy - 8), (cx + 16, cy + 5), (cx + 2, cy + 5)], fill=c)
+        d.line([cx, cy - 14, cx, cy + 14], fill=c, width=1)
+    elif nome == "valigia":
+        d.rectangle([cx - 13, cy - 6, cx + 13, cy + 12], fill=c)
+        d.rectangle([cx - 5, cy - 12, cx + 5, cy - 6], outline=c, width=2)
+        for x in (cx - 7, cx + 6):
+            d.rectangle([x, cy - 6, x + 1, cy + 12], fill=(30, 32, 40, 255))
+    elif nome == "aereo_su" or nome == "aereo_giu":
+        s = -1 if nome == "aereo_su" else 1
+        d.line([cx - 12, cy - 8 * s, cx + 12, cy + 8 * s], fill=c, width=5)
+        d.polygon([(cx - 2, cy), (cx + 8, cy - 11), (cx + 11, cy - 10), (cx + 6, cy + 4)], fill=c)
+        d.polygon([(cx - 4, cy - 1), (cx - 8, cy + 12), (cx - 5, cy + 13), (cx + 3, cy + 3)], fill=c)
+        d.rectangle([cx - 14, cy + 15, cx + 14, cy + 16], fill=c)
+    elif nome == "i":
+        d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=c)
+        d.rectangle([cx - 3, cy - 9, cx + 2, cy - 5], fill=(24, 80, 170, 255))
+        d.rectangle([cx - 3, cy - 2, cx + 2, cy + 9], fill=(24, 80, 170, 255))
+    elif nome == "auto":
+        d.polygon([(cx - 14, cy + 6), (cx - 13, cy - 1), (cx - 7, cy - 2), (cx - 4, cy - 10), (cx + 7, cy - 10),
+                   (cx + 11, cy - 2), (cx + 14, cy), (cx + 14, cy + 6)], fill=c)
+        for x in (cx - 9, cx + 8):
+            d.ellipse([x - 4, cy + 3, x + 4, cy + 11], fill=(30, 32, 40, 255), outline=c)
+
+
+def _insegna_icona(icona, testo, fondo, colore=(255, 255, 255)):
+    """icona a sinistra, testo (righe separate da |) a destra."""
+    def d_(d, W, H):
+        d.rectangle([0, 0, W - 1, H - 1], fill=fondo + (255,))
+        d.rectangle([1, 1, W - 2, H - 2], outline=colore + (255,))
+        _icona(d, icona, 21, H // 2, colore + (255,))
+        righe_t = testo.split("|")
+        y = (H - (len(righe_t) * 10 - 3)) // 2
+        for r in righe_t:
+            (netto if sum(colore) < 200 else _scrivi)(d, 42 + (W - 44 - _largo(r)) // 2, y, r, colore + (255,))
+            y += 10
+    return d_
+
+
+def _largo_insegna(testo):
+    return (46 + max(_largo(r) for r in testo.split("|"))) / SCALA
+
+
+def _insegna(ident, nome, icona, testo, fondo, colore=(255, 255, 255)):
+    @arredo(ident, nome, "cartelli", 16, parete=True)
+    def fn(m):
+        cartello(m, _largo_insegna(testo), 13, _insegna_icona(icona, testo, fondo, colore))
+
+
+def _vietato(ident, nome, testo, segno):
+    @arredo(ident, nome, "cartelli", 16, parete=True)
+    def fn(m):
+        def d_(d, W, H):
+            d.rectangle([0, 0, W - 1, H - 1], fill=BIANCO_C)
+            d.rectangle([0, 0, W - 1, H - 1], outline=ROSSO_C)
+            cx, r = W // 2, 18
+            segno(d, cx, 22)
+            d.ellipse([cx - r, 4, cx + r, 4 + 2 * r], outline=ROSSO_C, width=4)
+            d.line([cx - 12, 10, cx + 12, 34], fill=ROSSO_C, width=4)
+            y = 45
+            for riga in testo.split("|"):
+                netto(d, (W - _largo(riga)) // 2, y, riga, (20, 22, 28, 255))
+                y += 9
+        cartello(m, (max(_largo(r) for r in testo.split("|")) + 10) / SCALA, 22, d_)
+
+
+def _sigaretta(d, cx, cy):
+    n = (20, 22, 28, 255)
+    d.rectangle([cx - 12, cy + 1, cx + 6, cy + 5], fill=n)
+    d.rectangle([cx + 8, cy + 1, cx + 12, cy + 5], fill=n)
+    d.line([cx + 7, cy - 2, cx + 7, cy - 6, cx + 11, cy - 9], fill=n, width=2)
+
+
+def _persona(d, cx, cy):
+    n = (20, 22, 28, 255)
+    d.rectangle([cx - 2, cy - 11, cx + 2, cy - 7], fill=n)
+    d.rectangle([cx - 5, cy - 5, cx + 5, cy + 4], fill=n)
+    d.rectangle([cx - 4, cy + 5, cx - 1, cy + 12], fill=n)
+    d.rectangle([cx + 1, cy + 5, cx + 4, cy + 12], fill=n)
+
+
+def _borsa(d, cx, cy):
+    n = (20, 22, 28, 255)
+    d.rectangle([cx - 8, cy - 2, cx + 8, cy + 9], fill=n)
+    d.rectangle([cx - 4, cy - 7, cx + 4, cy - 2], outline=n, width=2)
+
+
+_BLU, _VERDE, _SCURO, _ROSSO = (24, 80, 170), (20, 140, 76), (30, 34, 48), (170, 28, 34)
+_vietato("vietato_fumare", "Vietato fumare", "VIETATO|FUMARE", _sigaretta)
+_vietato("accesso_riservato", "Accesso riservato", "ACCESSO|RISERVATO", _persona)
+_vietato("bagagli_incustoditi", "Bagagli incustoditi", "NON LASCIARE|BAGAGLI", _borsa)
+_insegna("controllo_sicurezza", "Controllo sicurezza", "scudo", "CONTROLLO|SICUREZZA", _BLU)
+_insegna("videosorveglianza", "Area videosorvegliata", "telecamera", "AREA|VIDEOSORVEGLIATA", (250, 200, 30), (20, 22, 28))
+_insegna("polizia_frontiera", "Polizia di frontiera", "scudo", "POLIZIA DI|FRONTIERA", (29, 63, 143))
+_insegna("uscita", "Uscita", "uscita", "USCITA", _VERDE)
+_insegna("uscita_emergenza", "Uscita di emergenza", "uscita", "USCITA DI|EMERGENZA", _VERDE)
+_insegna("bagni", "Bagni", "bagni", "BAGNI|TOILETTE", _SCURO)
+_insegna("ritiro_bagagli", "Ritiro bagagli", "valigia", "RITIRO|BAGAGLI", _SCURO, (255, 200, 60))
+_insegna("partenze_cartello", "Partenze", "aereo_su", "PARTENZE", _SCURO, (255, 200, 60))
+_insegna("arrivi_cartello", "Arrivi", "aereo_giu", "ARRIVI", _SCURO, (255, 200, 60))
+_insegna("info_cartello", "Informazioni", "i", "INFORMAZIONI", _BLU)
+_insegna("noleggio", "Noleggio auto", "auto", "NOLEGGIO|AUTO", _BLU)
+_insegna("taxi_cartello", "Taxi", "auto", "TAXI", (250, 200, 30), (20, 22, 28))
+
+
+@arredo("estintore", "Estintore", "cartelli", 16, parete=True)
+def estintore(m):
+    m.box(-6.4, 6.4, 11, 20, -8, -7, flat("c01f1a"))
+    decalco(m, -6, 6, 12, 19, -6.8, pannello("SOS|FUOCO", (190, 30, 36), bordo=(255, 255, 255)), lucido=True)
+    m.box(-2.6, 2.6, -3, 8, -7, -2.4, flat("c01f1a"))
+    m.box(-1, 1, 8, 9.6, -5.6, -3.8, flat(NERO))
+    m.box(1, 3.4, 8.4, 9.2, -5, -4.4, flat(NERO))
+    m.box(-1.8, 1.8, 0, 3.6, -2.4, -2.2, flat("e8e8e6"))
+    m.box(-3, 3, 3, 4, -8, -2.2, flat(NERO))
+
+
 # ---------------------------------------------------------------------------- generazione
 def modello(ident):
     a = ARREDI[ident]
@@ -773,7 +1118,7 @@ def genera():
     for ident in ARREDI:
         save_item("arr_" + ident, *bake(modello(ident), 256))
         _gui(ident)
-    catalogo = {k: {x: v[x] for x in ("nome", "categoria", "alto", "solidi", "sedute", "luce")}
+    catalogo = {k: {x: v[x] for x in ("nome", "categoria", "alto", "solidi", "sedute", "luce", "parete", "soffitto")}
                 for k, v in ARREDI.items()}
     cartella = f"{ROOT}/moduli/arredi/src/main/resources"
     os.makedirs(cartella, exist_ok=True)
