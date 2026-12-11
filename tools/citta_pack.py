@@ -166,7 +166,7 @@ def _cartina(d, m, scelto):
         _parola(d, x + 27, y + 7, "PARTI", (255, 255, 255))
     else:
         d.rectangle([x, y + 4, x + 53, y + 13], fill=(250, 240, 208), outline=(120, 92, 56))
-        _parola(d, x + 27, y + 7, "SCEGLI UN POSTO", (60, 40, 24))
+        _parola(d, x + 27, y + 7, "SCEGLI", (60, 40, 24))
 
 
 def sfondo(nome, m):
