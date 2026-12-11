@@ -109,7 +109,17 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
 
     /** Una volta sola, sui config gia' creati: passa al sistema dei concorsi. */
     private void passaAiConcorsi() {
-        if (getConfig().getDefaults() == null || getConfig().contains("versione-concorsi", true)) return;
+        if (getConfig().getDefaults() == null) return;
+        if (getConfig().getInt("versione-concorsi", 0) == 1) {       // gradi nuovi
+            ConfigurationSection d = getConfig().getDefaults().getConfigurationSection("lavori");
+            for (String id : d.getKeys(false)) {
+                if (getConfig().isSet("lavori." + id)) getConfig().set("lavori." + id + ".gradi", d.getStringList(id + ".gradi"));
+            }
+            getConfig().set("versione-concorsi", 2);
+            saveConfig();
+            return;
+        }
+        if (getConfig().contains("versione-concorsi", true)) return;
         ConfigurationSection tutti = getConfig().getDefaults().getConfigurationSection("lavori");
         for (String id : tutti.getKeys(false)) {
             getConfig().set("lavori." + id + ".libero", tutti.getBoolean(id + ".libero"));
@@ -118,7 +128,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         List<String> multe = new ArrayList<>(getConfig().getStringList("multe"));
         if (multe.stream().noneMatch(m -> m.startsWith("Guida senza patente"))) multe.add("Guida senza patente:2000");
         getConfig().set("multe", multe);
-        getConfig().set("versione-concorsi", 1);
+        getConfig().set("versione-concorsi", 2);
         saveConfig();
     }
 
@@ -304,8 +314,23 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         }
         String sub = a[0].toLowerCase();
         Player t = a.length > 1 ? getServer().getPlayerExact(a[1]) : null;
+        if (t != null && (sub.equals("promuovi") || sub.equals("retrocedi"))) {
+            String l = lavoro(t.getUniqueId());
+            int nuovo = grado(t.getUniqueId()) + (sub.equals("promuovi") ? 1 : -1);
+            if (l.equals("cittadino") || automatico(l)) s.sendMessage(Testo.msg("non ha un lavoro con gradi", Testo.ROSSO));
+            else if (s instanceof Player p && (!puoAssumere(p, l) || p.equals(t) && !p.hasPermission("scirocca.admin"))) {
+                s.sendMessage(Testo.msg("solo il capo in servizio puo' cambiare i gradi degli altri", Testo.ROSSO));
+            } else if (nuovo < 0 || nuovo >= gradi(l).size()) s.sendMessage(Testo.msg("grado limite raggiunto", Testo.ROSSO));
+            else {
+                boolean in = servizio.contains(t.getUniqueId());
+                assumi(t.getUniqueId(), t, l, nuovo);
+                if (in) servizio.add(t.getUniqueId());
+                s.sendMessage(Testo.msg(t.getName() + ": " + gradi(l).get(nuovo), Testo.VERDE));
+            }
+            return true;
+        }
         if (t == null || !(sub.equals("assegna") || sub.equals("licenzia"))) {
-            s.sendMessage(Testo.msg("/lavoro assegna <giocatore> <lavoro> [grado] | licenzia <giocatore>", Testo.GRIGIO));
+            s.sendMessage(Testo.msg("/lavoro assegna <giocatore> <lavoro> [grado] | licenzia | promuovi | retrocedi <giocatore>", Testo.GRIGIO));
             return true;
         }
         String lavoro = sub.equals("licenzia") ? lavoro(t.getUniqueId()) : a.length > 2 ? a[2].toLowerCase() : "";
@@ -329,7 +354,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         if (cmd.getName().equals("concorso")) return concorsi.tab(a);
         if (!cmd.getName().equals("lavoro")) return List.of();
         List<String> out = new ArrayList<>();
-        if (a.length == 1) out.addAll(List.of("assegna", "licenzia"));
+        if (a.length == 1) out.addAll(List.of("assegna", "licenzia", "promuovi", "retrocedi"));
         else if (a.length == 2) getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
         else if (a.length == 3) out.addAll(getConfig().getConfigurationSection("lavori").getKeys(false));
         out.removeIf(x -> !x.toLowerCase().startsWith(a[a.length - 1].toLowerCase()));

@@ -118,8 +118,8 @@ final class Matrimoni implements Listener {
             conferma(p);
             return;
         }
-        if (!p.hasPermission("scirocca.admin") && !plugin.base.fa(p, "segretario")) {
-            p.sendMessage(Testo.msg("il matrimonio lo celebra il segretario comunale", Testo.ROSSO));
+        if (!p.hasPermission("scirocca.admin") && !plugin.base.fa(p, "segretario") && !plugin.base.fa(p, "prete")) {
+            p.sendMessage(Testo.msg("il matrimonio lo celebra il segretario comunale o il prete", Testo.ROSSO));
             return;
         }
         Player x = a.length == 2 ? plugin.getServer().getPlayerExact(a[0]) : null;
@@ -179,7 +179,7 @@ final class Matrimoni implements Listener {
     void stato(Player p) {
         String nome = dati.getString("sposati." + p.getUniqueId() + ".nome");
         p.sendMessage(Testo.msg(nome != null ? "sei sposato con " + nome
-                : dati.isSet("fidanzati." + p.getUniqueId()) ? "sei fidanzato: andate dal segretario comunale"
+                : dati.isSet("fidanzati." + p.getUniqueId()) ? "sei fidanzato: andate dal segretario o dal prete"
                 : "sei libero", Testo.AZZURRO));
     }
 

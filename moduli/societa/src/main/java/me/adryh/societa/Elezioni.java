@@ -39,6 +39,11 @@ final class Elezioni {
         return s == null ? List.of() : List.copyOf(s.getKeys(false));
     }
 
+    private String partitoDi(String id) {
+        String x = dati.getString("partiti." + id);
+        return x == null ? "indipendente" : plugin.partiti.nome(x);
+    }
+
     private int voti() {
         ConfigurationSection s = dati.getConfigurationSection("voti");
         return s == null ? 0 : s.getKeys(false).size();
@@ -66,12 +71,13 @@ final class Elezioni {
     }
 
     void candida(Player p) {
-        double costo = plugin.getConfig().getDouble("elezioni.candidatura", 500);
+        double costo = plugin.getConfig().getDouble("elezioni.candidatura", 500) * plugin.partiti.sconto(p.getUniqueId());
         if (!aperte()) p.sendMessage(Testo.msg("nessuna elezione in corso", Testo.ROSSO));
         else if (dati.isSet("candidati." + p.getUniqueId())) p.sendMessage(Testo.msg("sei gia' candidato", Testo.ROSSO));
-        else if (!plugin.base.banca().preleva(p.getUniqueId(), costo)) p.sendMessage(Testo.msg("servono " + Testo.euro(costo), Testo.ROSSO));
+        else if (costo > 0 && !plugin.base.banca().preleva(p.getUniqueId(), costo)) p.sendMessage(Testo.msg("servono " + Testo.euro(costo), Testo.ROSSO));
         else {
             dati.set("candidati." + p.getUniqueId(), p.getName());
+            dati.set("partiti." + p.getUniqueId(), plugin.partiti.di(p.getUniqueId()));
             salva();
             plugin.getServer().sendMessage(Testo.msg(p.getName() + " si e' candidato alle elezioni", Testo.ORO));
         }
@@ -93,7 +99,7 @@ final class Elezioni {
             if (n >= posti.size()) break;
             OfflinePlayer c = plugin.getServer().getOfflinePlayer(UUID.fromString(id));
             String nome = dati.getString("candidati." + id, "candidato");
-            m.metti(posti.get(n++), Oggetti.testa(c, Testo.t(nome, NamedTextColor.WHITE), Testo.t("clicca per votare", Testo.VERDE)),
+            m.metti(posti.get(n++), Oggetti.testa(c, Testo.t(nome, NamedTextColor.WHITE), Testo.t(partitoDi(id), Testo.AZZURRO), Testo.t("clicca per votare", Testo.VERDE)),
                     x -> Scelte.conferma(p, "il tuo voto", "scheda_voto", Testo.t("voti " + nome + "?", Testo.ORO),
                             List.of(Testo.t("non si puo' cambiare", Testo.GRIGIO)), "voto", () -> {
                                 if (!aperte() || dati.isSet("voti." + p.getUniqueId())) return;
@@ -136,7 +142,7 @@ final class Elezioni {
             return;
         }
         String nome = dati.getString("candidati." + vince, "?");
-        plugin.getServer().sendMessage(Testo.msg(nome + " ha vinto le elezioni con " + meglio + " voti!", Testo.ORO));
+        plugin.getServer().sendMessage(Testo.msg(nome + " (" + partitoDi(vince) + ") ha vinto le elezioni con " + meglio + " voti!", Testo.ORO));
         plugin.getServer().getOnlinePlayers().forEach(o -> o.playSound(o.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1f));
         String lavoro = plugin.getConfig().getString("elezioni.lavoro", "presidente");
         Player eletto = plugin.getServer().getPlayer(UUID.fromString(vince));

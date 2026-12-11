@@ -47,34 +47,58 @@ final class Noleggio {
     void parla(Player p) {
         long ms = resta(p.getUniqueId());
         if (ms > 0) {
-            plugin.tutorial.dialogo(p, "noleggiatore", List.of("Hai già uno scooter!",
+            plugin.tutorial.dialogo(p, "noleggiatore", List.of("Hai già un mezzo a noleggio!",
                     "Ti restano " + (ms / 60_000 + 1) + " minuti."), false, si -> {});
             return;
         }
         plugin.tutorial.dialogo(p, "noleggio", si -> {
-            if (si) noleggia(p);
+            if (si) scegli(p);
             else plugin.tutorial.dialogo(p, "noleggio_no", x -> {});
         });
     }
 
-    private void noleggia(Player p) {
+    /** Scooter o bici, a prezzi diversi. */
+    private void scegli(Player p) {
+        me.adryh.base.Menu m = new me.adryh.base.Menu("negozio", "cosa noleggi?");
+        List<Integer> posti = m.zona("elenco");
+        String[][] mezzi = {{"scooter", "Scooter"}, {"s_bici", "Bicicletta"}};
+        int n = 0;
+        for (String[] x : mezzi) {
+            if (plugin.veicoli.tipo(x[0]) == null) continue;
+            double prezzo = prezzo(x[0]);
+            m.metti(posti.get(1 + n * 2), me.adryh.base.Oggetti.icona("mini_" + x[0], Testo.n(x[1], net.kyori.adventure.text.format.NamedTextColor.WHITE),
+                    Testo.n(Testo.euro(prezzo), Testo.ORO), Testo.t("clicca per noleggiare", Testo.VERDE)), c -> {
+                p.closeInventory();
+                noleggia(p, x[0]);
+            });
+            n++;
+        }
+        m.metti(m.casella("chiudi"), me.adryh.base.Oggetti.icona("btn_x", Testo.t("chiudi", Testo.ROSSO)), c -> p.closeInventory());
+        m.apri(p);
+    }
+
+    private double prezzo(String tipo) {
+        return plugin.getConfig().getDouble("noleggio.prezzo-" + tipo, tipo.equals("scooter") ? plugin.getConfig().getDouble("noleggio.prezzo", 25) : 10);
+    }
+
+    private void noleggia(Player p, String tipo) {
         if (resta(p.getUniqueId()) > 0) return;
-        double prezzo = plugin.getConfig().getDouble("noleggio.prezzo", 25);
+        double prezzo = prezzo(tipo);
         long minuti = Math.max(1, plugin.getConfig().getLong("noleggio.minuti", 60));
         if (!plugin.soldi(p, prezzo)) return;
-        Veicolo v = plugin.veicoli.immatricola("scooter", p.getUniqueId(), "Noleggio Scirocca", prezzo, "");
+        Veicolo v = plugin.veicoli.immatricola(tipo, p.getUniqueId(), "Noleggio Scirocca", prezzo, "");
         if (v == null) {
             plugin.base.banca().versa(p.getUniqueId(), prezzo);
-            p.sendMessage(Testo.msg("scooter non disponibile: sei stato rimborsato", Testo.ROSSO));
+            p.sendMessage(Testo.msg("mezzo non disponibile: sei stato rimborsato", Testo.ROSSO));
             return;
         }
         y.set(v.id() + ".chi", p.getUniqueId().toString());
         y.set(v.id() + ".scade", System.currentTimeMillis() + minuti * 60_000);
         salva();
-        plugin.base.fatture().scontrinoDiretto(p, "Noleggio Scirocca", "Scooter per " + minuti + " minuti", prezzo,
+        plugin.base.fatture().scontrinoDiretto(p, "Noleggio Scirocca", plugin.veicoli.tipo(tipo).nome() + " per " + minuti + " minuti", prezzo,
                 List.of("Targa " + v.targa()));
         boolean fuori = plugin.veicoli.piazza(v, p);
-        p.sendMessage(Testo.msg(fuori ? "il tuo scooter e' qui davanti: click destro per salire"
+        p.sendMessage(Testo.msg(fuori ? "il tuo mezzo e' qui davanti: click destro per salire"
                 : "non c'e' spazio: tiralo fuori con /garage", Testo.VERDE));
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.5f);
     }
@@ -89,7 +113,7 @@ final class Noleggio {
                 if (v != null) plugin.veicoli.elimina(v);
                 y.set(k, null);
                 salva();
-                if (p != null) p.sendMessage(Testo.msg("noleggio finito: lo scooter e' stato ritirato", Testo.ORO));
+                if (p != null) p.sendMessage(Testo.msg("noleggio finito: il mezzo e' stato ritirato", Testo.ORO));
             } else if (manca <= 300_000 && !y.getBoolean(k + ".avvisato") && p != null) {
                 y.set(k + ".avvisato", true);
                 salva();

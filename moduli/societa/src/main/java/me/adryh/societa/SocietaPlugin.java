@@ -34,6 +34,8 @@ public final class SocietaPlugin extends JavaPlugin implements Listener {
     private Elezioni elezioni;
     private Matrimoni matrimoni;
     private Falsi falsi;
+    Partiti partiti;
+    private Chiesa chiesa;
 
     @Override
     public void onEnable() {
@@ -44,6 +46,8 @@ public final class SocietaPlugin extends JavaPlugin implements Listener {
         elezioni = new Elezioni(this);
         matrimoni = new Matrimoni(this);
         falsi = new Falsi(this);
+        partiti = new Partiti(this);
+        chiesa = new Chiesa(this);
         punti = new Punti(this, "punti.yml", this::crea);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(gang, this);
@@ -116,10 +120,20 @@ public final class SocietaPlugin extends JavaPlugin implements Listener {
     }
 
     @Override
+    public java.util.List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
+        return cmd.getName().equals("partito") ? partiti.tab(a) : java.util.List.of();
+    }
+
+    @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
         if (!(s instanceof Player p)) return true;
         switch (cmd.getName()) {
             case "gang" -> gang.comando(p, a);
+            case "partito" -> partiti.comando(p, a);
+            case "pc" -> partiti.chat(p, a);
+            case "messa" -> chiesa.messa(p);
+            case "benedici" -> chiesa.benedici(p, a);
+            case "offerta" -> chiesa.offerta(p, a);
             case "elezioni" -> elezioni.comando(p, a);
             case "candida" -> elezioni.candida(p);
             case "proposta" -> matrimoni.proposta(p, a);

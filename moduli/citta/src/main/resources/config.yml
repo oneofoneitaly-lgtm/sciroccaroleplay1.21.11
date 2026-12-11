@@ -1,6 +1,7 @@
 # prezzi in euro, presi dal conto in banca
 noleggio:
   prezzo: 25
+  prezzo-s_bici: 10
   minuti: 60
 
 attrezzi:

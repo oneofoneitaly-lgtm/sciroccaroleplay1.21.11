@@ -32,55 +32,55 @@ lavori:
     descrizione: "Ordine pubblico, controlli e verbali"
     stipendio: 350
     libero: false
-    gradi: ["Agente", "Assistente", "Sovrintendente", "Ispettore", "Questore"]
+    gradi: ["Agente", "Agente scelto", "Assistente", "Sovrintendente", "Ispettore", "Commissario", "Questore"]
   carabinieri:
     nome: "Carabinieri"
     descrizione: "Sicurezza, controlli e verbali"
     stipendio: 350
     libero: false
-    gradi: ["Carabiniere", "Appuntato", "Brigadiere", "Maresciallo", "Capitano"]
+    gradi: ["Carabiniere", "Appuntato", "Brigadiere", "Maresciallo", "Tenente", "Capitano", "Colonnello"]
   finanza:
     nome: "Guardia di Finanza"
     descrizione: "Controlli fiscali e verbali"
     stipendio: 350
     libero: false
-    gradi: ["Finanziere", "Appuntato", "Brigadiere", "Maresciallo", "Colonnello"]
+    gradi: ["Finanziere", "Appuntato", "Brigadiere", "Maresciallo", "Capitano", "Colonnello"]
   militare:
     nome: "Esercito Italiano"
     descrizione: "Difesa e presidio del territorio"
     stipendio: 330
     libero: false
-    gradi: ["Soldato", "Caporale", "Sergente", "Tenente", "Generale"]
+    gradi: ["Soldato", "Caporale", "Sergente", "Tenente", "Capitano", "Generale"]
   ambulanza:
     nome: "Ospedale"
     descrizione: "Soccorso, visite e trasporto"
     stipendio: 320
     libero: false
-    gradi: ["Soccorritore", "Infermiere", "Medico", "Primario"]
+    gradi: ["Soccorritore", "Infermiere", "Medico", "Chirurgo", "Primario"]
   banca:
     nome: "Banca"
     descrizione: "Apre conti, carte e PIN"
     stipendio: 300
     libero: false
-    gradi: ["Cassiere", "Consulente", "Direttore"]
+    gradi: ["Cassiere", "Consulente", "Vicedirettore", "Direttore"]
   meccanico:
     nome: "Meccanico"
     descrizione: "Diagnosi, riparazioni e vernice"
     stipendio: 260
     libero: false
-    gradi: ["Apprendista", "Meccanico", "Capo officina"]
+    gradi: ["Apprendista", "Meccanico", "Capo squadra", "Capo officina"]
   concessionario:
     nome: "Concessionario"
     descrizione: "Vende i veicoli"
     stipendio: 240
     libero: false
-    gradi: ["Venditore", "Direttore"]
+    gradi: ["Commesso", "Venditore", "Responsabile", "Direttore"]
   segretario:
     nome: "Segretario comunale"
     descrizione: "Documenti e passaggi di proprieta'"
     stipendio: 280
     libero: false
-    gradi: ["Impiegato", "Segretario"]
+    gradi: ["Impiegato", "Funzionario", "Segretario"]
   presidente:
     nome: "Presidente della Repubblica"
     descrizione: "Guida lo Stato e fa annunci"
@@ -99,13 +99,13 @@ lavori:
     descrizione: "Cucina di casa"
     stipendio: 200
     libero: false
-    gradi: ["Cameriere", "Cuoco", "Oste"]
+    gradi: ["Cameriere", "Cuoco", "Capo sala", "Oste"]
   ristorante:
     nome: "Ristorante"
     descrizione: "Cucina e sala"
     stipendio: 220
     libero: false
-    gradi: ["Cameriere", "Cuoco", "Chef", "Titolare"]
+    gradi: ["Lavapiatti", "Cameriere", "Cuoco", "Chef", "Titolare"]
   taxi:
     nome: "Tassista"
     descrizione: "Porta la gente in giro"
@@ -138,7 +138,7 @@ lavori:
     descrizione: "Colazioni e aperitivi"
     stipendio: 190
     libero: false
-    gradi: ["Barista", "Responsabile", "Direttore"]
+    gradi: ["Barista", "Cassiere", "Responsabile", "Direttore"]
   farmacia:
     nome: "Farmacia"
     descrizione: "Medicine e consigli"
@@ -151,19 +151,19 @@ lavori:
     descrizione: "Processi, sentenze e multe"
     stipendio: 360
     libero: false
-    gradi: ["Giudice di pace", "Giudice", "Presidente del tribunale"]
+    gradi: ["Giudice di pace", "Giudice", "Presidente di sezione", "Presidente del tribunale"]
   avvocato:
     nome: "Studio legale"
     descrizione: "Difese, contratti e consulenze"
     stipendio: 300
     libero: false
-    gradi: ["Praticante", "Avvocato", "Direttore"]
+    gradi: ["Praticante", "Avvocato", "Socio", "Direttore"]
   giornalista:
     nome: "Redazione"
     descrizione: "Notizie e interviste"
     stipendio: 220
     libero: false
-    gradi: ["Cronista", "Inviato", "Direttore"]
+    gradi: ["Cronista", "Inviato", "Caporedattore", "Direttore"]
   edilizia:
     nome: "Impresa edile"
     descrizione: "Costruisce e ristruttura"
@@ -175,19 +175,19 @@ lavori:
     descrizione: "Case in vendita e in affitto"
     stipendio: 230
     libero: false
-    gradi: ["Agente", "Consulente", "Direttore"]
+    gradi: ["Agente", "Consulente", "Responsabile", "Direttore"]
   discoteca:
     nome: "Discoteca"
     descrizione: "Serate, musica e tavoli"
     stipendio: 200
     libero: false
-    gradi: ["Buttafuori", "Barman", "DJ", "Direttore"]
+    gradi: ["Buttafuori", "Barman", "DJ", "Resident", "Direttore"]
   pompiere:
     nome: "Vigili del Fuoco"
     descrizione: "Spegne gli incendi"
     stipendio: 320
     libero: false
-    gradi: ["Allievo", "Vigile", "Caposquadra", "Comandante"]
+    gradi: ["Allievo", "Vigile", "Caposquadra", "Ispettore", "Comandante"]
   pescatore:
     nome: "Pescatore"
     descrizione: "Pesca e vende al mercato"
@@ -199,13 +199,19 @@ lavori:
     descrizione: "Consegna pacchi in citta'"
     stipendio: 150
     libero: false
-    gradi: ["Fattorino", "Corriere", "Responsabile"]
+    gradi: ["Fattorino", "Corriere", "Capo turno", "Responsabile"]
   netturbino:
     nome: "Netturbino"
     descrizione: "Tiene pulita la citta'"
     stipendio: 160
     libero: true
     gradi: ["Operatore", "Netturbino", "Capo squadra"]
+  prete:
+    nome: "Parrocchia"
+    descrizione: "Messe, benedizioni e matrimoni religiosi"
+    stipendio: 210
+    libero: false
+    gradi: ["Chierichetto", "Diacono", "Don", "Monsignore", "Vescovo"]
 
 # annunci dei concorsi: tipo cv o colloquio; "quando" si cambia anche con /concorso orario
 concorsi:
@@ -309,3 +315,8 @@ concorsi:
     quando: "sabato alle 21:00"
     requisiti: "maggiorenni nel gioco"
     testo: "La Discoteca cerca buttafuori e barman per le serate."
+  prete:
+    tipo: colloquio
+    quando: "domenica alle 10:00"
+    requisiti: "fedina pulita e tanta pazienza"
+    testo: "La Parrocchia cerca un giovane per il seminario: messe, benedizioni e matrimoni."

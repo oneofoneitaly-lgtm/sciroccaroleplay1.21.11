@@ -6,6 +6,11 @@ author: "@Adryh01"
 depend: [SciroccaBase, SciroccaTutorial]
 commands:
   gang: { description: "Le gang ufficiali: membri, gradi e patti", aliases: [banda, bande] }
+  partito: { description: "Il tuo partito politico", aliases: [partiti] }
+  pc: { description: "Chat del partito" }
+  messa: { description: "Il prete celebra la messa" }
+  benedici: { description: "/benedici <giocatore>" }
+  offerta: { description: "/offerta <euro> alla parrocchia" }
   elezioni: { description: "/elezioni apri|chiudi|urna|togli" }
   candida: { description: "Candidati alle elezioni" }
   proposta: { description: "/proposta <giocatore>|accetta" }
