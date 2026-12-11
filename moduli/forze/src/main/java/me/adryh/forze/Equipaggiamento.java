@@ -54,4 +54,9 @@ final class Equipaggiamento {
         return crea(Material.SHIELD, "scudo", "scudo_" + corpo, "scudo antisommossa",
                 "tieni premuto il destro per ripararti.");
     }
+
+    static ItemStack scudoNero() {
+        return crea(Material.SHIELD, "scudo_nero", "scudo_nero", "scudo nero",
+                "tieni premuto il destro per ripararti.");
+    }
 }

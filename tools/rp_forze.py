@@ -68,6 +68,31 @@ def manette_polsi():
     return m
 
 
+def manette_visuale():
+    """quello che vede in prima persona chi e' ammanettato: i suoi avambracci con le manette."""
+    pelle, ombra, manica, polsino = (206, 150, 118), (178, 124, 96), (58, 64, 80), (42, 46, 60)
+    m = sp.Cubi()
+    for cx, ang in ((5.2, -22.5), (10.8, 22.5)):
+        n = len(m.elementi)
+        m.box((cx - 1.6, 6.6, 6.4), (cx + 1.6, 10.4, 9.6), pelle)             # mano
+        m.box((cx - 1.62, 6.6, 9.4), (cx + 1.62, 7.4, 9.65), ombra)
+        for k in (-.55, .55):                                                  # dita
+            m.box((cx + k - .08, 8.6, 9.6), (cx + k + .08, 10.4, 9.66), ombra)
+        m.box((cx - 1.5, 1.5, 6.5), (cx + 1.5, 6.6, 9.5), pelle)               # polso
+        m.box((cx - 1.7, -9, 6.3), (cx + 1.7, 1.5, 9.7), manica)
+        m.box((cx - 1.8, .6, 6.2), (cx + 1.8, 1.7, 9.8), polsino)
+        m.box((cx - 2.1, 3.6, 5.9), (cx + 2.1, 5.8, 10.1), ACCIAIO)            # bracciale
+        m.box((cx - 2.15, 5.45, 5.85), (cx + 2.15, 5.85, 10.15), ACCIAIO_C)
+        m.box((cx - 2.15, 3.55, 5.85), (cx + 2.15, 3.95, 10.15), ACCIAIO_S)
+        m.box((cx - .7, 4.1, 10.1), (cx + .7, 5.3, 10.35), ACCIAIO_C)
+        m.box((cx - .18, 4.4, 10.35), (cx + .18, 5, 10.45), NERO)
+        for e in m.elementi[n:]:
+            e["rotation"] = {"origin": [cx, 8.6, 8], "axis": "z", "angle": ang}
+    # i polsi, dopo la rotazione, stanno circa in (3.8, 4.4) e (12.2, 4.4)
+    catena(m, 5.5, 10.5, 4.4, 10, 1.0)
+    return m
+
+
 def paletta():
     m = sp.Cubi()
     m.box((7.2, 0, 7.5), (8.8, 7, 8.5), NERO)
@@ -116,14 +141,17 @@ def taser():
 
 
 CORPI = {"polizia": ("POLIZIA", (30, 74, 160), BIANCO), "carabinieri": ("CC", (22, 26, 44), (228, 40, 50)),
-         "finanza": ("GDF", (120, 128, 138), GIALLO), "militare": ("ESERCITO", (82, 96, 56), BIANCO)}
+         "finanza": ("GDF", (120, 128, 138), GIALLO), "militare": ("ESERCITO", (82, 96, 56), BIANCO),
+         "nero": ("", (16, 17, 21), None)}
 
 
 def scudo(corpo):
     testo, fondo, lettere = CORPI[corpo]
     m = sp.Cubi()
+    nero = corpo == "nero"
     vetro = [14.1, 14.1, 14.9, 14.9]                                  # riquadro trasparente della texture
-    m.d.rectangle([112, 112, 119, 119], fill=(190, 226, 250, 95))
+    m.d.rectangle([112, 112, 119, 119], fill=(16, 18, 24, 190) if nero else (190, 226, 250, 95))
+    borchie = (44, 46, 54) if nero else ACCIAIO
     z0, z1 = 7.4, 8.6
     m.box((1.5, -2, z0), (14.5, 12, z1), fondo)
     for a, b in (((1.5, 12), (3, 19)), ((13, 12), (14.5, 19)), ((3, 17.5), (13, 19))):   # cornice della finestra
@@ -133,11 +161,12 @@ def scudo(corpo):
     for y in (-2.6, 19):
         m.box((2.5, y, z0 + .2), (13.5, y + .6, z1 - .2), NERO)
     m.box((1.5, 8.6, z1), (14.5, 11.4, z1 + .25), NERO)
-    k = min(.55, 12 / (len(testo) * 4 - 1))
-    scritta(m, testo, 8, 8.7 if k > .5 else 9.1, z1 + .25, lettere, k)
+    if testo:
+        k = min(.55, 12 / (len(testo) * 4 - 1))
+        scritta(m, testo, 8, 8.7 if k > .5 else 9.1, z1 + .25, lettere, k)
     for x in (2.4, 12.8):
         for y in (-1, 6, 12.4):
-            m.box((x, y, z1), (x + .8, y + .8, z1 + .3), ACCIAIO)
+            m.box((x, y, z1), (x + .8, y + .8, z1 + .3), borchie)
     m.box((5, 5, z0 - 1.4), (11, 6.2, z0 - .8), NERO)                 # maniglia
     for x in (5, 10.4):
         m.box((x, 5, z0 - .8), (x + .6, 6.2, z0), NERO)
@@ -260,6 +289,10 @@ DISPLAY = {
     "farmaco": _mano((45, 0, 0), (0, 2, 1), .45, (0, -20, 0), (1, 3, 0), .5, (22, -28, 0), 1.0),
     "scudo": _mano((0, 90, 0), (2, 2, 0), .9, (0, 0, 0), (3, -3, -2), .75, (10, -20, 0), .68, (0, -.5, 0)),
 }
+# prima persona: il centro del modello va a meta' schermo (la mano parte da x=0.56, y=-0.52, z=-0.72 blocchi)
+_PRIMA = {"rotation": [-25, 0, 0], "translation": [-8.96, 5.4, -3.2], "scale": [.82] * 3}
+VISUALE = {"firstperson_righthand": _PRIMA, "firstperson_lefthand": _PRIMA,
+           "thirdperson_righthand": {"scale": [0, 0, 0]}, "thirdperson_lefthand": {"scale": [0, 0, 0]}}
 SCUDO_ALZATO = _mano((0, 55, 0), (1, 3, -1), .9, (0, 0, 0), (-3, 0, -3), .75, (10, -20, 0), .68, (0, -.5, 0))
 
 
@@ -276,6 +309,7 @@ def genera():
     uno("manette", manette(), DISPLAY["manette"])
     uno("manette_aperte", manette(True), None)
     uno("manette_polsi", manette_polsi(), None)
+    uno("manette_visuale", manette_visuale(), VISUALE)
     for nome, fn in (("paletta", paletta), ("manganello", manganello), ("taser", taser)):
         uno(nome, fn(), DISPLAY[nome])
     for nome, fn in FARMACI.items():

@@ -98,6 +98,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
     private final Map<UUID, UUID> scorte = new HashMap<>();          // ammanettato -> agente
     private final Map<UUID, Long> taserati = new HashMap<>(), carica = new HashMap<>(), clic = new HashMap<>();
     private NamespacedKey chiaveManette, chiaveFermo;
+    private ItemStack vista;
     private long ora;
 
     @Override
@@ -113,6 +114,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
     public void onDisable() {
         azioni.values().forEach(a -> togli(a.manette));
         polsi.values().forEach(ForzePlugin::togli);
+        polsi.keySet().stream().map(getServer()::getPlayer).filter(java.util.Objects::nonNull).forEach(Player::updateInventory);
         polsi.clear();
     }
 
@@ -251,15 +253,16 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
             a.manette = null;
             preso.getPersistentDataContainer().set(chiaveManette, PersistentDataType.BYTE, (byte) 1);
             rallenta(preso, chiaveManette, -0.55);
+            liberaMano(preso);
+            preso.closeInventory();
             mettiPolsi(preso);
+            visuale(preso);
             preso.getWorld().playSound(preso.getLocation(), Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 1f, 1.6f);
             preso.getWorld().playSound(preso.getLocation(), Sound.BLOCK_CHAIN_PLACE, 1f, 1.2f);
         }
         if (a.tick < fine) return true;
         dice(preso, agente, "ti ha ammanettato", Testo.ROSSO);
         dice(agente, preso, "e' ammanettato", Testo.VERDE);
-        liberaMano(preso);
-        preso.closeInventory();
         return false;
     }
 
@@ -388,7 +391,24 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         scioglie(p, chiaveManette);
         togli(polsi.remove(p.getUniqueId()));
         scorte.remove(p.getUniqueId());
+        p.updateInventory();                     // toglie la visuale e rimette quello che aveva
         p.getWorld().playSound(p.getLocation(), Sound.BLOCK_IRON_TRAPDOOR_OPEN, 1f, 1.6f);
+    }
+
+    /**
+     * Prima persona di chi e' ammanettato: vede i suoi polsi con le manette.
+     * E' solo un'immagine mandata a lui, l'inventario vero non viene toccato.
+     */
+    private void visuale(Player p) {
+        if (vista == null) {
+            vista = new ItemStack(Material.PAPER);
+            ItemMeta m = vista.getItemMeta();
+            m.setItemModel(new NamespacedKey("rp", "manette_visuale"));
+            m.displayName(Testo.t("sei ammanettato", Testo.ROSSO));
+            vista.setItemMeta(m);
+        }
+        p.sendEquipmentChange(p, EquipmentSlot.HAND, vista);
+        p.sendEquipmentChange(p, EquipmentSlot.OFF_HAND, new ItemStack(Material.AIR));
     }
 
     /** Toglie dalle mani quello che teneva (arma, telefono). */
@@ -406,6 +426,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
     private void ripristina(Player p) {
         if (!ammanettato(p)) return;
         rallenta(p, chiaveManette, -0.55);
+        liberaMano(p);
         mettiPolsi(p);
     }
 
@@ -451,7 +472,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
                 Title.Times.times(Duration.ZERO, Duration.ofSeconds(4), Duration.ofSeconds(1))));
         dice(preso, agente, "ti ha taserato", NamedTextColor.YELLOW);
         dice(agente, preso, "e' a terra per 6 secondi", Testo.VERDE);
-        liberaMano(preso);
+        if (!ammanettato(preso)) liberaMano(preso);
     }
 
     // ------------------------------------------------------------------ orologio
@@ -483,6 +504,16 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
             d.teleport(davanti(p, 0, p.isSneaking() ? 0.64 : 0.762));
         }
         if (ora % 2 == 0) scorta();
+        if (ora % 4 == 0) {
+            for (UUID id : polsi.keySet()) {
+                Player p = getServer().getPlayer(id);
+                if (p == null || !ammanettato(p)) continue;
+                visuale(p);
+                if (ora % 20 == 0 && !taserato(p) && !p.isInsideVehicle()) {
+                    p.sendActionBar(Testo.t("sei ammanettato", Testo.ROSSO));
+                }
+            }
+        }
     }
 
     private void scorta() {
@@ -635,10 +666,11 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         List<Integer> posti = m.zona("elenco");
         String corpo = corpo(p);
         ItemStack[] roba = {Equipaggiamento.manette(), Equipaggiamento.paletta(), Equipaggiamento.manganello(),
-                Equipaggiamento.taser(), Equipaggiamento.scudo(corpo), Vestiti.giubbotto()};
+                Equipaggiamento.taser(), Equipaggiamento.scudo(corpo),
+                Equipaggiamento.scudoNero(), Vestiti.giubbotto()};
         for (int i = 0; i < roba.length; i++) {
             ItemStack cosa = roba[i];
-            m.metti(posti.get(8 + i), cosa, c -> {
+            m.metti(posti.get(7 + i), cosa, c -> {
                 for (ItemStack s : p.getInventory().getContents()) {
                     if (Oggetti.tipo(cosa).equals(Oggetti.tipo(s))) {
                         p.sendMessage(Testo.msg("ce l'hai gia'", Testo.ROSSO));
