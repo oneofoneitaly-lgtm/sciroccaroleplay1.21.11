@@ -818,6 +818,8 @@ def genera():
     rp_extra.genera()
     import rp_nuovi
     rp_nuovi.genera()
+    import rp_strade
+    rp_strade.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)

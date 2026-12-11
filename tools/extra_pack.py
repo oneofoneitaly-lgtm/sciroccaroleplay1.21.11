@@ -63,13 +63,13 @@ MOTO = {
 # aerei, elicottero, barca, bici: modello intero. posti = [lato (destra +), altezza, z nel modello]
 # id: (file, nome, categoria, prezzo, km/h, 0-100, suono, modo, posti)
 MEZZI = {
-    "bici": ("bike", "Bicicletta", "bici", 0.8, 35, 4.0, "panda", "bici", [(0, .85, 14)]),
+    "bici": ("bike", "Bicicletta", "bici", 0.8, 35, 4.0, "muto", "bici", [(0, .85, 14)]),
     "barca": ("boat", "Motoscafo", "nautica", 90, 70, 8.0, "ram", "barca",
               [(-.4, .85, 7), (.4, .85, 7), (-.4, .85, 13), (.4, .85, 13), (0, .85, 19)]),
-    "elicottero": ("helicopter", "Elicottero", "aerei", 450, 100, 8.0, "sprinter", "elicottero",
+    "elicottero": ("helicopter", "Elicottero", "aerei", 450, 100, 8.0, "elicottero", "elicottero",
                    [(.3, .55, -6), (-.3, .55, -6), (.3, .55, 1), (-.3, .55, 1)]),
-    "aereo_verde": ("plane_1", "Aereo biplano", "aerei", 250, 120, 9.0, "ford", "aereo", [(0, .95, 13)]),
-    "aereo_blu": ("plane_2", "Aereo biposto", "aerei", 320, 130, 9.0, "ford", "aereo", [(0, .95, 7), (0, .95, 17)]),
+    "aereo_verde": ("plane_1", "Aereo biplano", "aerei", 250, 120, 9.0, "elica", "aereo", [(0, .95, 13)]),
+    "aereo_blu": ("plane_2", "Aereo biposto", "aerei", 320, 130, 9.0, "elica", "aereo", [(0, .95, 7), (0, .95, 17)]),
 }
 SIRENE = {                      # lampeggianti: [(x0, y0, z0, x1, y1, z1)] sinistra e destra, nel modello
     "ambulanza": ((2.5, 12.4, -4.5, 6.5, 13.8, -2.5), (9.5, 12.4, -4.5, 13.5, 13.8, -2.5)),
@@ -253,8 +253,11 @@ def veicoli(cartella):
             pivot=r(pivot), **{"raggio-ruota": r(raggio)}, sedile=[0.0, sella, r(-.2)], passeggeri=[],
             lunghezza=r(lungo), larghezza=1.2 if in_moto else 1.8, altezza=r(pivot + (hi[1] - 8) * s),
             ruote=[[u, r(raggio), r(k * f), k > 0] for k in (1, -1) for u in lati], **{"ruote-nel-modello": True})
+        j, davanti = stacca_ruote(j, DAVANTI[vid])
         converti(interi, j, ident)
-        icone(ident, quadrati(interi, j, s, (0, pivot, avanti)))
+        voci, quads = ruote_davanti(interi, davanti, ident, s, pivot, avanti)
+        catalogo[ident]["sterzanti"] = voci
+        icone(ident, quads + quadrati(interi, j, s, (0, pivot, avanti)))
     for vid, (file, nome, categoria, prezzo, kmh, scatto, suono, modo, posti) in MEZZI.items():
         ident = "s_" + vid
         j = interi.modello(file)
@@ -263,12 +266,17 @@ def veicoli(cartella):
         lo, hi = limiti(j)
         pivot, avanti = (8 - lo[1]) * s, ((lo[2] + hi[2]) / 2 - 8) * s
         j, eliche, pale = smonta(j)
+        davanti = []
+        if vid in DAVANTI:
+            j, davanti = stacca_ruote(j, DAVANTI[vid])
         lungo, raggio = (hi[2] - lo[2]) * s, .3
         sedile = [[r(u), r(y), r(avanti - (z - 8) * s)] for u, y, z in posti]
         f = min(lungo / 2 - raggio, 1.6)
         lati = (0.0,) if modo == "bici" else (-.8, .8)
         converti(interi, j, ident)
         quads = quadrati(interi, j, s, (0, pivot, avanti))
+        sterzanti, altri = ruote_davanti(interi, davanti, ident, s, pivot, avanti)
+        quads += altri
         voci = []
         for i, (pala, (c, asse)) in enumerate(zip(pale, eliche)):
             converti(interi, pala, f"elica_{ident}_{i}")
@@ -280,7 +288,7 @@ def veicoli(cartella):
             pivot=r(pivot), **{"raggio-ruota": raggio}, sedile=sedile[0], passeggeri=sedile[1:],
             lunghezza=r(min(lungo, 6.0)), larghezza={"bici": .9, "barca": 2.4}.get(modo, 2.2),
             altezza=r((hi[1] - lo[1]) * s), ruote=[[u, raggio, r(k * f), k > 0] for k in (1, -1) for u in lati],
-            **{"ruote-nel-modello": True}, modo=modo, eliche=voci)
+            **{"ruote-nel-modello": True}, modo=modo, eliche=voci, sterzanti=sterzanti)
         icone(ident, quads)
     return catalogo
 
@@ -307,6 +315,51 @@ def smonta(j):
         eliche.append(([float(v) for v in c], "xyz"[sottile]))
         pale.append({"textures": j["textures"], "elements": [pala], "display": j["display"]})
     return dict(j, elements=corpo), eliche, pale
+
+
+# ruote davanti dei modelli interi: (z da, z a, y da, y a) in unita' del modello (il muso e' a z bassa)
+DAVANTI = {"chopper": (-9.7, .3, -3.8, 3.8), "moto_consegne": (-9.7, 1, -4, 3.8), "scooter": (-8.6, 2.5, -3.2, 3.5),
+           "quad": (-2.2, 6, -2.6, 5.3), "bici": (-11.3, 1.6, -4.1, 7.8)}
+
+
+def stacca_ruote(j, zona):
+    """toglie le ruote davanti dalla scocca; ognuna (una per lato) diventa un modello centrato sul mozzo."""
+    z0, z1, y0, y1 = zona
+    corpo, lati = [], {}
+    for e in j["elements"]:
+        lo, hi = np.minimum(e["from"], e["to"]), np.maximum(e["from"], e["to"])
+        asta = hi[0] - lo[0] > 5 and max(hi[1] - lo[1], hi[2] - lo[2]) <= 1.5      # braccetto dell'assale: fermo
+        if asta or not (lo[2] >= z0 and hi[2] <= z1 and lo[1] >= y0 and hi[1] <= y1):
+            corpo.append(e)
+            continue
+        x = (lo[0] + hi[0]) / 2 - 8
+        lati.setdefault(int(np.sign(x)) if abs(x) > 3 else 0, []).append(e)
+    if len(lati) > 1 and 0 in lati:                       # assale in mezzo: resta sulla scocca
+        corpo += lati.pop(0)
+    ruote = []
+    for _, elementi in sorted(lati.items()):
+        lo, hi = limiti({"elements": elementi})
+        c = (np.array(lo, float) + np.array(hi, float)) / 2
+        d = c - 8
+        pezzi = []
+        for e in elementi:
+            q = dict(e, **{k: [r(a - b) for a, b in zip(e[k], d)] for k in ("from", "to")})
+            if "rotation" in e:
+                q["rotation"] = dict(e["rotation"], origin=[r(a - b) for a, b in zip(e["rotation"]["origin"], d)])
+            pezzi.append(q)
+        ruote.append(([float(v) for v in c], {"textures": j["textures"], "elements": pezzi, "display": j.get("display")}))
+    return dict(j, elements=corpo), ruote
+
+
+def ruote_davanti(pack, ruote, ident, s, pivot, avanti):
+    """salva i modelli sterzo_<ident>_<i> e rende le loro posizioni attorno al centro della scocca."""
+    voci, quads = [], []
+    for i, (c, modello) in enumerate(ruote):
+        converti(pack, modello, f"sterzo_{ident}_{i}")
+        x, y, z = (c[0] - 8) * s, (c[1] - 8) * s, -(c[2] - 8) * s
+        voci.append([r(x), r(y), r(z)])
+        quads += quadrati(pack, modello, s, (-x, pivot + y, avanti + z))
+    return voci, quads
 
 
 def parti(testo):

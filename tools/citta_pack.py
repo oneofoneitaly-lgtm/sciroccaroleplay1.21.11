@@ -446,7 +446,8 @@ NEL_MONDO = {"cestino": (cestino, 22), "distributore": (distributore, 32)}
 
 
 # ---------------------------------------------------------------- scooter a noleggio
-def _scooter():
+def _scooter(davanti=False):
+    """davanti=True: solo ruota, forcella e manubrio, centrati sul perno dello sterzo (cosi' girano)."""
     m = Model(12)
     corpo, scuro_c, crema = flat("2aa7b8"), flat("1b6f7c"), flat("ecead8")
     gomma, argento, nero, sella = flat("tire"), flat("silver"), flat("black"), flat("2b221e")
@@ -457,21 +458,25 @@ def _scooter():
         m.prism(-1.9, 1.9, ott(2.4), argento)
         m.prism(-2.1, 2.1, ott(.8), nero)
 
-    ruota(11.5); ruota(-10)
+    if davanti:
+        F = 11.5                                    # perno: il mozzo davanti
+        ruota(0)
+        m.box(-2, 2, 9.8, 11.4, 8.4 - F, 15.6 - F, corpo)                                 # parafango davanti
+        for s in (-1, 1):
+            m.beam((s * 2.2, 5, 11.5 - F), (s * 1.6, 17, 9 - F), .9, argento)              # forcella
+        m.box(-2.6, 2.6, 17, 20.6, 7.6 - F, 10.6 - F, corpo)
+        m.box(-1.6, 1.6, 17.6, 20, 10.6 - F, 11.2 - F, flat("drl", rim=False))             # faro
+        m.box(-6.8, 6.8, 19.8, 20.8, 7.8 - F, 8.8 - F, nero)                              # manubrio
+        for s in (-1, 1):
+            m.box(s * 6.8, s * 4.8, 19.6, 21, 7.6 - F, 9 - F, gomma)
+            m.beam((s * 5.2, 20.6, 8.3 - F), (s * 6.4, 24, 8 - F), .4, argento)
+            m.box(s * 7.4, s * 5.6, 23.4, 25.2, 7.6 - F, 8.2 - F, argento)                # specchietti
+        return m
+    ruota(-10)
     m.box(-4, 4, 4.4, 6, -4, 6.5, scuro_c)                                    # pedana
     m.box(-3.4, 3.4, 6, 6.3, -3.4, 6, nero)
     m.prism(-3.8, 3.8, [(6, 4.4), (9, 5.5), (10.6, 17), (9, 18), (6.4, 8)], corpo)      # scudo
     m.prism(-1.2, 1.2, [(10.4, 12), (11.4, 11), (11.2, 17), (10.6, 17)], crema)
-    m.box(-2, 2, 9.8, 11.4, 8.4, 15.6, corpo)                                 # parafango davanti
-    for s in (-1, 1):
-        m.beam((s * 2.2, 5, 11.5), (s * 1.6, 17, 9), .9, argento)              # forcella
-    m.box(-2.6, 2.6, 17, 20.6, 7.6, 10.6, corpo)
-    m.box(-1.6, 1.6, 17.6, 20, 10.6, 11.2, flat("drl", rim=False))             # faro
-    m.box(-6.8, 6.8, 19.8, 20.8, 7.8, 8.8, nero)                              # manubrio
-    for s in (-1, 1):
-        m.box(s * 6.8, s * 4.8, 19.6, 21, 7.6, 9, gomma)
-        m.beam((s * 5.2, 20.6, 8.3), (s * 6.4, 24, 8), .4, argento)
-        m.box(s * 7.4, s * 5.6, 23.4, 25.2, 7.6, 8.2, argento)                # specchietti
     m.prism(-4.2, 4.2, [(-3, 5), (-3, 11.4), (-14.6, 12.4), (-15.4, 9), (-12, 7)], corpo)  # scocca dietro
     m.prism(-4.4, 4.4, [(-4, 8), (-5, 9.4), (-13.8, 10.2), (-13, 9)], crema)
     m.prism(-3, 3, [(-2.6, 11.4), (-3.4, 13), (-13, 13.6), (-14, 12.2)], sella)
@@ -501,6 +506,8 @@ SCOOTER_YML = """  scooter:
     altezza: 1.550
     scala: 2.0
     ruote-nel-modello: true
+    sterzanti:
+      - [0.0000, 0.0000, 0.7188]
     ruote:
       - [0.0000, 0.3200, 0.7200, true]
       - [0.0000, 0.3200, -0.6200, false]
@@ -508,8 +515,8 @@ SCOOTER_YML = """  scooter:
 
 
 def genera_scooter():
-    img, parti = bake(_scooter(), 256)
-    save_item("scooter", img, parti)
+    save_item("scooter", *bake(_scooter(), 256))
+    save_item("sterzo_scooter_0", *bake(_scooter(True), 256))
     p = f"{ROOT}/plugin/src/main/resources/veicoli.yml"
     testo = open(p, encoding="utf-8").read()
     if "\n  scooter:\n" not in testo:

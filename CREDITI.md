@@ -9,3 +9,13 @@ Le auto qui sotto sono convertite per Minecraft (ridotte a pannelli, senza loghi
 | Lamborghini Urus | Ddiaz Design | CC BY-NC-SA 4.0 |
 
 I modelli convertiti di RS3 e Urus restano sotto CC BY-NC-SA 4.0: niente uso commerciale.
+
+## Suoni dei veicoli
+
+| Suono | Autore | Licenza |
+|---|---|---|
+| Motori, elica, turbina | CryHam e autori di freesound elencati da Stunt Rally 3 (github.com/stuntrally/stuntrally3) | CC BY 4.0 / CC0 |
+| Sgommata | Tom "audible-edge" Haigh, Iwan "qubodup" Gabovitch (SuperTuxKart) | CC BY 3.0 |
+| Urto | The Audio Monkey (SuperTuxKart) | CC BY-SA 4.0 |
+
+I suoni sono stati tagliati, intonati e livellati per Minecraft.

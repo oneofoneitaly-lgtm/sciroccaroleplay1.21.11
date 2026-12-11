@@ -10,7 +10,7 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
                    double lunghezza, double larghezza, List<Ruota> ruote, List<double[]> passeggeri,
                    String suono, String colore, int marce,
                    double scala, double avanti, boolean ruoteNelModello,
-                   String modo, List<Elica> eliche) {
+                   String modo, List<Elica> eliche, List<double[]> sterzanti) {
 
     /** x, y, z = dal centro della scocca (blocchi), asse = x, y o z. */
     public record Elica(double x, double y, double z, String asse) {}
@@ -55,6 +55,11 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
             List<?> l = (List<?>) o;
             eliche.add(new Elica(num(l, 0), num(l, 1), num(l, 2), (String) l.get(3)));
         }
+        List<double[]> sterzanti = new ArrayList<>();
+        for (Object o : c.getList("sterzanti", List.of())) {
+            List<?> l = (List<?>) o;
+            sterzanti.add(new double[]{num(l, 0), num(l, 1), num(l, 2)});
+        }
         return new Tipo(id, c.getString("nome"), c.getString("categoria"), c.getDouble("prezzo"),
                 c.getBoolean("moto"), kmh, scatto, c.getBoolean("sirena"),
                 c.getDouble("sterzo"), c.getDouble("pivot"), c.getDouble("raggio-ruota"),
@@ -63,7 +68,7 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
                 c.getString("suono", id), c.getString("colore", ""),
                 Math.max(1, Math.min(6, c.getInt("marce", 6))),
                 c.getDouble("scala", 2), c.getDouble("avanti", 0), c.getBoolean("ruote-nel-modello"),
-                c.getString("modo", "terra"), List.copyOf(eliche));
+                c.getString("modo", "terra"), List.copyOf(eliche), List.copyOf(sterzanti));
     }
 
     private static double num(List<?> l, int i) {

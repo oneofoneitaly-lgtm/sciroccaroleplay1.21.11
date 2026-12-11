@@ -60,6 +60,7 @@ final class Motore {
         double meta = gas ? Math.min(giri, 0.2 + 0.8 * gasMotore) : giri * 0.75;
         if (v.fisica.burnout) meta = 0.95 * gasMotore;
         suonati += Fisica.clamp(meta - suonati, -0.04, 0.022);
+        if (v.tipo.suono().equals("muto")) return;      // la bicicletta non ha motore
         if (guidatore != null && acceso) loop(sorgente, eta);
         else suonati = gasMotore = 0;
         if (vel / Fisica.KMH > 35) passaggio(sorgente, vel, max, eta);

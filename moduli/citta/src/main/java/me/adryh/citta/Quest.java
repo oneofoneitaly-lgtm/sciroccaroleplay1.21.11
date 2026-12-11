@@ -1,5 +1,12 @@
 package me.adryh.citta;
 
+import java.time.Duration;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.EntityEffect;
+import net.kyori.adventure.title.Title;
+import net.kyori.adventure.key.Key;
+import io.papermc.paper.datacomponent.item.DeathProtection;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import me.adryh.base.Menu;
 import me.adryh.base.Occupazioni;
 import me.adryh.base.Oggetti;
@@ -78,6 +85,27 @@ final class Quest implements Listener, CommandExecutor {
         return n < MISSIONI.size() ? MISSIONI.get(n) : null;
     }
 
+    /** Il simbolo "completata" con l'animazione del totem, poi la scritta con il numero della quest. */
+    @SuppressWarnings("UnstableApiUsage")
+    private void festeggia(Player p, int quale, int premio) {
+        ItemStack simbolo = new ItemStack(Material.PAPER);
+        simbolo.setData(DataComponentTypes.ITEM_MODEL, Key.key("rp", "quest_completata"));
+        simbolo.setData(DataComponentTypes.DEATH_PROTECTION, DeathProtection.deathProtection().build());
+        // l'animazione mostra il "totem" in mano: lo si fa vedere solo al client, l'inventario non cambia
+        p.sendEquipmentChange(p, EquipmentSlot.OFF_HAND, simbolo);
+        p.playEffect(EntityEffect.PROTECTED_FROM_DEATH);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline()) p.sendEquipmentChange(p, EquipmentSlot.OFF_HAND, p.getInventory().getItemInOffHand());
+        }, 5L);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline()) return;
+            p.showTitle(Title.title(Testo.t("quest completata", Testo.VERDE),
+                    Testo.t("hai completato la quest " + quale + " di " + MISSIONI.size() + "  +" + Testo.euro(premio), Testo.ORO),
+                    Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(4), Duration.ofMillis(600))));
+            p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.3f);
+        }, 45L);
+    }
+
     private void avanza(Player p, String id, int quanto) {
         Missione m = corrente(p);
         if (m == null || !m.id().equals(id)) return;
@@ -92,9 +120,7 @@ final class Quest implements Listener, CommandExecutor {
         plugin.gps.ferma(p);
         p.sendMessage(Testo.msg("quest completata: " + m.titolo().toLowerCase() + "! ", Testo.VERDE)
                 .append(Testo.n("+" + Testo.euro(m.premio()) + " in banca", Testo.ORO)));
-        p.showTitle(net.kyori.adventure.title.Title.title(Testo.t("quest completata", Testo.VERDE),
-                Testo.t("+" + Testo.euro(m.premio()) + " in banca", Testo.ORO)));
-        p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.3f);
+        festeggia(p, numero(p, chiaveNumero), m.premio());
         Missione prossima = corrente(p);
         p.sendMessage(prossima == null ? Testo.msg("hai finito tutte le quest, complimenti!", Testo.ORO)
                 : Testo.msg("nuova quest: " + prossima.titolo().toLowerCase() + " (/quest)", Testo.AZZURRO));

@@ -273,6 +273,8 @@ veicoli:
     altezza: 1.550
     scala: 2.0
     ruote-nel-modello: true
+    sterzanti:
+      - [0.0000, 0.0000, 0.7188]
     ruote:
       - [0.0000, 0.3200, 0.7200, true]
       - [0.0000, 0.3200, -0.6200, false]

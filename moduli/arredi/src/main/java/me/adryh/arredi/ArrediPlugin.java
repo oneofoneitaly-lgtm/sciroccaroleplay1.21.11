@@ -69,6 +69,9 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
         carica("arredi.yml");
         carica("arredi_citta.yml");                     // oggetti del City Pack (modelli nel pacchetto extra)
         getServer().getPluginManager().registerEvents(this, this);
+        Strade strade = new Strade(this);
+        getServer().getPluginManager().registerEvents(strade, this);
+        getCommand("strade").setExecutor(strade);
     }
 
     @SuppressWarnings("unchecked")

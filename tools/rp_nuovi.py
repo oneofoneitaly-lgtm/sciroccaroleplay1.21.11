@@ -119,8 +119,11 @@ def manifesto(libero):
         _centrata(d, 34, "SPAZIO PUBBLICITARIO", 40, (255, 255, 255), W)
         _centrata(d, 78, "LIBERO", 70, (244, 196, 62), W)
         _centrata(d, 164, "Recarsi al municipio per occuparlo", 26, (214, 220, 240), W)
-        d.rounded_rectangle([136, 204, W - 136, 250], 22, fill=(46, 190, 110, 255))
-        _centrata(d, 209, "PREZZO 2.000 €", 30, (255, 255, 255), W)
+        # il bottone si misura sulla scritta, cosi' il prezzo ci sta sempre dentro
+        f, testo = ImageFont.truetype(GRASSO, 28), "PREZZO 2.000 €"
+        meta = d.textlength(testo, font=f) / 2 + 28
+        d.rounded_rectangle([W / 2 - meta, 202, W / 2 + meta, 248], 23, fill=(46, 190, 110, 255))
+        d.text((W / 2, 225), testo, font=f, fill=(255, 255, 255), anchor="mm")
     else:
         d.rectangle([14, H - 52, W - 15, H - 15], fill=(22, 30, 58, 255))
         _centrata(d, H - 46, "PUBBLICITÀ · SCIROCCA", 22, (244, 196, 62), W)
@@ -174,6 +177,18 @@ def modello(nome, m, display):
     sp.definizione(nome)
 
 
+def completata():
+    """medaglia con la spunta: compare con l'animazione del totem quando si finisce una quest."""
+    img = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for r, c in ((126, (20, 22, 30)), (118, ORO), (100, (150, 108, 24)), (92, (52, 160, 82))):
+        d.ellipse([128 - r, 128 - r, 128 + r, 128 + r], fill=c)
+    d.ellipse([52, 46, 204, 150], fill=(70, 186, 100))
+    d.line([(72, 134), (112, 172), (188, 90)], fill=(20, 80, 40), width=38, joint="curve")
+    d.line([(72, 128), (112, 166), (188, 84)], fill=(255, 255, 255), width=32, joint="curve")
+    return img.resize((32, 32), Image.NEAREST)
+
+
 def genera():
     import rp_forze as rf
     for t in ("pistola", "smg", "fucile", "pompa", "precisione"):
@@ -200,3 +215,4 @@ def genera():
             d.rectangle([4, 7, 11, 12], fill=(230, 232, 240)); d.arc([5, 3, 10, 10], 180, 360, fill=(230, 232, 240), width=2)
             d.point((7, 9), fill=(60, 60, 70)); d.point((8, 9), fill=(60, 60, 70))
         sp.piatto(nome, img)
+    sp.piatto("quest_completata", completata())

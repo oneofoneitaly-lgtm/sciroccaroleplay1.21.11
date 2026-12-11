@@ -52,6 +52,7 @@ public final class Veicolo {
     private final List<ItemDisplay> ruote = new ArrayList<>();
     private final List<ItemDisplay> eliche = new ArrayList<>();
     private double giroElica;
+    private final List<ItemDisplay> sterzanti = new ArrayList<>();
     private boolean aTerra = true;
     private Interaction cliccabile;
     private final ArmorStand[] posti;
@@ -159,6 +160,7 @@ public final class Veicolo {
             if (tipo.moto()) forcella = display(l, "forcella_" + tipo.id());
         }
         for (int i = 0; i < tipo.eliche().size(); i++) eliche.add(display(l, "elica_" + tipo.id() + "_" + i));
+        for (int i = 0; i < tipo.sterzanti().size(); i++) sterzanti.add(display(l, "sterzo_" + tipo.id() + "_" + i));
         if (tipo.sirena()) barra = display(l, "sirena_" + tipo.id() + "_off");
         creaCliccabile();
         aggiornaModelli();
@@ -376,6 +378,8 @@ public final class Veicolo {
         ruote.clear();
         eliche.forEach(Entity::remove);
         eliche.clear();
+        sterzanti.forEach(Entity::remove);
+        sterzanti.clear();
         base = null;
         corpo = null;
         forcella = null;
@@ -623,7 +627,7 @@ public final class Veicolo {
                 fisica.yaw = yawPrima;
                 fisica.stop(0.2);
                 if (forza > 0.25) {
-                    w.playSound(base.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.35f, 0.6f);
+                    w.playSound(base.getLocation(), "veicoli:urto", org.bukkit.SoundCategory.MASTER, 0.9f, 1.0f);
                     danno((forza - 0.2) * 18);
                     gomme = limita(gomme - forza * 2);
                 }
@@ -748,8 +752,14 @@ public final class Veicolo {
         Vector3f centro = new Vector3f(0, pivot, (float) tipo.avanti());
         // le moto col modello intero si piegano attorno al punto a terra, non al centro della scocca
         Vector3f posto = tipo.moto() && tipo.ruoteNelModello() ? scocca.transform(centro) : soloYaw.transform(centro);
-        imposta(corpo, posto.sub(sedile), scocca, scala);
+        imposta(corpo, new Vector3f(posto).sub(sedile), scocca, scala);
         if (barra != null) imposta(barra, new Vector3f(0, pivot, 0).sub(sedile), scocca, 2);
+
+        for (int i = 0; i < sterzanti.size(); i++) {      // ruote davanti staccate dal modello
+            double[] w = tipo.sterzanti().get(i);
+            Vector3f pos = scocca.transform(new Vector3f((float) w[0], (float) w[1], (float) w[2])).add(posto);
+            imposta(sterzanti.get(i), pos.sub(sedile), new Quaternionf(scocca).rotateY(sterzo), scala);
+        }
 
         for (int i = 0; i < ruote.size(); i++) {
             Tipo.Ruota r = tipo.ruote().get(i);

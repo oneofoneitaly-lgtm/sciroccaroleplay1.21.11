@@ -99,7 +99,7 @@ final class Pubblicita implements CommandExecutor {
         int righe = Math.min(6, Math.max(1, (testo.length() + 17) / 18)) + 2;
         double rad = Math.toRadians(d.getLocation().getYaw());
         double avanti = 0.12 * s;
-        Location l = d.getLocation().clone().add(-Math.sin(rad) * avanti, 0.17 * s - righe * 0.125 * scala, Math.cos(rad) * avanti);
+        Location l = d.getLocation().clone().add(-Math.sin(rad) * avanti, 0.28 * s - righe * 0.125 * scala, Math.cos(rad) * avanti);
         l.setPitch(0);
         Component scritta = Component.text(testo, TextColor.color(24, 32, 62)).decorate(TextDecoration.BOLD)
                 .append(Component.newline()).append(Component.newline())

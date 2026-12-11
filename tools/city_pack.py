@@ -20,7 +20,7 @@ from motore import ROOT, face_corners
 # id nel pack: (nome, categoria, prezzo in migliaia, km/h, 0-100, suono, modo)
 VEICOLI = {
     "bc_car": ("Citycar BC", "comuni", 14, 150, 11.0, "panda", "terra"),
-    "golf_cart": ("Golf cart", "comuni", 6, 50, 8.0, "panda", "terra"),
+    "golf_cart": ("Golf cart", "comuni", 6, 50, 8.0, "elettrico", "terra"),
     "jeep": ("Jeep scoperta", "comuni", 26, 150, 9.0, "ram", "terra"),
     "car_ff40": ("NF40", "sportivi", 120, 200, 3.0, "f8", "terra"),
     "f1_car": ("Formula 1", "sportivi", 200, 200, 2.0, "f8", "terra"),
@@ -36,32 +36,32 @@ VEICOLI = {
     "bus": ("Autobus City", "lavoro", 60, 110, 18.0, "sprinter", "terra"),
     "truck": ("Camion City", "lavoro", 40, 120, 16.0, "ram", "terra"),
     "garbage_truck": ("Camion rifiuti City", "lavoro", 45, 100, 20.0, "ram", "terra"),
-    "electric_tow_truck": ("Carro attrezzi elettrico", "lavoro", 40, 110, 15.0, "sprinter", "terra"),
+    "electric_tow_truck": ("Carro attrezzi elettrico", "lavoro", 40, 110, 15.0, "elettrico", "terra"),
     "aircraft_tow_tractor": ("Trattore aeroportuale", "lavoro", 20, 40, 12.0, "ram", "terra"),
-    "forklift": ("Muletto", "lavoro", 12, 30, 8.0, "ford", "terra"),
+    "forklift": ("Muletto", "lavoro", 12, 30, 8.0, "elettrico", "terra"),
     "excavator": ("Escavatore", "lavoro", 50, 30, 12.0, "ram", "terra"),
     "excavator_car": ("Mini escavatore", "lavoro", 30, 30, 10.0, "ford", "terra"),
     "motorbike": ("Moto City", "moto", 8, 160, 5.0, "ktm690", "moto"),
     "motosport": ("Moto sportiva", "moto", 14, 190, 3.5, "crf450", "moto"),
     "quadbike": ("Quad City", "moto", 9, 110, 7.0, "crf450", "terra"),
-    "hoverboard": ("Hoverboard", "moto", 2, 25, 4.0, "panda", "moto"),
+    "hoverboard": ("Hoverboard", "moto", 2, 25, 4.0, "elettrico", "moto"),
     "jetski": ("Moto d'acqua", "nautica", 18, 90, 6.0, "yz125", "barca"),
     "speedboat": ("Motoscafo City", "nautica", 70, 80, 7.0, "ram", "barca"),
     "sea_rescue_speedboat": ("Motovedetta di soccorso", "soccorso", 0, 80, 7.0, "ram", "barca"),
     "luxury_boat": ("Yacht", "nautica", 220, 60, 12.0, "ram", "barca"),
     "nice_black_boat": ("Yacht nero", "nautica", 260, 60, 12.0, "ram", "barca"),
-    "sailboat": ("Barca a vela", "nautica", 60, 35, 10.0, "panda", "barca"),
+    "sailboat": ("Barca a vela", "nautica", 60, 35, 10.0, "muto", "barca"),
     "submarine": ("Sottomarino", "nautica", 150, 40, 12.0, "ram", "barca"),
-    "plane": ("Aereo a elica", "aerei", 220, 120, 9.0, "ford", "aereo"),
-    "aerobatics_plane": ("Aereo acrobatico", "aerei", 280, 150, 7.0, "ford", "aereo"),
-    "f_jet": ("Caccia", "aerei", 900, 200, 5.0, "bugatti", "aereo"),
-    "passenger_plane": ("Aereo di linea", "aerei", 1200, 170, 12.0, "sprinter", "aereo"),
-    "helicopter15": ("Elicottero City", "aerei", 450, 110, 8.0, "sprinter", "elicottero"),
-    "m_helicopter": ("Elicottero militare", "aerei", 600, 120, 8.0, "sprinter", "elicottero"),
-    "m_helicopter2": ("Elicottero d'assalto", "aerei", 700, 130, 8.0, "sprinter", "elicottero"),
-    "m_helicopter3": ("Elicottero da trasporto", "aerei", 700, 110, 9.0, "sprinter", "elicottero"),
-    "police_helicopter": ("Elicottero polizia", "polizia", 0, 130, 8.0, "sprinter", "elicottero"),
-    "fire_helicopter": ("Elicottero pompieri", "soccorso", 0, 120, 9.0, "sprinter", "elicottero"),
+    "plane": ("Aereo a elica", "aerei", 220, 120, 9.0, "elica", "aereo"),
+    "aerobatics_plane": ("Aereo acrobatico", "aerei", 280, 150, 7.0, "elica", "aereo"),
+    "f_jet": ("Caccia", "aerei", 900, 200, 5.0, "jet", "aereo"),
+    "passenger_plane": ("Aereo di linea", "aerei", 1200, 170, 12.0, "elica", "aereo"),
+    "helicopter15": ("Elicottero City", "aerei", 450, 110, 8.0, "elicottero", "elicottero"),
+    "m_helicopter": ("Elicottero militare", "aerei", 600, 120, 8.0, "elicottero", "elicottero"),
+    "m_helicopter2": ("Elicottero d'assalto", "aerei", 700, 130, 8.0, "elicottero", "elicottero"),
+    "m_helicopter3": ("Elicottero da trasporto", "aerei", 700, 110, 9.0, "elicottero", "elicottero"),
+    "police_helicopter": ("Elicottero polizia", "polizia", 0, 130, 8.0, "elicottero", "elicottero"),
+    "fire_helicopter": ("Elicottero pompieri", "soccorso", 0, 120, 9.0, "elicottero", "elicottero"),
 }
 # id nel pack: (nome, categoria); le categorie sono tre schede nuove di /arredi
 ARREDI = {
@@ -88,6 +88,12 @@ ARREDI = {
 CATEGORIE = {"salotto": "City casa", "servizi": "City servizi", "svago": "City svago"}
 APPESI = {"chandelier", "ceiling_light"}
 LUCI = {"chandelier", "ceiling_light", "lampost"}
+# mezzi con le ruote nel modello che sterzano davanti: le ossa delle ruote (tutto il resto resta sulla scocca)
+RUOTA = re.compile(r"(?i)^(back)?wheel|^leg[0-3]$")
+GOMMATI = {"bc_car", "golf_cart", "jeep", "car_ff40", "f1_car", "f488_car", "lf_car", "las_car", "mlp_car",
+           "pgt3_car", "ps_car", "police_car", "ambulance", "firetruck", "bus", "truck", "garbage_truck",
+           "electric_tow_truck", "aircraft_tow_tractor", "forklift", "excavator_car", "motorbike", "motosport",
+           "quadbike"}
 GIRANTI = {"pervane": "z", "engine0": "y", "engine1": "x"}   # ossa che girano -> asse
 
 FACCE = ("north", "south", "east", "west", "up", "down")
@@ -224,7 +230,8 @@ class Pack:
                         if x.get("rotation") and any(x["rotation"]):
                             R, t = giro(x["rotation"], x.get("pivot", [0, 0, 0]))
                             perno = (perno[0], perno[1], R @ perno[2] + t)
-                cubi.append(dict(centro=centro, mezzo=(a - da) / 2, M=M, uv=facce_uv(c), perno=perno))
+                ruota = next((x["name"] for x in reversed(antenati) if RUOTA.match(x["name"])), None)
+                cubi.append(dict(centro=centro, mezzo=(a - da) / 2, M=M, uv=facce_uv(c), perno=perno, ruota=ruota))
         comp = self.server.get(ident, {})
         scala = float(comp.get("minecraft:scale", {}).get("value", 1.0))
         posti = comp.get("minecraft:rideable", {}).get("seats", [])
@@ -301,6 +308,32 @@ def r4(v):
     return round(float(v), 4)
 
 
+def davanti(ident, cubi):
+    """i cubi delle ruote davanti (il muso e' a z bassa), un gruppo per lato."""
+    if ident not in GOMMATI:
+        return []
+    gruppi = {}
+    for c in cubi:
+        nome = c["ruota"]
+        if ident == "excavator_car" and nome != "wheelfront":
+            continue
+        if nome and not nome.lower().startswith("back"):
+            gruppi.setdefault(nome, []).append(c)
+    if not gruppi:
+        return []
+    zeta = {n: np.mean([c["centro"][2] for c in g]) for n, g in gruppi.items()}
+    primo = min(zeta.values())
+    lati = {}
+    for n, g in gruppi.items():
+        if zeta[n] - primo < 10:                          # l'asse piu' avanti
+            for c in g:
+                x = c["centro"][0]
+                lati.setdefault(int(np.sign(x)) if abs(x) > 3 else 0, []).append(c)
+    if len(lati) > 1:
+        lati.pop(0, None)                                 # l'assale in mezzo resta fermo
+    return [lati[k] for k in sorted(lati)]
+
+
 def veicoli(pack, uscita, icone):
     """-> voci per extra.yml, e i riquadri di ogni mezzo (per le anteprime)."""
     catalogo, disegni = {}, {}
@@ -310,7 +343,9 @@ def veicoli(pack, uscita, icone):
         cubi, tex, tw, th, scala, posti = pack.entita(ident, tinta)
         tinta += categoria in ("comuni", "sportivi", "lusso")
         lo, hi = ingombro(cubi)
-        corpo = [c for c in cubi if not c["perno"]]
+        ruote_avanti = davanti(ident, cubi)
+        staccati = {id(c) for g in ruote_avanti for c in g}
+        corpo = [c for c in cubi if not c["perno"] and id(c) not in staccati]
         mid = np.array((0.0, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2))
         k = passo(cubi, mid)
         s = scala / 16 / k                              # blocchi per unita' del modello
@@ -337,6 +372,15 @@ def veicoli(pack, uscita, icone):
             locale = (-d[0] * s, d[1] * s, -d[2] * s)
             eliche.append([r4(locale[0]), r4(locale[1]), r4(locale[2]), asse])
             q += quadri(pale, img, s, (locale[0], pivot + locale[1], avanti + locale[2]))
+        sterzanti = []
+        for i, gruppo in enumerate(ruote_avanti):
+            lo_r, hi_r = ingombro(gruppo)
+            perno = (lo_r + hi_r) / 2
+            modello(uscita, f"sterzo_{vid}_{i}", elementi(gruppo, perno, k, tw, th), vid)
+            d = (perno - mid) * k
+            locale = (-d[0] * s, d[1] * s, -d[2] * s)
+            sterzanti.append([r4(v) for v in locale])
+            q += quadri(elementi(gruppo, perno, k, tw, th), img, s, (locale[0], pivot + locale[1], avanti + locale[2]))
         # sedili del pack: x verso sinistra, y alto, z avanti (in blocchi)
         sedili = [[r4(-p[0]), r4(max(.25, p[1])), r4(p[2])] for p in posti] or [[0.0, .8, 0.0]]
         if modo == "moto":                              # in sella, non in piedi sopra la moto
@@ -356,6 +400,8 @@ def veicoli(pack, uscita, icone):
             catalogo[vid]["modo"] = modo
         if eliche:
             catalogo[vid]["eliche"] = eliche
+        if sterzanti:
+            catalogo[vid]["sterzanti"] = sterzanti
         disegni[vid] = q
         icone(vid, q)
     return catalogo, disegni

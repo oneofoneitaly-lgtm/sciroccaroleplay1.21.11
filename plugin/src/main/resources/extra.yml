@@ -789,6 +789,8 @@ veicoli:
     - [0.0, 0.45, 1.2393, true]
     - [0.0, 0.45, -1.2393, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.0, -0.7965, 1.2437]
   s_moto_consegne:
     nome: Moto da consegne
     categoria: moto
@@ -814,6 +816,8 @@ veicoli:
     - [0.0, 0.45, 1.077, true]
     - [0.0, 0.45, -1.077, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.0, -0.7993, 1.1917]
   s_scooter:
     nome: Scooter
     categoria: moto
@@ -839,6 +843,8 @@ veicoli:
     - [0.0, 0.45, 0.9486, true]
     - [0.0, 0.45, -0.9486, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.0, -0.7753, 1.1436]
   s_quad:
     nome: Quad
     categoria: moto
@@ -866,6 +872,9 @@ veicoli:
     - [-0.55, 0.378, -0.7337, false]
     - [0.55, 0.378, -0.7337, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [-0.5172, -0.5273, 0.4688]
+    - [0.5172, -0.5273, 0.4688]
   s_bici:
     nome: Bicicletta
     categoria: bici
@@ -874,7 +883,7 @@ veicoli:
     velocita: 35
     scatto: 4.0
     sirena: false
-    suono: panda
+    suono: muto
     marce: 6
     colore: ''
     sterzo: 32
@@ -893,6 +902,8 @@ veicoli:
     ruote-nel-modello: true
     modo: bici
     eliche: []
+    sterzanti:
+    - [0.0, -0.3906, 0.7781]
   s_barca:
     nome: Motoscafo
     categoria: nautica
@@ -926,6 +937,7 @@ veicoli:
     ruote-nel-modello: true
     modo: barca
     eliche: []
+    sterzanti: []
   s_elicottero:
     nome: Elicottero
     categoria: aerei
@@ -934,7 +946,7 @@ veicoli:
     velocita: 100
     scatto: 8.0
     sirena: false
-    suono: sprinter
+    suono: elicottero
     marce: 6
     colore: ''
     sterzo: 32
@@ -960,6 +972,7 @@ veicoli:
     eliche:
     - [-0.0034, 1.4379, 1.3997, y]
     - [-0.2466, 0.4432, -3.101, x]
+    sterzanti: []
   s_aereo_verde:
     nome: Aereo biplano
     categoria: aerei
@@ -968,7 +981,7 @@ veicoli:
     velocita: 120
     scatto: 9.0
     sirena: false
-    suono: ford
+    suono: elica
     marce: 6
     colore: ''
     sterzo: 32
@@ -990,6 +1003,7 @@ veicoli:
     modo: aereo
     eliche:
     - [0.0, -0.6289, 3.5039, z]
+    sterzanti: []
   s_aereo_blu:
     nome: Aereo biposto
     categoria: aerei
@@ -998,7 +1012,7 @@ veicoli:
     velocita: 130
     scatto: 9.0
     sirena: false
-    suono: ford
+    suono: elica
     marce: 6
     colore: ''
     sterzo: 32
@@ -1021,6 +1035,7 @@ veicoli:
     modo: aereo
     eliche:
     - [0.0, -0.6289, 3.5039, z]
+    sterzanti: []
   k_bc_car:
     nome: Citycar BC
     categoria: comuni
@@ -1049,6 +1064,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0622, -0.3901, 1.7998]
+    - [-1.0622, -0.3901, 1.7998]
   k_golf_cart:
     nome: Golf cart
     categoria: comuni
@@ -1057,7 +1075,7 @@ veicoli:
     velocita: 50
     scatto: 8.0
     sirena: false
-    suono: panda
+    suono: elettrico
     marce: 6
     colore: ''
     sterzo: 32
@@ -1076,6 +1094,9 @@ veicoli:
     - [-0.9625, 0.45, -1.3, false]
     - [0.9625, 0.45, -1.3, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.9684, -1.0312, 1.2188]
+    - [-0.9684, -1.0312, 1.2188]
   k_jeep:
     nome: Jeep scoperta
     categoria: comuni
@@ -1106,6 +1127,9 @@ veicoli:
     - [-1.2, 0.45, -2.331, false]
     - [1.2, 0.45, -2.331, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0, -1.1094, 1.3448]
+    - [-1.0, -1.1094, 1.4073]
   k_car_ff40:
     nome: NF40
     categoria: sportivi
@@ -1134,6 +1158,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0622, -0.4131, 1.7067]
+    - [-1.0622, -0.4131, 1.7067]
   k_f1_car:
     nome: Formula 1
     categoria: sportivi
@@ -1161,6 +1188,9 @@ veicoli:
     - [-0.9003, 0.45, -2.4, false]
     - [0.9003, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.9375, -0.2164, 1.9062]
+    - [-0.9375, -0.2164, 1.9062]
   k_f488_car:
     nome: Coupe' rossa
     categoria: sportivi
@@ -1189,6 +1219,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0622, -0.3975, 1.499]
+    - [-1.0622, -0.3975, 1.499]
   k_lf_car:
     nome: Supercar LF
     categoria: lusso
@@ -1217,6 +1250,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0622, -0.3901, 1.44]
+    - [-1.0622, -0.3901, 1.44]
   k_las_car:
     nome: Hypercar LAS
     categoria: lusso
@@ -1245,6 +1281,9 @@ veicoli:
     - [-1.175, 0.45, -2.4, false]
     - [1.175, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0625, -0.3568, 1.4193]
+    - [-1.0625, -0.3568, 1.4193]
   k_mlp_car:
     nome: Supercar MLP
     categoria: sportivi
@@ -1273,6 +1312,9 @@ veicoli:
     - [-1.1268, 0.45, -2.4, false]
     - [1.1268, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0625, -0.3867, 1.5798]
+    - [-1.0625, -0.3867, 1.5798]
   k_pgt3_car:
     nome: GT3
     categoria: sportivi
@@ -1301,6 +1343,9 @@ veicoli:
     - [-1.175, 0.45, -2.4, false]
     - [1.175, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0622, -0.4345, 1.6029]
+    - [-1.0622, -0.4345, 1.6029]
   k_ps_car:
     nome: Coupe' PS
     categoria: sportivi
@@ -1329,6 +1374,9 @@ veicoli:
     - [-1.175, 0.45, -2.4, false]
     - [1.175, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0625, -0.3958, 1.6245]
+    - [-1.0625, -0.3958, 1.6245]
   k_police_car:
     nome: Auto della polizia
     categoria: polizia
@@ -1357,6 +1405,9 @@ veicoli:
     - [-1.1255, 0.45, -2.4, false]
     - [1.1255, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.0622, -0.5619, 1.606]
+    - [-1.0622, -0.5619, 1.606]
   k_ambulance:
     nome: Ambulanza City
     categoria: soccorso
@@ -1385,6 +1436,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.125, -1.0283, 2.3439]
+    - [-1.125, -1.0283, 2.3439]
   k_firetruck:
     nome: Camion dei pompieri
     categoria: soccorso
@@ -1413,6 +1467,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.375, -1.5714, 3.2217]
+    - [-1.375, -1.5714, 3.2217]
   k_bus:
     nome: Autobus City
     categoria: lavoro
@@ -1452,6 +1509,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.125, -1.4939, 3.5939]
+    - [-1.125, -1.4939, 3.5939]
   k_truck:
     nome: Camion City
     categoria: lavoro
@@ -1480,6 +1540,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.3438, -1.0705, 2.3482]
+    - [-1.3438, -1.0705, 2.3482]
   k_garbage_truck:
     nome: Camion rifiuti City
     categoria: lavoro
@@ -1508,6 +1571,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.5, -1.6494, 3.5631]
+    - [-1.5, -1.6494, 3.5631]
   k_electric_tow_truck:
     nome: Carro attrezzi elettrico
     categoria: lavoro
@@ -1516,7 +1582,7 @@ veicoli:
     velocita: 110
     scatto: 15.0
     sirena: false
-    suono: sprinter
+    suono: elettrico
     marce: 6
     colore: ''
     sterzo: 32
@@ -1535,6 +1601,9 @@ veicoli:
     - [-0.9767, 0.45, -2.4, false]
     - [0.9767, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.7073, -0.8971, 5.8447]
+    - [-0.7073, -0.8971, 5.8447]
   k_aircraft_tow_tractor:
     nome: Trattore aeroportuale
     categoria: lavoro
@@ -1563,6 +1632,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.9688, -0.6494, 0.6181]
+    - [-0.9688, -0.6494, 0.6181]
   k_forklift:
     nome: Muletto
     categoria: lavoro
@@ -1571,7 +1643,7 @@ veicoli:
     velocita: 30
     scatto: 8.0
     sirena: false
-    suono: ford
+    suono: elettrico
     marce: 6
     colore: ''
     sterzo: 32
@@ -1590,6 +1662,9 @@ veicoli:
     - [-0.8125, 0.45, -2.0812, false]
     - [0.8125, 0.45, -2.0812, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.8125, -1.3031, 0.2469]
+    - [-0.8125, -1.3031, 0.2469]
   k_excavator:
     nome: Escavatore
     categoria: lavoro
@@ -1644,6 +1719,9 @@ veicoli:
     - [-1.2, 0.45, -2.4, false]
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [1.25, -2.2309, 1.1262]
+    - [-1.25, -2.2309, 1.1262]
   k_motorbike:
     nome: Moto City
     categoria: moto
@@ -1670,6 +1748,8 @@ veicoli:
     - [0.0, 0.3564, 1.0143, true]
     - [0.0, 0.3564, -1.0143, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [-0.0, -0.3289, 0.875]
   k_motosport:
     nome: Moto sportiva
     categoria: moto
@@ -1695,6 +1775,8 @@ veicoli:
     - [0.0, 0.4005, 1.14, true]
     - [0.0, 0.4005, -1.14, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [-0.0, -0.4277, 1.051]
   k_quadbike:
     nome: Quad City
     categoria: moto
@@ -1722,6 +1804,9 @@ veicoli:
     - [-0.525, 0.2641, -0.7517, false]
     - [0.525, 0.2641, -0.7517, false]
     ruote-nel-modello: true
+    sterzanti:
+    - [0.5312, -0.4644, 0.5467]
+    - [-0.5312, -0.4644, 0.5467]
   k_hoverboard:
     nome: Hoverboard
     categoria: moto
@@ -1730,7 +1815,7 @@ veicoli:
     velocita: 25
     scatto: 4.0
     sirena: false
-    suono: panda
+    suono: elettrico
     marce: 6
     colore: ''
     sterzo: 32
@@ -1905,7 +1990,7 @@ veicoli:
     velocita: 35
     scatto: 10.0
     sirena: false
-    suono: panda
+    suono: muto
     marce: 6
     colore: ''
     sterzo: 32
@@ -1965,7 +2050,7 @@ veicoli:
     velocita: 120
     scatto: 9.0
     sirena: false
-    suono: ford
+    suono: elica
     marce: 6
     colore: ''
     sterzo: 32
@@ -1995,7 +2080,7 @@ veicoli:
     velocita: 150
     scatto: 7.0
     sirena: false
-    suono: ford
+    suono: elica
     marce: 6
     colore: ''
     sterzo: 32
@@ -2023,7 +2108,7 @@ veicoli:
     velocita: 200
     scatto: 5.0
     sirena: false
-    suono: bugatti
+    suono: jet
     marce: 6
     colore: ''
     sterzo: 32
@@ -2051,7 +2136,7 @@ veicoli:
     velocita: 170
     scatto: 12.0
     sirena: false
-    suono: sprinter
+    suono: elica
     marce: 6
     colore: ''
     sterzo: 32
@@ -2095,7 +2180,7 @@ veicoli:
     velocita: 110
     scatto: 8.0
     sirena: false
-    suono: sprinter
+    suono: elicottero
     marce: 6
     colore: ''
     sterzo: 32
@@ -2129,7 +2214,7 @@ veicoli:
     velocita: 120
     scatto: 8.0
     sirena: false
-    suono: sprinter
+    suono: elicottero
     marce: 6
     colore: ''
     sterzo: 32
@@ -2161,7 +2246,7 @@ veicoli:
     velocita: 130
     scatto: 8.0
     sirena: false
-    suono: sprinter
+    suono: elicottero
     marce: 6
     colore: ''
     sterzo: 32
@@ -2193,7 +2278,7 @@ veicoli:
     velocita: 110
     scatto: 9.0
     sirena: false
-    suono: sprinter
+    suono: elicottero
     marce: 6
     colore: ''
     sterzo: 32
@@ -2225,7 +2310,7 @@ veicoli:
     velocita: 130
     scatto: 8.0
     sirena: false
-    suono: sprinter
+    suono: elicottero
     marce: 6
     colore: ''
     sterzo: 32
@@ -2257,7 +2342,7 @@ veicoli:
     velocita: 120
     scatto: 9.0
     sirena: false
-    suono: sprinter
+    suono: elicottero
     marce: 6
     colore: ''
     sterzo: 32
