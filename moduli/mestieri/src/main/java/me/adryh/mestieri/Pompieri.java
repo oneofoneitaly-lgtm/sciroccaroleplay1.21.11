@@ -75,7 +75,7 @@ final class Pompieri implements Listener {
             return;
         }
         accendi(l);
-        p.sendMessage(Testo.msg("incendio acceso", Testo.ARANCIO));
+        p.sendMessage(Testo.msg("incendio acceso", Testo.ORO));
     }
 
     private void accendi(Location l) {
