@@ -1,0 +1,868 @@
+# generato da tools/extra_pack.py - le misure sono in blocchi
+veicoli:
+  s_suv:
+    nome: Fuoristrada
+    categoria: comuni
+    prezzo: 16
+    moto: false
+    velocita: 150
+    scatto: 11.0
+    sirena: false
+    suono: ford
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: -0.4102
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.0488]
+    passeggeri:
+    - [0.6, 0.725, 0.0488]
+    - [-0.6, 0.725, -1.0512]
+    - [-0.0, 0.725, -1.0512]
+    - [0.6, 0.725, -1.0512]
+    lunghezza: 4.6484
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.1488, true]
+    - [1.05, 0.3398, 1.1488, true]
+    - [-1.05, 0.3398, -1.4512, false]
+    - [1.05, 0.3398, -1.4512, false]
+  s_berlina_grigia:
+    nome: Berlina grigia
+    categoria: comuni
+    prezzo: 14
+    moto: false
+    velocita: 160
+    scatto: 10.0
+    sirena: false
+    suono: classea
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0513
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.5103]
+    passeggeri:
+    - [0.6, 0.725, 0.5103]
+    - [-0.6, 0.725, -0.5897]
+    - [-0.0, 0.725, -0.5897]
+    - [0.6, 0.725, -0.5897]
+    lunghezza: 5.5713
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.6103, true]
+    - [1.05, 0.3398, 1.6103, true]
+    - [-1.05, 0.3398, -1.6897, false]
+    - [1.05, 0.3398, -1.6897, false]
+  s_berlina_marrone:
+    nome: Berlina marrone
+    categoria: comuni
+    prezzo: 12
+    moto: false
+    velocita: 155
+    scatto: 10.5
+    sirena: false
+    suono: panda
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0359
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4949]
+    passeggeri:
+    - [0.6, 0.725, 0.4949]
+    - [-0.6, 0.725, -0.6051]
+    - [-0.0, 0.725, -0.6051]
+    - [0.6, 0.725, -0.6051]
+    lunghezza: 5.5337
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.5949, true]
+    - [1.05, 0.3398, 1.5949, true]
+    - [-1.05, 0.3398, -1.7051, false]
+    - [1.05, 0.3398, -1.7051, false]
+  s_berlina_nera:
+    nome: Berlina nera
+    categoria: comuni
+    prezzo: 18
+    moto: false
+    velocita: 165
+    scatto: 9.5
+    sirena: false
+    suono: classea
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0359
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4949]
+    passeggeri:
+    - [0.6, 0.725, 0.4949]
+    - [-0.6, 0.725, -0.6051]
+    - [-0.0, 0.725, -0.6051]
+    - [0.6, 0.725, -0.6051]
+    lunghezza: 5.5337
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.5949, true]
+    - [1.05, 0.3398, 1.5949, true]
+    - [-1.05, 0.3398, -1.7051, false]
+    - [1.05, 0.3398, -1.7051, false]
+  s_familiare:
+    nome: Familiare
+    categoria: comuni
+    prezzo: 17
+    moto: false
+    velocita: 160
+    scatto: 10.0
+    sirena: false
+    suono: classev
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0171
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4761]
+    passeggeri:
+    - [0.6, 0.725, 0.4761]
+    - [-0.6, 0.725, -0.6239]
+    - [-0.0, 0.725, -0.6239]
+    - [0.6, 0.725, -0.6239]
+    lunghezza: 5.6396
+    larghezza: 2.4
+    altezza: 2.209
+    ruote:
+    - [-1.05, 0.3398, 1.5761, true]
+    - [1.05, 0.3398, 1.5761, true]
+    - [-1.05, 0.3398, -1.7239, false]
+    - [1.05, 0.3398, -1.7239, false]
+  s_berlina_rossa:
+    nome: Berlina rossa
+    categoria: comuni
+    prezzo: 12
+    moto: false
+    velocita: 150
+    scatto: 11.5
+    sirena: false
+    suono: panda
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0513
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.5103]
+    passeggeri:
+    - [0.6, 0.725, 0.5103]
+    - [-0.6, 0.725, -0.5897]
+    - [-0.0, 0.725, -0.5897]
+    - [0.6, 0.725, -0.5897]
+    lunghezza: 5.5713
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.6103, true]
+    - [1.05, 0.3398, 1.6103, true]
+    - [-1.05, 0.3398, -1.6897, false]
+    - [1.05, 0.3398, -1.6897, false]
+  s_pickup:
+    nome: Pick-up
+    categoria: comuni
+    prezzo: 22
+    moto: false
+    velocita: 155
+    scatto: 11.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0342
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4932]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    - [-0.6, 0.725, -0.6068]
+    - [-0.0, 0.725, -0.6068]
+    - [0.6, 0.725, -0.6068]
+    - [-0.6, 0.725, -1.7068]
+    - [-0.0, 0.725, -1.7068]
+    - [0.6, 0.725, -1.7068]
+    lunghezza: 5.5371
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.5932, true]
+    - [1.05, 0.3398, 1.5932, true]
+    - [-1.05, 0.3398, -1.7068, false]
+    - [1.05, 0.3398, -1.7068, false]
+  s_berlina_viola:
+    nome: Berlina viola
+    categoria: comuni
+    prezzo: 15
+    moto: false
+    velocita: 155
+    scatto: 11.0
+    sirena: false
+    suono: panda
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0342
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4932]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    - [-0.6, 0.725, -0.6068]
+    - [-0.0, 0.725, -0.6068]
+    - [0.6, 0.725, -0.6068]
+    lunghezza: 5.5371
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.5932, true]
+    - [1.05, 0.3398, 1.5932, true]
+    - [-1.05, 0.3398, -1.7068, false]
+    - [1.05, 0.3398, -1.7068, false]
+  s_cabrio:
+    nome: Cabrio
+    categoria: comuni
+    prezzo: 24
+    moto: false
+    velocita: 170
+    scatto: 8.5
+    sirena: false
+    suono: renegade
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0171
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4761]
+    passeggeri:
+    - [0.6, 0.725, 0.4761]
+    - [-0.6, 0.725, -0.6239]
+    - [-0.0, 0.725, -0.6239]
+    - [0.6, 0.725, -0.6239]
+    lunghezza: 5.5713
+    larghezza: 2.4
+    altezza: 2.0147
+    ruote:
+    - [-1.05, 0.3398, 1.5761, true]
+    - [1.05, 0.3398, 1.5761, true]
+    - [-1.05, 0.3398, -1.7239, false]
+    - [1.05, 0.3398, -1.7239, false]
+  s_supercar:
+    nome: Supercar
+    categoria: sportivi
+    prezzo: 90
+    moto: false
+    velocita: 200
+    scatto: 2.9
+    sirena: false
+    suono: f8
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: -0.0876
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.3714]
+    passeggeri:
+    - [0.6, 0.725, 0.3714]
+    lunghezza: 5.7434
+    larghezza: 2.4
+    altezza: 2.2096
+    ruote:
+    - [-1.05, 0.3398, 1.4714, true]
+    - [1.05, 0.3398, 1.4714, true]
+    - [-1.05, 0.3398, -1.8286, false]
+    - [1.05, 0.3398, -1.8286, false]
+  s_spider:
+    nome: Spider
+    categoria: sportivi
+    prezzo: 60
+    moto: false
+    velocita: 195
+    scatto: 3.6
+    sirena: false
+    suono: huracan
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0312
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4902]
+    passeggeri:
+    - [0.6, 0.725, 0.4902]
+    - [-0.6, 0.725, -0.6098]
+    - [-0.0, 0.725, -0.6098]
+    - [0.6, 0.725, -0.6098]
+    lunghezza: 5.5996
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.5902, true]
+    - [1.05, 0.3398, 1.5902, true]
+    - [-1.05, 0.3398, -1.7098, false]
+    - [1.05, 0.3398, -1.7098, false]
+  s_suv_lusso:
+    nome: SUV di lusso
+    categoria: lusso
+    prezzo: 55
+    moto: false
+    velocita: 180
+    scatto: 5.2
+    sirena: false
+    suono: classeg
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0342
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4932]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    - [-0.6, 0.725, -0.6068]
+    - [-0.0, 0.725, -0.6068]
+    - [0.6, 0.725, -0.6068]
+    lunghezza: 5.5371
+    larghezza: 2.4
+    altezza: 2.0756
+    ruote:
+    - [-1.05, 0.3398, 1.5932, true]
+    - [1.05, 0.3398, 1.5932, true]
+    - [-1.05, 0.3398, -1.7068, false]
+    - [1.05, 0.3398, -1.7068, false]
+  s_muscle:
+    nome: Muscle car
+    categoria: sportivi
+    prezzo: 45
+    moto: false
+    velocita: 190
+    scatto: 4.2
+    sirena: false
+    suono: mustang
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0342
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4932]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    - [-0.6, 0.725, -0.6068]
+    - [-0.0, 0.725, -0.6068]
+    - [0.6, 0.725, -0.6068]
+    lunghezza: 5.5371
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.5932, true]
+    - [1.05, 0.3398, 1.5932, true]
+    - [-1.05, 0.3398, -1.7068, false]
+    - [1.05, 0.3398, -1.7068, false]
+  s_limousine:
+    nome: Limousine
+    categoria: lusso
+    prezzo: 80
+    moto: false
+    velocita: 150
+    scatto: 9.0
+    sirena: false
+    suono: rollsroyce
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: -0.0171
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 1.0181]
+    passeggeri:
+    - [0.6, 0.725, 1.0181]
+    - [-0.6, 0.725, -0.0819]
+    - [-0.0, 0.725, -0.0819]
+    - [0.6, 0.725, -0.0819]
+    - [-0.6, 0.725, -1.1819]
+    - [-0.0, 0.725, -1.1819]
+    - [0.6, 0.725, -1.1819]
+    lunghezza: 6.5283
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 2.1181, true]
+    - [1.05, 0.3398, 2.1181, true]
+    - [-1.05, 0.3398, -2.1319, false]
+    - [1.05, 0.3398, -2.1319, false]
+  s_lowrider:
+    nome: Lowrider
+    categoria: lusso
+    prezzo: 35
+    moto: false
+    velocita: 140
+    scatto: 9.5
+    sirena: false
+    suono: mustang
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: -0.102
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, -0.1411]
+    passeggeri:
+    - [0.6, 0.725, -0.1411]
+    lunghezza: 5.8095
+    larghezza: 2.4
+    altezza: 2.0113
+    ruote:
+    - [-1.05, 0.3398, 1.4589, true]
+    - [1.05, 0.3398, 1.4589, true]
+    - [-1.05, 0.3398, -1.8411, false]
+    - [1.05, 0.3398, -1.8411, false]
+  s_depoca:
+    nome: Auto d'epoca
+    categoria: lusso
+    prezzo: 48
+    moto: false
+    velocita: 120
+    scatto: 14.0
+    sirena: false
+    suono: ford
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: -0.3931
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.0659]
+    passeggeri:
+    - [0.6, 0.725, 0.0659]
+    - [-0.6, 0.725, -1.0341]
+    - [-0.0, 0.725, -1.0341]
+    - [0.6, 0.725, -1.0341]
+    lunghezza: 5.0244
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.5659, true]
+    - [1.05, 0.3398, 1.5659, true]
+    - [-1.2, 0.3398, -1.7341, false]
+    - [1.2, 0.3398, -1.7341, false]
+  s_furgone:
+    nome: Furgone
+    categoria: lavoro
+    prezzo: 25
+    moto: false
+    velocita: 135
+    scatto: 12.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.2905
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.7495]
+    passeggeri:
+    - [0.6, 0.725, 0.7495]
+    lunghezza: 5.9814
+    larghezza: 2.4
+    altezza: 2.249
+    ruote:
+    - [-1.05, 0.3398, 1.8495, true]
+    - [1.05, 0.3398, 1.8495, true]
+    - [-1.05, 0.3398, -1.4505, false]
+    - [1.05, 0.3398, -1.4505, false]
+  s_taxi:
+    nome: Taxi
+    categoria: lavoro
+    prezzo: 20
+    moto: false
+    velocita: 160
+    scatto: 10.0
+    sirena: false
+    suono: classea
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0854
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.5444]
+    passeggeri:
+    - [0.6, 0.725, 0.5444]
+    - [-0.6, 0.725, -0.5556]
+    - [-0.0, 0.725, -0.5556]
+    - [0.6, 0.725, -0.5556]
+    lunghezza: 5.5029
+    larghezza: 2.4
+    altezza: 2.0147
+    ruote:
+    - [-1.05, 0.3398, 1.6444, true]
+    - [1.05, 0.3398, 1.6444, true]
+    - [-1.05, 0.3398, -1.6556, false]
+    - [1.05, 0.3398, -1.6556, false]
+  s_postale:
+    nome: Furgone postale
+    categoria: lavoro
+    prezzo: 20
+    moto: false
+    velocita: 135
+    scatto: 12.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0342
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.4932]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    lunghezza: 5.5371
+    larghezza: 2.4
+    altezza: 2.0986
+    ruote:
+    - [-1.05, 0.3398, 1.5932, true]
+    - [1.05, 0.3398, 1.5932, true]
+    - [-1.05, 0.3398, -1.7068, false]
+    - [1.05, 0.3398, -1.7068, false]
+  s_camion:
+    nome: Camion
+    categoria: lavoro
+    prezzo: 40
+    moto: false
+    velocita: 120
+    scatto: 16.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.2734
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.975, 0.7324]
+    passeggeri:
+    - [0.6, 0.975, 0.7324]
+    lunghezza: 5.8789
+    larghezza: 2.4
+    altezza: 2.5566
+    ruote:
+    - [-1.05, 0.3398, 1.8324, true]
+    - [1.05, 0.3398, 1.8324, true]
+    - [-1.05, 0.3398, -1.4676, false]
+    - [1.05, 0.3398, -1.4676, false]
+  s_autobus:
+    nome: Autobus
+    categoria: lavoro
+    prezzo: 60
+    moto: false
+    velocita: 110
+    scatto: 18.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: -0.0684
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 2.0215]
+    passeggeri:
+    - [-0.6, 0.725, 0.9215]
+    - [-0.6, 0.725, -0.1785]
+    - [0.6, 0.725, -0.1785]
+    - [-0.6, 0.725, -1.2785]
+    - [0.6, 0.725, -1.2785]
+    - [-0.6, 0.725, -2.3785]
+    - [-0.0, 0.725, -2.3785]
+    - [0.6, 0.725, -2.3785]
+    lunghezza: 6.2891
+    larghezza: 2.4
+    altezza: 2.0891
+    ruote:
+    - [-1.05, 0.3398, 2.0215, true]
+    - [1.05, 0.3398, 2.0215, true]
+    - [-1.05, 0.3398, -1.6285, false]
+    - [1.05, 0.3398, -1.6285, false]
+  s_rifiuti:
+    nome: Camion dei rifiuti
+    categoria: lavoro
+    prezzo: 45
+    moto: false
+    velocita: 100
+    scatto: 20.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: -0.0483
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 1.5923]
+    passeggeri:
+    - [0.6, 0.725, 1.5923]
+    lunghezza: 5.3721
+    larghezza: 2.4
+    altezza: 2.2208
+    ruote:
+    - [-1.1, 0.3398, 1.4923, true]
+    - [1.1, 0.3398, 1.4923, true]
+    - [-0.9, 0.3398, -0.9577, false]
+    - [0.9, 0.3398, -0.9577, false]
+    - [-0.9, 0.3398, -1.7577, false]
+    - [0.9, 0.3398, -1.7577, false]
+  s_cisterna:
+    nome: Autocisterna
+    categoria: lavoro
+    prezzo: 55
+    moto: false
+    velocita: 105
+    scatto: 19.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0513
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 2.0825]
+    passeggeri:
+    - [0.6, 0.725, 2.0825]
+    lunghezza: 6.0498
+    larghezza: 2.4
+    altezza: 2.4199
+    ruote:
+    - [-1.1, 0.3398, 1.8825, true]
+    - [1.1, 0.3398, 1.8825, true]
+    - [-0.5, 0.3398, -1.4175, false]
+    - [0.6, 0.3398, -1.4175, false]
+  s_bisarca:
+    nome: Carro attrezzi
+    categoria: lavoro
+    prezzo: 40
+    moto: false
+    velocita: 115
+    scatto: 17.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.0906
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 2.0437]
+    passeggeri:
+    - [0.6, 0.725, 2.0437]
+    lunghezza: 6.1284
+    larghezza: 2.4
+    altezza: 2.0045
+    ruote:
+    - [-1.05, 0.3398, 1.9437, true]
+    - [1.05, 0.3398, 1.9437, true]
+    - [-0.9, 0.3398, -1.3563, false]
+    - [0.9, 0.3398, -1.3563, false]
+  s_ambulanza:
+    nome: Ambulanza
+    categoria: soccorso
+    prezzo: 0
+    moto: false
+    velocita: 140
+    scatto: 11.5
+    sirena: true
+    suono: ambulanza
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.1196
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 0.5786]
+    passeggeri:
+    - [0.6, 0.725, 0.5786]
+    lunghezza: 5.9131
+    larghezza: 2.4
+    altezza: 2.3497
+    ruote:
+    - [-1.05, 0.3398, 1.6786, true]
+    - [1.05, 0.3398, 1.6786, true]
+    - [-1.05, 0.3398, -1.6214, false]
+    - [1.05, 0.3398, -1.6214, false]
+  s_autopompa:
+    nome: Autopompa
+    categoria: soccorso
+    prezzo: 0
+    moto: false
+    velocita: 120
+    scatto: 15.0
+    sirena: true
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.1875
+    avanti: 0.2051
+    pivot: 1.3262
+    raggio-ruota: 0.3398
+    sedile: [-0.6, 0.725, 1.7871]
+    passeggeri:
+    - [0.6, 0.725, 1.7871]
+    lunghezza: 5.9473
+    larghezza: 2.4
+    altezza: 2.8301
+    ruote:
+    - [-1.05, 0.3398, 1.7871, true]
+    - [1.05, 0.3398, 1.7871, true]
+    - [-1.05, 0.3398, -0.7129, false]
+    - [1.05, 0.3398, -0.7129, false]
+    - [-1.05, 0.3398, -1.5129, false]
+    - [1.05, 0.3398, -1.5129, false]
+  s_chopper:
+    nome: Chopper
+    categoria: moto
+    prezzo: 12
+    moto: true
+    velocita: 160
+    scatto: 5.5
+    sirena: false
+    suono: ktm690
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 1.5625
+    avanti: 0.0136
+    pivot: 1.1414
+    raggio-ruota: 0.45
+    sedile: [0.0, 0.62, -0.2]
+    passeggeri: []
+    lunghezza: 3.3787
+    larghezza: 1.2
+    altezza: 2.0203
+    ruote:
+    - [0.0, 0.45, 1.2393, true]
+    - [0.0, 0.45, -1.2393, false]
+    ruote-nel-modello: true
+  s_moto_consegne:
+    nome: Moto da consegne
+    categoria: moto
+    prezzo: 8
+    moto: true
+    velocita: 140
+    scatto: 5.5
+    sirena: false
+    suono: ktm125
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 1.5625
+    avanti: -0.1414
+    pivot: 1.1707
+    raggio-ruota: 0.45
+    sedile: [0.0, 0.66, -0.2]
+    passeggeri: []
+    lunghezza: 3.0539
+    larghezza: 1.2
+    altezza: 1.6925
+    ruote:
+    - [0.0, 0.45, 1.077, true]
+    - [0.0, 0.45, -1.077, false]
+    ruote-nel-modello: true
+  s_scooter:
+    nome: Scooter
+    categoria: moto
+    prezzo: 4
+    moto: true
+    velocita: 100
+    scatto: 9.0
+    sirena: false
+    suono: yz125
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 1.5625
+    avanti: -0.1801
+    pivot: 1.0809
+    raggio-ruota: 0.45
+    sedile: [0.0, 0.58, -0.2]
+    passeggeri: []
+    lunghezza: 2.7973
+    larghezza: 1.2
+    altezza: 1.4525
+    ruote:
+    - [0.0, 0.45, 0.9486, true]
+    - [0.0, 0.45, -0.9486, false]
+    ruote-nel-modello: true
+  s_quad:
+    nome: Quad
+    categoria: moto
+    prezzo: 9
+    moto: false
+    velocita: 110
+    scatto: 7.0
+    sirena: false
+    suono: crf450
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 1.25
+    avanti: 0.2523
+    pivot: 0.8223
+    raggio-ruota: 0.378
+    sedile: [0.0, 0.72, -0.2]
+    passeggeri: []
+    lunghezza: 2.2233
+    larghezza: 1.8
+    altezza: 1.2682
+    ruote:
+    - [-0.55, 0.378, 0.7337, true]
+    - [0.55, 0.378, 0.7337, true]
+    - [-0.55, 0.378, -0.7337, false]
+    - [0.55, 0.378, -0.7337, false]
+    ruote-nel-modello: true

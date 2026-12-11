@@ -6,4 +6,4 @@ flotta:
   carabinieri: [carabinieri_alfa, carabinieri_panda, carabinieri_jeep]
   finanza: [finanza_alfa, finanza_panda, finanza_jeep]
   militare: [militare_jeep, militare_defender]
-  ambulanza: [ambulanza, automedica]
+  ambulanza: [ambulanza, automedica, s_ambulanza, s_autopompa]

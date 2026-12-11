@@ -40,6 +40,12 @@ public final class GaragePlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        // config vecchio: aggiunge i mezzi di soccorso del pacchetto extra (si vedono solo se attivi)
+        if (getConfig().getStringList("flotta.ambulanza").equals(java.util.List.of("ambulanza", "automedica"))) {
+            getConfig().set("flotta.ambulanza",
+                    java.util.List.of("ambulanza", "automedica", "s_ambulanza", "s_autopompa"));
+            saveConfig();
+        }
         veicoli = (VeicoliPlugin) getServer().getPluginManager().getPlugin("Veicoli");
         base = BasePlugin.get();
         getServer().getPluginManager().registerEvents(this, this);

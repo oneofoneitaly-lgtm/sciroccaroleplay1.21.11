@@ -150,8 +150,10 @@ public final class Veicolo {
         Location l = posizioneBase(x, y, z, fisica.yaw);
         base = seggiolino(l, tipo.sedile()[1]);
         corpo = display(l, tipo.id());
-        for (int i = 0; i < tipo.ruote().size(); i++) ruote.add(display(l, "ruota_" + tipo.id()));
-        if (tipo.moto()) forcella = display(l, "forcella_" + tipo.id());
+        if (!tipo.ruoteNelModello()) {
+            for (int i = 0; i < tipo.ruote().size(); i++) ruote.add(display(l, "ruota_" + tipo.id()));
+            if (tipo.moto()) forcella = display(l, "forcella_" + tipo.id());
+        }
         if (tipo.sirena()) barra = display(l, "sirena_" + tipo.id() + "_off");
         creaCliccabile();
         aggiornaModelli();
@@ -582,8 +584,12 @@ public final class Veicolo {
         Vector3f sedile = soloYaw.transform(new Vector3f((float) -tipo.sedile()[0], 0, (float) tipo.sedile()[2]));
         sedile.y = (float) tipo.sedile()[1];
 
-        imposta(corpo, new Vector3f(0, pivot, 0).sub(sedile), scocca);
-        if (barra != null) imposta(barra, new Vector3f(0, pivot, 0).sub(sedile), scocca);
+        float scala = (float) tipo.scala();
+        Vector3f centro = new Vector3f(0, pivot, (float) tipo.avanti());
+        // le moto col modello intero si piegano attorno al punto a terra, non al centro della scocca
+        Vector3f posto = tipo.moto() && tipo.ruoteNelModello() ? scocca.transform(centro) : soloYaw.transform(centro);
+        imposta(corpo, posto.sub(sedile), scocca, scala);
+        if (barra != null) imposta(barra, new Vector3f(0, pivot, 0).sub(sedile), scocca, 2);
 
         for (int i = 0; i < ruote.size(); i++) {
             Tipo.Ruota r = tipo.ruote().get(i);
@@ -592,20 +598,20 @@ public final class Veicolo {
             Quaternionf q = new Quaternionf().rotationY(yaw + (r.anteriore() ? sterzo : 0));
             if (tipo.moto()) q.rotateZ(roll);
             q.rotateX(spin);
-            imposta(ruote.get(i), pos.sub(sedile), q);
+            imposta(ruote.get(i), pos.sub(sedile), q, scala);
         }
 
         if (forcella != null) {
             Vector3f asse = new Vector3f(0, 0, (float) tipo.ruote().get(0).f());
             Vector3f pos = scocca.transform(asse).add(0, pivot, 0);
-            imposta(forcella, pos.sub(sedile), new Quaternionf(scocca).rotateY(sterzo));
+            imposta(forcella, pos.sub(sedile), new Quaternionf(scocca).rotateY(sterzo), 2);
         }
     }
 
-    private void imposta(ItemDisplay d, Vector3f translation, Quaternionf rotazione) {
+    private void imposta(ItemDisplay d, Vector3f translation, Quaternionf rotazione, float scala) {
         d.setInterpolationDelay(0);
         d.setInterpolationDuration(2);
-        d.setTransformation(new Transformation(translation, rotazione, new Vector3f(2, 2, 2), new Quaternionf()));
+        d.setTransformation(new Transformation(translation, rotazione, new Vector3f(scala, scala, scala), new Quaternionf()));
     }
 
     private void effetti() {

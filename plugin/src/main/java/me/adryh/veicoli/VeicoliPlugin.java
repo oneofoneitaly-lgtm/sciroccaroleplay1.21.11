@@ -32,6 +32,7 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Random;
+import java.util.Set;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -83,14 +84,34 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (ticks % 6000 == 0) salva();
     }
 
+    /** Le forze dell'ordine usano sempre i nostri modelli. */
+    private static final Set<String> FORZE = Set.of("polizia", "carabinieri", "finanza", "militari");
+
     private void caricaTipi() {
+        boolean extra = extraAttivi();
+        // coi veicoli extra, i nostri civili restano da parte (config: veicoli-originali: true per riaverli)
+        boolean originali = !extra || getConfig().getBoolean("veicoli-originali", false);
+        caricaTipi("veicoli.yml", originali);
+        if (extra) caricaTipi("extra.yml", true);
+    }
+
+    private void caricaTipi(String file, boolean tutti) {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(
-                new InputStreamReader(getResource("veicoli.yml"), StandardCharsets.UTF_8));
+                new InputStreamReader(getResource(file), StandardCharsets.UTF_8));
         ConfigurationSection s = y.getConfigurationSection("veicoli");
         for (String id : s.getKeys(false)) {
-            tipi.put(id, Tipo.load(id, s.getConfigurationSection(id),
-                    getConfig().getConfigurationSection("prestazioni." + id)));
+            ConfigurationSection c = s.getConfigurationSection(id);
+            if (!tutti && !FORZE.contains(c.getString("categoria"))) continue;
+            tipi.put(id, Tipo.load(id, c, getConfig().getConfigurationSection("prestazioni." + id)));
         }
+    }
+
+    /** veicoli-extra: auto = solo se c'e' il link del pacchetto extra; si / no per forzare. */
+    private boolean extraAttivi() {
+        String scelta = getConfig().getString("veicoli-extra", "auto").toLowerCase();
+        if (scelta.equals("si") || scelta.equals("true")) return true;
+        if (scelta.equals("no") || scelta.equals("false")) return false;
+        return !getConfig().getString("resource-pack-extra.url", "").isBlank();
     }
 
     // ------------------------------------------------------------------ salvataggio
@@ -381,9 +402,15 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (predefiniti != null && url.equals(predefiniti.getString("resource-pack.url"))) {
             sha1 = predefiniti.getString("resource-pack.sha1", sha1);
         }
-        if (url.isBlank() || sha1.length() != 40) return;
-        p.addResourcePack(UUID.nameUUIDFromBytes("veicoli".getBytes(StandardCharsets.UTF_8)), url,
-                HexFormat.of().parseHex(sha1), "Texture dei veicoli",
+        manda(p, "veicoli", url, sha1, "Texture dei veicoli", true);
+        manda(p, "scirocca-extra", getConfig().getString("resource-pack-extra.url", ""),
+                getConfig().getString("resource-pack-extra.sha1", ""), "Veicoli e armi", false);
+    }
+
+    private void manda(Player p, String nome, String url, String sha1, String messaggio, boolean serveSha1) {
+        if (url.isBlank() || serveSha1 && sha1.length() != 40) return;
+        p.addResourcePack(UUID.nameUUIDFromBytes(nome.getBytes(StandardCharsets.UTF_8)), url,
+                sha1.length() == 40 ? HexFormat.of().parseHex(sha1) : null, messaggio,
                 getConfig().getBoolean("resource-pack.obbligatorio", false));
     }
 
