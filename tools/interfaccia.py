@@ -100,7 +100,7 @@ def etichetta(ident, scritta, colore):
     """la targhetta di un grado; per lo staff il numero sta in un riquadrino grigio di fianco."""
     if not ident.startswith("staff"):
         return targhetta(scritta, colore)
-    numero, nome = targhetta(scritta[0], (92, 96, 108)), targhetta(scritta[1:], colore)
+    numero, nome = targhetta(scritta[0], (128, 134, 150)), targhetta(scritta[1:], colore)
     # un pezzo unico: dove si toccano niente fessura, niente angoli tondi e niente bordo scuro
     for y in range(9):
         numero.putpixel((numero.width - 1, y), numero.getpixel((1, y)))
