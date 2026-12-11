@@ -56,6 +56,7 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
 
     private final Map<String, Arredo> arredi = new LinkedHashMap<>();
     private final Map<String, String> categorie = new LinkedHashMap<>();
+    private final Map<java.util.UUID, Long> ultimoPiazzato = new java.util.HashMap<>();
     private NamespacedKey chiaveArredo, chiaveCapo, chiaveCelle, chiaveSeduta, chiaveSedia;
 
     @Override
@@ -186,6 +187,10 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
         e.setCancelled(true);
         Player p = e.getPlayer();
         if (!p.hasPermission("scirocca.arredi")) return;
+        // un clic = un arredo: il client puo' ripetere il destro (o tenerlo premuto) e ne metteva due
+        long ora = System.currentTimeMillis();
+        Long prima = ultimoPiazzato.put(p.getUniqueId(), ora);
+        if (prima != null && ora - prima < 350) return;
         Block cliccato = e.getClickedBlock();
         Block base = cliccato.isReplaceable() ? cliccato : cliccato.getRelative(e.getBlockFace());
         // il fronte guarda chi piazza

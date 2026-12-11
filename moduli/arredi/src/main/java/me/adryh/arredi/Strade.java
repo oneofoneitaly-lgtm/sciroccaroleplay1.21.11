@@ -26,7 +26,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Blocchi strada (/strade): striscia dritta, curve e frecce. Nel mondo sono terracotte smaltate che il
@@ -61,6 +64,7 @@ final class Strade implements Listener, CommandExecutor {
     }
 
     private final NamespacedKey chiave;
+    private final Map<UUID, Long> ultimo = new HashMap<>();
 
     Strade(JavaPlugin plugin) {
         chiave = new NamespacedKey(plugin, "strada");
@@ -106,6 +110,9 @@ final class Strade implements Listener, CommandExecutor {
         if (id == null) return;
         e.setCancelled(true);
         if (Stati.legato(p) || !p.hasPermission("scirocca.arredi")) return;
+        long ora = System.currentTimeMillis();          // un clic = un blocco, anche se il client lo ripete
+        Long prima = ultimo.put(p.getUniqueId(), ora);
+        if (prima != null && ora - prima < 150) return;
         Pezzo pezzo = Pezzo.valueOf(id);
         Block cliccato = e.getClickedBlock();
         Block dove = cliccato.isReplaceable() ? cliccato : cliccato.getRelative(e.getBlockFace());
