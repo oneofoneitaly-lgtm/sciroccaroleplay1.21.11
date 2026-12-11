@@ -1,0 +1,12 @@
+name: SciroccaOlogrammi
+version: 1.0.0
+main: me.adryh.ologrammi.OlogrammiPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Ologrammi fissi
+depend: [SciroccaBase]
+commands:
+  ologramma: { description: Crea e gestisci gli ologrammi, aliases: [holo], permission: scirocca.ologrammi }
+permissions:
+  scirocca.ologrammi:
+    default: op
