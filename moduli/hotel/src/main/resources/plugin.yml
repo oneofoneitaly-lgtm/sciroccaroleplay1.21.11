@@ -1,0 +1,8 @@
+name: SciroccaHotel
+version: 1.0.0
+main: me.adryh.hotel.HotelPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, SciroccaTutorial]
+commands:
+  hotel: { description: "/hotel reception|stanza|libera|togli|lista", permission: scirocca.admin }

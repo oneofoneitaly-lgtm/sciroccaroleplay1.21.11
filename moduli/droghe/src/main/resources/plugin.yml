@@ -1,0 +1,8 @@
+name: SciroccaDroghe
+version: 1.0.0
+main: me.adryh.droghe.DroghePlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, SciroccaTutorial]
+commands:
+  droghe: { description: "/droghe spaccio|tavolo|campo|togli", permission: scirocca.admin }

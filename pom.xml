@@ -25,6 +25,10 @@
         <module>moduli/salute</module>
         <module>moduli/carceri</module>
         <module>moduli/giustizia</module>
+        <module>moduli/hotel</module>
+        <module>moduli/droghe</module>
+        <module>moduli/market</module>
+        <module>moduli/aiuto</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

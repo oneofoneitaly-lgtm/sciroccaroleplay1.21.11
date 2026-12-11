@@ -38,6 +38,7 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
+import me.adryh.base.Utensili;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -157,7 +158,10 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
         if (e.getHand() != EquipmentSlot.HAND) return;
         Player p = e.getPlayer();
         Rifornimento r = aperti.get(p.getUniqueId());
-        if (r != null) {
+        String inMano = Oggetti.tipo(p.getInventory().getItemInMainHand());
+        if (r == null && ("tanica_vuota".equals(inMano) || "tanica_piena".equals(inMano))) {
+            riempi(p, inMano);
+        } else if (r != null) {
             riponi(p);
         } else if (!p.getInventory().getItemInMainHand().getType().isAir()) {
             p.sendActionBar(Testo.t("libera la mano per prendere la pistola", Testo.ROSSO));
@@ -175,6 +179,11 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
     public void onVeicolo(VeicoloClickEvent e) {
         if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         Player p = e.getPlayer();
+        if ("tanica_piena".equals(Oggetti.tipo(p.getInventory().getItemInMainHand()))) {
+            e.setCancelled(true);
+            versa(p, e.veicolo());
+            return;
+        }
         if (!"pistola".equals(Oggetti.tipo(p.getInventory().getItemInMainHand()))) return;
         e.setCancelled(true);
         Rifornimento r = aperti.get(p.getUniqueId());
@@ -191,6 +200,38 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
             r.veicolo = v;
             r.targa = v.targa();
             r.eroga = true;
+        }
+    }
+
+    private static final double LITRI_TANICA = 20;
+
+    /** Tanica vuota sulla pompa: si paga e diventa piena. */
+    private void riempi(Player p, String inMano) {
+        if (inMano.equals("tanica_piena")) {
+            p.sendActionBar(Testo.t("la tanica e' gia' piena", Testo.VERDE));
+            return;
+        }
+        double totale = Math.round(LITRI_TANICA * prezzoLitro() * 100) / 100.0;
+        if (!base.banca().preleva(p.getUniqueId(), totale)) {
+            p.sendMessage(Testo.msg("servono " + Testo.euro(totale) + " in banca", Testo.ROSSO));
+            return;
+        }
+        p.getInventory().setItemInMainHand(Utensili.di("tanica_piena", 1));
+        base.fatture().accredita("benzinaio", totale, "Tanica di benzina");
+        base.fatture().scontrinoDiretto(p, "Distributore Scirocca", "Tanica di benzina", totale, List.of("20 L"));
+        p.getWorld().playSound(p.getLocation(), Sound.ITEM_BUCKET_FILL, 1f, 0.8f);
+    }
+
+    private void versa(Player p, Veicolo v) {
+        if (!v.parcheggiato()) {
+            p.sendActionBar(Testo.t("il veicolo deve essere fermo", Testo.ROSSO));
+        } else if (v.benzina() >= 99.9) {
+            p.sendActionBar(Testo.t("il serbatoio e' pieno", Testo.VERDE));
+        } else {
+            v.benzina(v.benzina() + LITRI_TANICA / serbatoio(v) * 100);
+            p.getInventory().setItemInMainHand(Utensili.di("tanica_vuota", 1));
+            p.getWorld().playSound(p.getLocation(), Sound.ITEM_BUCKET_EMPTY, 1f, 0.8f);
+            p.sendActionBar(Testo.t("benzina: " + (int) v.benzina() + "%", Testo.VERDE));
         }
     }
 

@@ -90,6 +90,8 @@ def _citta_menu():
 
 CITTA = _citta_menu()
 MENU.update(CITTA)
+import rp_menu_dati
+MENU.update(rp_menu_dati.MENU)
 for i, k in enumerate(MENU):
     MENU[k]["carattere"] = 0xE000 + i * 4
 
@@ -172,6 +174,9 @@ STOP = ["###.###.###.###", "#....#..#.#.#.#", "###..#..#.#.###", "..#..#..#.#.#.
 
 
 def sfondo(nome):
+    if nome in rp_menu_dati.MENU:
+        import rp_menu
+        return rp_menu.sfondo(nome)
     if nome in CITTA:
         import citta_pack
         return citta_pack.sfondo(nome, MENU[nome])
@@ -822,6 +827,8 @@ def genera():
     rp_strade.genera()
     import rp_vetri
     rp_vetri.genera()
+    import rp_market
+    rp_market.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)

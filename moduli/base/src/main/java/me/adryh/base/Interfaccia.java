@@ -63,6 +63,8 @@ final class Interfaccia implements Listener {
     private final Map<Character, Integer> larghezze = new HashMap<>();
     private final Map<UUID, BossBar> barre = new HashMap<>();
     private final List<String> targhette;
+    /** nomi corti per i lavori che non starebbero nel riquadro. */
+    private final Map<String, String> brevi = new HashMap<>();
     private final File fileStaff;
     private final YamlConfiguration staff;
 
@@ -71,6 +73,8 @@ final class Interfaccia implements Listener {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(
                 new InputStreamReader(base.getResource("interfaccia.yml"), StandardCharsets.UTF_8));
         targhette = y.getStringList("targhette");
+        ConfigurationSection b = y.getConfigurationSection("brevi");
+        if (b != null) for (String k : b.getKeys(false)) brevi.put(k, b.getString(k));
         fileStaff = new File(base.getDataFolder(), "staff.yml");
         staff = YamlConfiguration.loadConfiguration(fileStaff);
         ConfigurationSection s = y.getConfigurationSection("larghezze");
@@ -125,9 +129,7 @@ final class Interfaccia implements Listener {
         String[] dati = anagrafe == null ? null : anagrafe.dati(p.getUniqueId());
         String nick = p.getName();
         Component chiParla = dati == null ? Component.text(nick, NamedTextColor.WHITE)
-                : Component.text().append(Component.text(dati[0], NamedTextColor.WHITE))
-                        .append(Component.text(" [" + dati[1] + "]", "F".equals(dati[1]) ? TextColor.color(0xFF8AC4) : Testo.AZZURRO))
-                        .build().hoverEvent(Testo.n(nick, Testo.GRIGIO));
+                : Component.text(dati[0], NamedTextColor.WHITE).hoverEvent(Testo.n(nick, Testo.GRIGIO));
         return Component.text().append(targa).append(chiParla).build();
     }
 
@@ -216,7 +218,11 @@ final class Interfaccia implements Listener {
         int peso = Math.max(0, Math.min(9999, base.getConfig().getInt("tag.pesi." + targhette.get(i), 0)));
         // la lista TAB mette in alto chi pesa di piu'; il nome della squadra segue lo stesso ordine
         boolean coperto = Vestiti.coperto(p);
-        String nome = String.format("sc%04d%02d%s", 9999 - peso, i, coperto ? "m" : "");
+        // davanti a tutto il simbolo del sesso (chi ha il passamontagna non lo mostra)
+        Anagrafe anagrafe = base.getServer().getServicesManager().load(Anagrafe.class);
+        String[] dati = coperto || anagrafe == null ? null : anagrafe.dati(p.getUniqueId());
+        String sesso = dati == null ? "" : "F".equals(dati[1]) ? "f" : "u";
+        String nome = String.format("sc%04d%02d%s", 9999 - peso, i, coperto ? "m" : sesso);
         if (p.getPlayerListOrder() != peso) p.setPlayerListOrder(peso);
         Team t = squadre().getTeam(nome);
         if (t == null) {
@@ -225,7 +231,12 @@ final class Interfaccia implements Listener {
         t.setOption(Team.Option.NAME_TAG_VISIBILITY, coperto ? Team.OptionStatus.NEVER : Team.OptionStatus.ALWAYS);
         Component targa = Component.text(String.valueOf((char) (0xE300 + i)), NamedTextColor.WHITE)
                 .font(FONT_TAG).shadowColor(ShadowColor.none());
-        t.prefix(Component.text().append(targa).append(Component.space()).build());
+        var prima = Component.text();
+        if (!sesso.isEmpty()) {
+            prima.append(Component.text(String.valueOf((char) (sesso.equals("f") ? 0xE361 : 0xE360)), NamedTextColor.WHITE)
+                    .font(FONT_TAG).shadowColor(ShadowColor.none())).append(Component.space());
+        }
+        t.prefix(prima.append(targa).append(Component.space()).build());
         if (!t.hasEntry(p.getName())) t.addEntry(p.getName());
     }
 
@@ -332,7 +343,7 @@ final class Interfaccia implements Listener {
 
         String mio = lavoro(p);
         Occupazioni o = occupazioni();
-        Riquadro mestiere = new Riquadro(LAVORO, scrivibile(o == null ? "cittadino" : o.nome(mio)),
+        Riquadro mestiere = new Riquadro(LAVORO, mestiere(o == null ? "cittadino" : o.nome(mio), mio),
                 o != null && o.inServizio(p.getUniqueId()) ? VERDE : BIANCO);
         disegna(penna, mestiere, centro + 4, ANGOLO);   // lo shader toglie mezzo schermo
         // gocce della sete sopra la fame, vuote a sinistra come la barra del cibo
@@ -347,6 +358,19 @@ final class Interfaccia implements Listener {
         penna.vai(totale, FONT_ALTO);
         penna.scrivi();
         return out.build();
+    }
+
+    /** Il nome del lavoro, abbreviato se e' lungo. */
+    private String mestiere(String nome, String id) {
+        String t = scrivibile(nome);
+        if (t.length() <= 12) return t;
+        String corto = brevi.get(id);
+        return corto != null ? corto : t.substring(0, 11).trim() + ".";
+    }
+
+    /** Grado dato con /staff (0 se non e' dello staff). */
+    int grado(Player p) {
+        return staff.getInt(p.getUniqueId().toString(), 0);
     }
 
     private static String soldi(double euro) {

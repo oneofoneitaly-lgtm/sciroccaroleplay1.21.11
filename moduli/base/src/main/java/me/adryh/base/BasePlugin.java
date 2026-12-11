@@ -64,6 +64,7 @@ public final class BasePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(preferiti, this);
         cassa = new Cassa(this);
         getServer().getPluginManager().registerEvents(cassa, this);
+        getServer().getPluginManager().registerEvents(new Domande(this), this);
         interfaccia = new Interfaccia(this);
         getServer().getPluginManager().registerEvents(interfaccia, this);
         getServer().getPluginManager().registerEvents(new Ban(this), this);
@@ -109,6 +110,11 @@ public final class BasePlugin extends JavaPlugin implements Listener {
 
     public void scegliPreferiti(Player p) {
         preferiti.comando(p);
+    }
+
+    /** Staff: grado dato con /staff, permesso scirocca.staff oppure op. */
+    public boolean staff(Player p) {
+        return p.isOp() || p.hasPermission("scirocca.staff") || interfaccia != null && interfaccia.grado(p) > 0;
     }
 
     public Contanti contanti() {

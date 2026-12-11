@@ -51,6 +51,33 @@ larghezze:
   "41": 3
   "95": 5
   "8364": 6
+brevi:
+  vip: "VIP"
+  presidente: "PRESIDENTE"
+  segretario: "MUNICIPIO"
+  carabinieri: "CARABINIERI"
+  polizia: "POLIZIA"
+  finanza: "FINANZA"
+  militare: "ESERCITO"
+  ambulanza: "OSPEDALE"
+  banca: "BANCA"
+  meccanico: "MECCANICO"
+  concessionario: "CONCESSION."
+  iliad: "ILIAD"
+  ristorante: "RISTORANTE"
+  trattoria: "TRATTORIA"
+  taxi: "TAXI"
+  benzinaio: "BENZINAIO"
+  cracco: "DA CRACCO"
+  leroymerlin: "LEROY MERLIN"
+  bar: "BAR"
+  farmacia: "FARMACIA"
+  avvocato: "AVVOCATO"
+  giornalista: "STAMPA"
+  edilizia: "EDILIZIA"
+  immobiliare: "IMMOBILI"
+  discoteca: "DISCOTECA"
+  cittadino: "CITTADINO"
 targhette:
   - staff4
   - staff3

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>
+    <parent><groupId>me.adryh</groupId><artifactId>scirocca</artifactId><version>1.0.0</version><relativePath>../../pom.xml</relativePath></parent>
+    <artifactId>SciroccaDroghe</artifactId>
+    <dependencies>
+        <dependency><groupId>me.adryh</groupId><artifactId>SciroccaBase</artifactId><version>1.0.0</version><scope>provided</scope></dependency>
+        <dependency><groupId>me.adryh</groupId><artifactId>SciroccaTutorial</artifactId><version>1.0.0</version><scope>provided</scope></dependency>
+    </dependencies>
+    <build><finalName>SciroccaDroghe-${project.version}</finalName></build>
+</project>

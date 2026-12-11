@@ -118,6 +118,29 @@ def etichetta(ident, scritta, colore):
     return img
 
 
+# sesso: il simbolo sta davanti a tutto (targhetta e nome), non e' una scritta
+SIMBOLI = {
+    "M": ((44, 140, 240), ["....#####", "......###", ".....#.##", "..###...#", ".#...#...", "#.....#..", "#.....#..",
+                           ".#...#...", "..###...."]),
+    "F": ((240, 96, 172), ["..###..", ".#...#.", "#.....#", ".#...#.", "..###..", "...#...", ".#####.", "...#...",
+                           "...#..."]),
+}
+
+
+def simbolo(sesso):
+    colore, righe = SIMBOLI[sesso]
+    img = Image.new("RGBA", (max(map(len, righe)), 9), (0, 0, 0, 0))
+    for y, riga in enumerate(righe):
+        for x, b in enumerate(riga):
+            if b == "#": img.putpixel((x, y), colore + (255,))
+    return img
+
+
+# nomi dei lavori troppo lunghi per il riquadro accanto alla hotbar
+BREVI = {n: t for n, t, _ in TARGHETTE if not n.startswith("staff")}
+BREVI.update({"concessionario": "CONCESSION.", "carabinieri": "CARABINIERI"})
+
+
 def _spazi():
     spazi = {" ": 4}
     for k in range(8):
@@ -385,7 +408,8 @@ def genera():
     # Il testo della boss bar sta a y=3; lo shader porta in fondo le scritte con colore speciale.
     for nome, base in (("barra", 7), ("soldi", -12), ("lavoro", -12)):
         _font(nome, [(c, img, file, base - scost, img.height) for c, img, file, scost in _pezzi()])
-    _font("tag", [(chr(0xE300 + i), etichetta(n, t, col), f"tag/{n}", 8, 9) for i, (n, t, col) in enumerate(TARGHETTE)])
+    _font("tag", [(chr(0xE300 + i), etichetta(n, t, col), f"tag/{n}", 8, 9) for i, (n, t, col) in enumerate(TARGHETTE)]
+          + [(chr(0xE360 + i), simbolo(s), f"tag/sesso_{s.lower()}", 8, 9) for i, s in enumerate(SIMBOLI)])
 
     # logo della lista TAB: quattro pezzi da 28x32 a schermo (texture a 6x, nitida anche in grande)
     logo = Image.open(os.path.join(ROOT, "tools", "logo_scirocca.png")).convert("RGBA")
@@ -415,5 +439,6 @@ def genera():
         Image.new("RGBA", (182, 5), (0, 0, 0, 0)).save(f"{spr}/{n}.png")
 
     yml = ["# generato da tools/interfaccia.py", "larghezze:"] + [f'  "{ord(c)}": {larghezza(c)}' for c in [" ", *LETTERE]]
+    yml += ["brevi:"] + [f'  {n}: "{t}"' for n, t in BREVI.items()]
     yml += ["targhette:"] + [f"  - {n}" for n, _, _ in TARGHETTE]
     open(f"{RISORSE}/interfaccia.yml", "w", encoding="utf-8").write("\n".join(yml) + "\n")

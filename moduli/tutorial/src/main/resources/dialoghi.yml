@@ -51,6 +51,12 @@ personaggi:
   chef:
     nome: Lorenzo
     ruolo: Chef di Da Cracco
+  reception:
+    nome: Elena Martini
+    ruolo: Reception hotel
+  market:
+    nome: Sandro Greco
+    ruolo: Market
 composizione:
   scatola: 
   continua: 
@@ -75,6 +81,8 @@ composizione:
     telefonista: 
     commesso: 
     chef: 
+    reception: 
+    market: 
   caratteri: '!"%''()+,-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz«»ÀÈÉÌÒÙàèéìòù’…€'
   passi:
   - 2

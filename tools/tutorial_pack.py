@@ -53,6 +53,8 @@ PERSONAGGI = {
     "telefonista": ("Sara Villa", "Negozio Iliad"),
     "commesso": ("Paolo Neri", "Leroy Merlin"),
     "chef": ("Lorenzo", "Chef di Da Cracco"),
+    "reception": ("Elena Martini", "Reception hotel"),
+    "market": ("Sandro Greco", "Market"),
 }
 
 # Ogni dialogo: una pagina per voce. L'ultima pagina di "dogana" e' la scelta SI / NO.
@@ -423,6 +425,12 @@ SKIN = {
     "chef": dict(seme=17, pelle=CHIARA, capelli=(110, 100, 94), taglio="corto", barba=True, camicia=(246, 246, 248),
                  calzoni=(30, 32, 40), scarpe=(20, 20, 22),
                  extra=[giacca((246, 246, 248)), foulard((170, 30, 40)), berretto((250, 250, 252), (220, 220, 224))]),
+    "reception": dict(seme=18, pelle=CHIARA, capelli=(60, 36, 26), taglio="coda", labbra=(196, 62, 70),
+                      camicia=(244, 244, 246), calzoni=(30, 26, 34), scarpe=(24, 20, 24),
+                      extra=[giacca((120, 30, 44), (244, 244, 246)), foulard((230, 190, 90)), distintivo((255, 205, 70))]),
+    "market": dict(seme=19, pelle=MEDIA, capelli=(44, 30, 22), taglio="corto", barba=True, camicia=(240, 240, 240),
+                   calzoni=(52, 62, 90), scarpe=(40, 36, 34),
+                   extra=[gilet((214, 60, 50), (250, 220, 90)), berretto((214, 60, 50))]),
 }
 
 

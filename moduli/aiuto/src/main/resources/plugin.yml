@@ -1,0 +1,9 @@
+name: SciroccaAiuto
+version: 1.0.0
+main: me.adryh.aiuto.AiutoPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase]
+commands:
+  aiuto: { description: "Apri un ticket per lo staff" }
+  ticket: { description: "Ticket aperti (staff)" }
