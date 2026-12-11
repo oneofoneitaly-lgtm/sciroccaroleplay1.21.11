@@ -1,0 +1,11 @@
+name: SciroccaForze
+version: 1.0.0
+main: me.adryh.forze.ForzePlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Polizia, carabinieri, finanza ed esercito - manette, taser, scudo, manganello, controlli
+depend: [SciroccaBase, Veicoli]
+softdepend: [SciroccaLavori, SciroccaDocumenti, WeaponMechanics]
+commands:
+  armeria: { description: Prendi l'equipaggiamento di servizio }
+  smanetta: { description: Toglie le manette a un giocatore, permission: scirocca.admin }

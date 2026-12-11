@@ -1,0 +1,12 @@
+name: SciroccaSalute
+version: 1.0.0
+main: me.adryh.salute.SalutePlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Malattie, sintomi, farmaci e farmacia
+depend: [SciroccaBase, SciroccaTutorial]
+softdepend: [SciroccaLavori]
+commands:
+  salute: { description: Come stai }
+  farmacia: { description: Magazzino della farmacia; staff - piazza o rimuovi il bancone }
+  malattia: { description: "Staff: /malattia dai|cura <giocatore> [malattia]", permission: scirocca.admin }

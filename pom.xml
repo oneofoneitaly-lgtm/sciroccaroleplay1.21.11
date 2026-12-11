@@ -21,6 +21,8 @@
         <module>moduli/arredi</module>
         <module>moduli/ologrammi</module>
         <module>moduli/citta</module>
+        <module>moduli/forze</module>
+        <module>moduli/salute</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

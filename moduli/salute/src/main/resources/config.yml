@@ -1,0 +1,15 @@
+# malattie che arrivano da sole: probabilita' ogni minuto per giocatore (0.004 = circa una ogni 4 ore)
+probabilita-malanno: 0.004
+# probabilita' al minuto di attaccarsela stando vicino a un malato
+probabilita-contagio: 0.05
+# prezzi al bancone (euro, presi dalla banca)
+prezzi:
+  fazzoletti: 8
+  sciroppo: 14
+  aspirina: 12
+  tachipirina: 15
+  fermenti: 18
+  antibiotico: 35
+  benda: 20
+  gesso: 60
+  termometro: 25

@@ -51,16 +51,27 @@ def giubbotto():
 
 
 def passamontagna():
+    """l'icona e' la testa col passamontagna esattamente come si vede indossato: stessa texture, stessi occhi."""
     m = sp.Cubi()
-    m.box((4, 4, 4), (12, 12.6, 12), NERO)
-    m.box((4.8, 12.6, 4.8), (11.2, 13.4, 11.2), NERO)
-    m.box((4.6, 2.2, 4.6), (11.4, 4, 11.4), (30, 32, 40))             # collo
-    m.box((4.8, 8, 12), (11.2, 10, 12.1), (214, 160, 128))            # apertura degli occhi
-    for x in (5.7, 9.1):
-        m.box((x, 8.6, 12.1), (x + 1.2, 9.5, 12.2), (240, 244, 250))
-        m.box((x + .5, 8.6, 12.2), (x + 1.2, 9.5, 12.3), (32, 36, 52))
-    m.box((4.8, 10, 12), (11.2, 10.4, 12.25), BORDO)
-    m.box((4.8, 7.6, 12), (11.2, 8, 12.25), BORDO)
+    m.tex = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+    m.d = ImageDraw.Draw(m.tex)
+    pelle = pelle_passamontagna()
+    m.tex.paste(pelle, (0, 0))
+    m.d.rectangle([64, 0, 71, 7], fill=(214, 160, 128))              # viso sotto la maschera
+    for x in (65, 69):
+        m.d.point((x, 3), fill=(240, 244, 250))
+        m.d.point((x, 4), fill=(240, 244, 250))
+        m.d.point((x + 1, 3), fill=(50, 70, 160))
+        m.d.point((x + 1, 4), fill=(50, 70, 160))
+
+    def uv(x0, y0, x1, y1):
+        return {"uv": [x0 / 8, y0 / 8, x1 / 8, y1 / 8], "texture": "#t"}
+    m.elementi.append({"from": [2, 2, 2], "to": [14, 14, 14], "faces": {
+        "up": uv(8, 0, 16, 8), "down": uv(16, 0, 24, 8), "east": uv(0, 8, 8, 16), "south": uv(8, 8, 16, 16),
+        "west": uv(16, 8, 24, 16), "north": uv(24, 8, 32, 16)}})
+    interno = uv(64, 0, 72, 8)
+    m.elementi.append({"from": [2.7, 2.7, 2.7], "to": [13.3, 13.3, 13.3],
+                       "faces": {f: interno for f in ("north", "south", "east", "west")}})
     return m
 
 
@@ -117,11 +128,12 @@ def genera():
         sp.scrivi(f"{sp.RP}/textures/item/{nome}.png", m.tex)
         modello = {"textures": {"t": f"rp:item/{nome}", "particle": f"rp:item/{nome}"}, "elements": m.elementi}
         if not colpo:
-            modello["display"] = {**sp.DISPLAY, "gui": {"rotation": [18, 150, 0], "scale": [1.15] * 3}}
-            modello["display"]["gui"]["rotation"] = [16, -24, 0]
+            modello["display"] = {**sp.DISPLAY, "gui": {"rotation": [16, -24, 0], "scale": [1.15] * 3}}
         sp.scrivi(f"{sp.RP}/models/item/{nome}.json", modello)
         sp.definizione(nome)
     for nome, img in (("giubbotto", pelle_giubbotto()), ("passamontagna", pelle_passamontagna())):
         sp.scrivi(f"{sp.RP}/textures/entity/equipment/humanoid/{nome}.png", img)
         sp.scrivi(f"{sp.RP}/equipment/{nome}.json", {"layers": {"humanoid": [{"texture": f"rp:{nome}"}]}})
+    import rp_forze
+    rp_forze.genera()
     return tutti

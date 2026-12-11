@@ -92,7 +92,7 @@ final class Interazioni implements Listener {
 
     // ------------------------------------------------------------------ menu rapido
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onGiocatore(PlayerInteractEntityEvent e) {
         if (!(e.getRightClicked() instanceof Player altro) || e.getHand() != EquipmentSlot.HAND
                 || me.adryh.base.Percorso.in(e.getPlayer().getUniqueId()) || me.adryh.base.Percorso.in(altro.getUniqueId())) return;
