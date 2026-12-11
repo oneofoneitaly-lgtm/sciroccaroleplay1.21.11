@@ -1,0 +1,12 @@
+name: SciroccaArredi
+version: 1.0.0
+main: me.adryh.arredi.ArrediPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Arredi 3D per aeroporto, ristorante, polizia, strade e casa
+depend: [SciroccaBase]
+commands:
+  arredi: { description: Menu degli arredi, permission: scirocca.arredi }
+permissions:
+  scirocca.arredi:
+    default: op

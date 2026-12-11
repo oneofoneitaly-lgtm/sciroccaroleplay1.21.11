@@ -1,0 +1,388 @@
+# generato da tools/arredi_pack.py
+categorie: {aeroporto: Aeroporto, ristorante: Ristorante, polizia: Polizia, segnali: Segnali stradali, casa: Casa}
+arredi:
+  panchina:
+    nome: Panchina d'attesa
+    categoria: aeroporto
+    alto: 16
+    solidi: []
+    sedute:
+    - [-1, 7]
+    - [0, 7]
+    - [1, 7]
+    luce: false
+  checkin:
+    nome: Banco check-in
+    categoria: aeroporto
+    alto: 32
+    solidi:
+    - [-1, 0, 0]
+    - [0, 0, 0]
+    - [1, 0, 0]
+    sedute: []
+    luce: false
+  tabellone:
+    nome: Tabellone voli
+    categoria: aeroporto
+    alto: 46
+    solidi: []
+    sedute: []
+    luce: false
+  carrello:
+    nome: Carrello bagagli
+    categoria: aeroporto
+    alto: 18
+    solidi: []
+    sedute: []
+    luce: false
+  valigia:
+    nome: Valigia
+    categoria: aeroporto
+    alto: 15
+    solidi: []
+    sedute: []
+    luce: false
+  transenna:
+    nome: Colonnina con nastro
+    categoria: aeroporto
+    alto: 17
+    solidi: []
+    sedute: []
+    luce: false
+  nastro:
+    nome: Nastro bagagli
+    categoria: aeroporto
+    alto: 16
+    solidi:
+    - [-1, 0, 0]
+    - [0, 0, 0]
+    - [1, 0, 0]
+    sedute: []
+    luce: false
+  snack:
+    nome: Distributore snack
+    categoria: aeroporto
+    alto: 32
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+  tavolo:
+    nome: Tavolo con tovaglia
+    categoria: ristorante
+    alto: 17
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+  sedia:
+    nome: Sedia
+    categoria: ristorante
+    alto: 17
+    solidi: []
+    sedute:
+    - [0, 8]
+    luce: false
+  bancone:
+    nome: Bancone bar
+    categoria: ristorante
+    alto: 17
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+  frigo_bibite:
+    nome: Frigo bibite
+    categoria: ristorante
+    alto: 32
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+  forno:
+    nome: Forno per pizza
+    categoria: ristorante
+    alto: 30
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+  cucina:
+    nome: Cucina con fornelli
+    categoria: ristorante
+    alto: 18
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+  divanetto:
+    nome: Divanetto ristorante
+    categoria: ristorante
+    alto: 20
+    solidi: []
+    sedute:
+    - [0, 8]
+    luce: false
+  menu_esterno:
+    nome: Lavagna del menu
+    categoria: ristorante
+    alto: 22
+    solidi: []
+    sedute: []
+    luce: false
+  scrivania:
+    nome: Scrivania con computer
+    categoria: polizia
+    alto: 25
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+  sedia_ufficio:
+    nome: Sedia da ufficio
+    categoria: polizia
+    alto: 20
+    solidi: []
+    sedute:
+    - [0, 8]
+    luce: false
+  armadietto:
+    nome: Armadietti
+    categoria: polizia
+    alto: 30
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+  sbarre:
+    nome: Sbarre della cella
+    categoria: polizia
+    alto: 48
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    - [0, 2, 0]
+    sedute: []
+    luce: false
+  brandina:
+    nome: Brandina della cella
+    categoria: polizia
+    alto: 11
+    solidi: []
+    sedute:
+    - [0, 7]
+    luce: false
+  transenna_polizia:
+    nome: Transenna
+    categoria: polizia
+    alto: 16
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+  cono:
+    nome: Cono stradale
+    categoria: polizia
+    alto: 13
+    solidi: []
+    sedute: []
+    luce: false
+  ricercati:
+    nome: Bacheca ricercati
+    categoria: polizia
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+  banco_polizia:
+    nome: Banco accettazione
+    categoria: polizia
+    alto: 22
+    solidi:
+    - [-1, 0, 0]
+    - [0, 0, 0]
+    - [1, 0, 0]
+    sedute: []
+    luce: false
+  stop:
+    nome: STOP
+    categoria: segnali
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+  divieto_accesso:
+    nome: Senso vietato
+    categoria: segnali
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+  divieto_sosta:
+    nome: Divieto di sosta
+    categoria: segnali
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+  limite_50:
+    nome: Limite 50
+    categoria: segnali
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+  precedenza:
+    nome: Dare precedenza
+    categoria: segnali
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+  parcheggio:
+    nome: Parcheggio
+    categoria: segnali
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+  pedonale:
+    nome: Attraversamento pedonale
+    categoria: segnali
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+  semaforo:
+    nome: Semaforo
+    categoria: segnali
+    alto: 48
+    solidi: []
+    sedute: []
+    luce: false
+  direzione:
+    nome: Indicazione aeroporto
+    categoria: segnali
+    alto: 36
+    solidi: []
+    sedute: []
+    luce: false
+  lavori_corso:
+    nome: Lavori in corso
+    categoria: segnali
+    alto: 24
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+  divano:
+    nome: Divano
+    categoria: casa
+    alto: 17
+    solidi: []
+    sedute:
+    - [0, 8]
+    - [1, 8]
+    luce: false
+  poltrona:
+    nome: Poltrona
+    categoria: casa
+    alto: 17
+    solidi: []
+    sedute:
+    - [0, 8]
+    luce: false
+  tv:
+    nome: Televisore con mobile
+    categoria: casa
+    alto: 28
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+  letto:
+    nome: Letto matrimoniale
+    categoria: casa
+    alto: 14
+    solidi:
+    - [0, 0, 0]
+    - [1, 0, 0]
+    - [0, 0, -1]
+    - [1, 0, -1]
+    sedute: []
+    luce: false
+  tavolino:
+    nome: Tavolino da salotto
+    categoria: casa
+    alto: 9
+    solidi: []
+    sedute: []
+    luce: false
+  libreria:
+    nome: Libreria
+    categoria: casa
+    alto: 32
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+  armadio:
+    nome: Armadio
+    categoria: casa
+    alto: 32
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+  frigo:
+    nome: Frigorifero
+    categoria: casa
+    alto: 30
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+  lampada:
+    nome: Lampada da terra
+    categoria: casa
+    alto: 28
+    solidi: []
+    sedute: []
+    luce: true
+  lavandino:
+    nome: Lavandino con specchio
+    categoria: casa
+    alto: 31
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+  wc:
+    nome: WC
+    categoria: casa
+    alto: 17
+    solidi: []
+    sedute:
+    - [0, 8]
+    luce: false
+  pianta:
+    nome: Pianta in vaso
+    categoria: casa
+    alto: 24
+    solidi: []
+    sedute: []
+    luce: false
+  tappeto:
+    nome: Tappeto
+    categoria: casa
+    alto: 2
+    solidi: []
+    sedute: []
+    luce: false

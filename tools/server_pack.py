@@ -60,6 +60,7 @@ MENU["scambio"] = dict(righe=6, mie=[r * 9 + c for r in range(4) for c in range(
                        conferma_a=[45, 46, 47, 48], annulla=[49], conferma_b=[50, 51, 52, 53])
 MENU["rapina"] = dict(righe=6, bottino=list(range(36)), presi=[39, 40, 41], fine=[47, 48, 49, 50, 51])
 MENU["scheda"] = dict(righe=6, persona=[4], identita=[19], passaporto=[22], visto=[25], chiudi=[48, 49, 50])
+MENU["arredi"] = dict(righe=6, schede=[2, 3, 4, 5, 6], elenco=list(range(18, 45)), chiudi=[49])
 for i, k in enumerate(MENU):
     MENU[k]["carattere"] = 0xE000 + i * 4
 
@@ -156,7 +157,13 @@ def sfondo(nome):
     d = ImageDraw.Draw(img)
     finestra(d, 176, H)
 
-    if nome in ("giocatori", "listino", "catalogo"):
+    if nome == "arredi":
+        for s in m["schede"]:
+            x, y = angolo(s)
+            rilievo(d, x, y, 18, 18)
+        for s in m["elenco"]:
+            casella(d, s)
+    elif nome in ("giocatori", "listino", "catalogo"):
         for s in m["elenco"]:
             casella(d, s, 34)
     elif nome == "conferma":
@@ -758,6 +765,8 @@ def genera():
     tutorial_pack.genera()
     import barre
     barre.genera()
+    import arredi_pack
+    arredi_pack.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)
