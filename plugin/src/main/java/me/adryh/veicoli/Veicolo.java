@@ -68,6 +68,8 @@ public final class Veicolo {
     long immatricolato;
     /** true = e' nel mondo; false = e' in garage. */
     boolean fuori;
+    /** true = auto in mostra al concessionario: non si usa, non si salva col resto. */
+    boolean esposto;
     private int eta;
 
     Veicolo(VeicoliPlugin plugin, UUID id, Tipo tipo, UUID proprietario, String mondo,
@@ -89,6 +91,9 @@ public final class Veicolo {
     // ------------------------------------------------------------------ libretto (usato dagli altri plugin)
 
     public UUID id() { return id; }
+    public boolean esposto() { return esposto; }
+    /** Sterzata non voluta, per chi guida senza saper guidare. */
+    public void sbanda(double gradi) { fisica.yaw += gradi; }
     public Tipo tipo() { return tipo; }
     public UUID proprietario() { return proprietario; }
     public String targa() { return targa; }

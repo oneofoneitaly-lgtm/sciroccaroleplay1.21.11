@@ -70,6 +70,10 @@ public final class MotorizzazionePlugin extends JavaPlugin implements Listener {
         if (punti != null) punti.spegni();
     }
 
+    boolean abusivo(Player p, Veicolo v) {
+        return scuola.abusivo(p, v);
+    }
+
     void salva() {
         try {
             dati.save(file);

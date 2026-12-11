@@ -153,6 +153,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         YamlConfiguration y = new YamlConfiguration();
         for (String k : persi.getKeys(false)) y.set(k, persi.get(k));
         for (Veicolo v : veicoli.values()) {
+            if (v.esposto) continue;
             String k = v.id + ".";
             y.set(k + "tipo", v.tipo.id());
             y.set(k + "proprietario", v.proprietario.toString());
@@ -212,7 +213,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         Veicolo vicino = null;
         double best = raggio * raggio;
         for (Veicolo v : veicoli.values()) {
-            if (!v.fuori || !v.mondo.equals(p.getWorld().getName())) continue;
+            if (v.esposto || !v.fuori || !v.mondo.equals(p.getWorld().getName())) continue;
             double dx = v.x - p.getLocation().getX(), dz = v.z - p.getLocation().getZ();
             if (dx * dx + dz * dz < best) {
                 best = dx * dx + dz * dz;
@@ -233,6 +234,20 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (e == null) return null;
         String s = e.getPersistentDataContainer().get(chiaveVeicolo, PersistentDataType.STRING);
         return s == null ? null : veicoli.get(UUID.fromString(s));
+    }
+
+    /** Un modello in mostra, fermo per sempre: lo toglie chi lo mette (elimina). */
+    public Veicolo esponi(String tipo, Location l) {
+        Tipo t = tipi.get(tipo);
+        if (t == null || l.getWorld() == null) return null;
+        Veicolo v = new Veicolo(this, UUID.randomUUID(), t, new UUID(0, 0), l.getWorld().getName(),
+                l.getX(), l.getY(), l.getZ(), l.getYaw());
+        v.esposto = true;
+        v.fuori = true;
+        v.targa = "ESPOSTA";
+        veicoli.put(v.id, v);
+        if (v.chunkCaricato()) v.spawn();
+        return v;
     }
 
     /** Crea il libretto di un nuovo mezzo: resta in garage finche' non lo si piazza. */
@@ -368,6 +383,10 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         e.setCancelled(true);
         Player p = e.getPlayer();
         if (p.getVehicle() != null) return;
+        if (v.esposto) {
+            getServer().getPluginManager().callEvent(new EsposizioneClickEvent(p, v));
+            return;
+        }
         VeicoloClickEvent evento = new VeicoloClickEvent(p, v);
         getServer().getPluginManager().callEvent(evento);
         if (evento.isCancelled()) return;

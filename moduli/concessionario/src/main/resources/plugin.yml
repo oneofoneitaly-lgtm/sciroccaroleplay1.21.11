@@ -6,3 +6,4 @@ author: "@Adryh01"
 depend: [SciroccaBase, Veicoli]
 commands:
   vendi: { description: Vendi un veicolo }
+  esponi: { description: "/esponi <modello>|togli (staff)" }

@@ -16,8 +16,10 @@ multe:
   - "Veicolo non in regola:866"
   - "Porto d'arma abusivo:1500"
   - "Mancato scontrino:500"
+  - "Guida senza patente:2000"
 
-# libero: true = ci si puo' assumere da soli da /lavoro. L'ultimo grado e' il capo e puo' assumere.
+# libero: true = ci si puo' assumere da soli da /lavoro; false = concorso (vedi concorsi: in fondo).
+# automatico: true = lo fa un NPC, nessun giocatore. L'ultimo grado e' il capo e puo' assumere.
 lavori:
   cittadino:
     nome: "Cittadino"
@@ -90,6 +92,7 @@ lavori:
     descrizione: "SIM, offerte e telefoni"
     stipendio: 230
     libero: false
+    automatico: true
     gradi: ["Addetto", "Responsabile"]
   trattoria:
     nome: "Trattoria"
@@ -113,31 +116,35 @@ lavori:
     nome: "Benzinaio"
     descrizione: "Bar e servizi del distributore"
     stipendio: 180
-    libero: true
+    libero: false
+    automatico: true
     gradi: ["Addetto", "Gestore"]
   leroymerlin:
     nome: "Leroy Merlin"
     descrizione: "Mercato di materiali e fai da te"
     stipendio: 220
-    libero: true
+    libero: false
+    automatico: true
     gradi: ["Magazziniere", "Commesso", "Capo reparto", "Direttore"]
   cracco:
     nome: "Ristorante Da Cracco"
     descrizione: "Alta cucina"
     stipendio: 240
     libero: false
+    automatico: true
     gradi: ["Cameriere", "Cuoco", "Sous chef", "Direttore"]
   bar:
     nome: "Bar"
     descrizione: "Colazioni e aperitivi"
     stipendio: 190
-    libero: true
+    libero: false
     gradi: ["Barista", "Responsabile", "Direttore"]
   farmacia:
     nome: "Farmacia"
     descrizione: "Medicine e consigli"
     stipendio: 260
     libero: false
+    automatico: true
     gradi: ["Commesso", "Farmacista", "Direttore"]
   giudice:
     nome: "Tribunale"
@@ -161,7 +168,7 @@ lavori:
     nome: "Impresa edile"
     descrizione: "Costruisce e ristruttura"
     stipendio: 230
-    libero: true
+    libero: false
     gradi: ["Manovale", "Muratore", "Capocantiere", "Direttore"]
   immobiliare:
     nome: "Agenzia immobiliare"
@@ -179,7 +186,7 @@ lavori:
     nome: "Vigili del Fuoco"
     descrizione: "Spegne gli incendi"
     stipendio: 320
-    libero: true
+    libero: false
     gradi: ["Allievo", "Vigile", "Caposquadra", "Comandante"]
   pescatore:
     nome: "Pescatore"
@@ -191,7 +198,7 @@ lavori:
     nome: "Corriere"
     descrizione: "Consegna pacchi in citta'"
     stipendio: 150
-    libero: true
+    libero: false
     gradi: ["Fattorino", "Corriere", "Responsabile"]
   netturbino:
     nome: "Netturbino"
@@ -199,3 +206,106 @@ lavori:
     stipendio: 160
     libero: true
     gradi: ["Operatore", "Netturbino", "Capo squadra"]
+
+# annunci dei concorsi: tipo cv o colloquio; "quando" si cambia anche con /concorso orario
+concorsi:
+  polizia:
+    tipo: colloquio
+    quando: "lunedi' alle 18:00"
+    requisiti: "fedina pulita e patente"
+    testo: "La Polizia di Stato cerca nuovi agenti. Serve sangue freddo e rispetto delle regole."
+  carabinieri:
+    tipo: colloquio
+    quando: "lunedi' alle 19:00"
+    requisiti: "fedina pulita e patente"
+    testo: "L'Arma dei Carabinieri apre l'arruolamento. Disciplina, presenza e voglia di proteggere la citta'."
+  finanza:
+    tipo: cv
+    quando: "martedi' alle 18:00"
+    requisiti: "fedina pulita"
+    testo: "La Guardia di Finanza cerca finanzieri precisi per controlli su negozi e conti."
+  militare:
+    tipo: colloquio
+    quando: "martedi' alle 19:00"
+    requisiti: "fedina pulita"
+    testo: "L'Esercito Italiano arruola soldati per il presidio del territorio."
+  ambulanza:
+    tipo: colloquio
+    quando: "mercoledi' alle 18:00"
+    requisiti: "patente"
+    testo: "L'Ospedale di Scirocca cerca soccorritori. Calma e disponibilita' nelle emergenze."
+  pompiere:
+    tipo: colloquio
+    quando: "mercoledi' alle 19:00"
+    requisiti: "patente"
+    testo: "I Vigili del Fuoco cercano allievi pronti a intervenire sugli incendi."
+  segretario:
+    tipo: cv
+    quando: "giovedi' alle 17:00"
+    requisiti: "scrivere in modo corretto"
+    testo: "Il Comune assume un impiegato per documenti e passaggi di proprieta'."
+  giudice:
+    tipo: cv
+    quando: "giovedi' alle 18:00"
+    requisiti: "fedina pulita e conoscenza delle leggi"
+    testo: "Il Tribunale cerca un giudice di pace imparziale."
+  avvocato:
+    tipo: cv
+    quando: "giovedi' alle 19:00"
+    requisiti: "conoscenza delle leggi"
+    testo: "Lo Studio legale cerca un praticante per difese e contratti."
+  banca:
+    tipo: cv
+    quando: "venerdi' alle 17:00"
+    requisiti: "fedina pulita"
+    testo: "La Banca cerca un cassiere per conti, carte e PIN."
+  immobiliare:
+    tipo: cv
+    quando: "venerdi' alle 18:00"
+    requisiti: "bella parlantina"
+    testo: "L'Agenzia immobiliare cerca un agente per vendere e affittare case."
+  concessionario:
+    tipo: colloquio
+    quando: "venerdi' alle 19:00"
+    requisiti: "patente"
+    testo: "Il Concessionario cerca un commesso: accogli i clienti in salone e vendi le auto."
+  meccanico:
+    tipo: colloquio
+    quando: "sabato alle 16:00"
+    requisiti: "patente"
+    testo: "L'Officina cerca un apprendista meccanico per diagnosi, riparazioni e vernice."
+  edilizia:
+    tipo: colloquio
+    quando: "sabato alle 17:00"
+    requisiti: "voglia di faticare"
+    testo: "L'Impresa edile cerca manovali per costruire e ristrutturare."
+  corriere:
+    tipo: cv
+    quando: "sabato alle 18:00"
+    requisiti: "patente"
+    testo: "Il deposito pacchi cerca fattorini puntuali."
+  ristorante:
+    tipo: colloquio
+    quando: "domenica alle 16:00"
+    requisiti: "gentilezza con i clienti"
+    testo: "Il Ristorante cerca camerieri per la sala."
+  trattoria:
+    tipo: colloquio
+    quando: "domenica alle 17:00"
+    requisiti: "gentilezza con i clienti"
+    testo: "La Trattoria cerca un cameriere che si senta di famiglia."
+  bar:
+    tipo: colloquio
+    quando: "domenica alle 18:00"
+    requisiti: "gentilezza con i clienti"
+    testo: "Il Bar cerca un barista per colazioni e aperitivi."
+  giornalista:
+    tipo: cv
+    quando: "domenica alle 19:00"
+    requisiti: "saper scrivere"
+    testo: "La Redazione cerca un cronista curioso."
+  discoteca:
+    tipo: colloquio
+    quando: "sabato alle 21:00"
+    requisiti: "maggiorenni nel gioco"
+    testo: "La Discoteca cerca buttafuori e barman per le serate."

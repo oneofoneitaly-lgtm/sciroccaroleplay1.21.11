@@ -116,10 +116,24 @@ final class Strada {
         }
     }
 
+    /** L'autovelox avvisa le forze in servizio: possono fermarlo e sequestrare il mezzo. */
+    private void allarme(Veicolo v, Location l) {
+        for (Player a : plugin.getServer().getOnlinePlayers()) {
+            if (java.util.List.of("polizia", "carabinieri", "finanza").stream().noneMatch(f -> plugin.base.fa(a, f))) continue;
+            a.sendMessage(Testo.msg("autovelox: guida senza patente, targa " + v.targa() + " (" + v.tipo().nome()
+                    + "), x " + l.getBlockX() + " z " + l.getBlockZ(), Testo.ROSSO));
+        }
+    }
+
     private void multa(Player p, Veicolo v, double kmh, int limite, Location l) {
         boolean regola = v.servizio().equals("noleggio") || inRegola(v);
         double importo = 100 + Math.round(kmh - limite) * 2;
         if (!regola) importo += plugin.getConfig().getDouble("multa-senza-polizza", 300);
+        boolean abusivo = plugin.abusivo(p, v);
+        if (abusivo) {
+            importo += plugin.getConfig().getDouble("multa-senza-patente", 500);
+            allarme(v, l);
+        }
         double preso = Math.min(importo, Math.max(0, plugin.base.banca().saldo(p.getUniqueId())));
         if (preso > 0) plugin.base.banca().preleva(p.getUniqueId(), preso);
         l.getWorld().spawnParticle(Particle.FLASH, l.clone().add(0, 1.4, 0), 1, org.bukkit.Color.WHITE);
@@ -127,8 +141,8 @@ final class Strada {
         Riquadri.mostra(p, Riquadri.Posto.CENTRO, 5000,
                 Riquadri.riga(Riquadri.Icona.AUTOVELOX, "MULTA " + Math.round(importo) + " €", Riquadri.Tinta.ROSSO),
                 Riquadri.riga(Riquadri.Icona.AUTOVELOX, Math.round(kmh) + " KM/H SU " + limite, Riquadri.Tinta.BIANCO),
-                Riquadri.riga(Riquadri.Icona.AUTOVELOX, regola ? "IN REGOLA" : "SENZA POLIZZA O BOLLO",
-                        regola ? Riquadri.Tinta.VERDE : Riquadri.Tinta.ARANCIO));
+                Riquadri.riga(Riquadri.Icona.AUTOVELOX, abusivo ? "SENZA PATENTE" : regola ? "IN REGOLA" : "SENZA POLIZZA O BOLLO",
+                        regola && !abusivo ? Riquadri.Tinta.VERDE : Riquadri.Tinta.ARANCIO));
         p.sendMessage(Testo.msg("multa autovelox " + v.targa() + ": " + Testo.euro(importo), Testo.ROSSO));
     }
 }

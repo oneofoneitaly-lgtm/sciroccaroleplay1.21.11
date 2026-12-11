@@ -40,6 +40,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
 
     private BasePlugin base;
     private Aziende aziende;
+    private Concorsi concorsi;
     private File archivio;
     private final Map<UUID, Impiego> impieghi = new LinkedHashMap<>();
     private final Set<UUID> servizio = new HashSet<>();
@@ -48,6 +49,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
     public void onEnable() {
         saveDefaultConfig();
         aggiungiLavoriNuovi();
+        passaAiConcorsi();
         // il 118 ora si chiama Ospedale anche nei config gia' creati
         if ("Soccorso 118".equals(getConfig().getString("lavori.ambulanza.nome"))) {
             getConfig().set("lavori.ambulanza.nome", "Ospedale");
@@ -60,6 +62,10 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
             impieghi.put(UUID.fromString(k), new Impiego(y.getString(k + ".lavoro"), y.getInt(k + ".grado")));
         }
         aziende = new Aziende(this, base);
+        concorsi = new Concorsi(this, base);
+        getServer().getPluginManager().registerEvents(concorsi, this);
+        // i lavori diventati automatici non li fa piu' nessuno
+        if (impieghi.values().removeIf(i -> automatico(i.lavoro()))) salva();
         base.fatture().imprese(aziende);
         getServer().getServicesManager().register(Occupazioni.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
@@ -95,6 +101,25 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
             cambiato = true;
         }
         if (cambiato) saveConfig();
+    }
+
+    boolean automatico(String lavoro) {
+        return getConfig().getBoolean("lavori." + lavoro + ".automatico");
+    }
+
+    /** Una volta sola, sui config gia' creati: passa al sistema dei concorsi. */
+    private void passaAiConcorsi() {
+        if (getConfig().getDefaults() == null || getConfig().contains("versione-concorsi", true)) return;
+        ConfigurationSection tutti = getConfig().getDefaults().getConfigurationSection("lavori");
+        for (String id : tutti.getKeys(false)) {
+            getConfig().set("lavori." + id + ".libero", tutti.getBoolean(id + ".libero"));
+            if (tutti.getBoolean(id + ".automatico")) getConfig().set("lavori." + id + ".automatico", true);
+        }
+        List<String> multe = new ArrayList<>(getConfig().getStringList("multe"));
+        if (multe.stream().noneMatch(m -> m.startsWith("Guida senza patente"))) multe.add("Guida senza patente:2000");
+        getConfig().set("multe", multe);
+        getConfig().set("versione-concorsi", 1);
+        saveConfig();
     }
 
     private List<Listino.Voce> multe() {
@@ -193,16 +218,20 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         int i = 0;
         for (String id : lavori.getKeys(false)) {
             if (i >= posti.size()) break;
+            if (automatico(id)) continue;
             boolean attuale = id.equals(mio.lavoro()), libero = lavori.getBoolean(id + ".libero");
             List<Component> righe = new ArrayList<>();
             righe.add(Testo.t(lavori.getString(id + ".descrizione", ""), Testo.GRIGIO));
             righe.add(Testo.t("stipendio: ", Testo.GRIGIO).append(Testo.n(Testo.euro(stipendio(id, 0)), Testo.ORO)));
             if (attuale) righe.add(Testo.t("il tuo lavoro: " + gradi(id).get(Math.min(mio.grado(), gradi(id).size() - 1)), Testo.VERDE));
-            else righe.add(Testo.t(libero ? "clicca per farti assumere" : "si entra solo su assunzione", libero ? Testo.VERDE : Testo.ROSSO));
+            else righe.add(Testo.t(libero ? "clicca per farti assumere" : concorsi.ha(id) ? "a concorso: clicca per l'annuncio" : "si entra per nomina o elezione", libero ? Testo.VERDE : Testo.ROSSO));
             m.metti(posti.get(i++), Oggetti.icona("lavoro_" + id, Testo.t(nome(id), attuale ? Testo.VERDE : NamedTextColor.WHITE), righe),
                     libero && !attuale ? c -> {
                         assumi(p.getUniqueId(), p, id, 0);
                         menu(p);
+                    } : concorsi.ha(id) ? c -> {
+                        p.closeInventory();
+                        concorsi.annuncio(p, id);
                     } : null);
         }
         boolean in = inServizio(p.getUniqueId());
@@ -220,6 +249,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
 
     void assumi(UUID chi, Player online, String lavoro, int grado) {
         servizio.remove(chi);
+        if (automatico(lavoro)) return;
         if (lavoro.equals("cittadino")) impieghi.remove(chi);
         else impieghi.put(chi, new Impiego(lavoro, Math.max(0, Math.min(grado, gradi(lavoro).size() - 1))));
         salva();
@@ -230,7 +260,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
     }
 
     /** Admin e Presidente assumono ovunque; il capo (grado piu' alto) nel suo lavoro. */
-    private boolean puoAssumere(Player p, String lavoro) {
+    boolean puoAssumere(Player p, String lavoro) {
         if (p.hasPermission("scirocca.admin")) return true;
         Impiego i = impieghi.getOrDefault(p.getUniqueId(), NESSUNO);
         if (!inServizio(p.getUniqueId())) return false;
@@ -251,6 +281,10 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
                 getServer().sendMessage(Testo.msg("annuncio del presidente: ", Testo.ORO).append(testo));
                 getServer().getOnlinePlayers().forEach(p -> p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1f));
             }
+            return true;
+        }
+        if (cmd.getName().equals("concorso")) {
+            if (s instanceof Player p) concorsi.comando(p, a);
             return true;
         }
         if (cmd.getName().equals("azienda")) {
@@ -277,6 +311,8 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         String lavoro = sub.equals("licenzia") ? lavoro(t.getUniqueId()) : a.length > 2 ? a[2].toLowerCase() : "";
         if (!getConfig().isConfigurationSection("lavori." + lavoro)) {
             s.sendMessage(Testo.msg("lavoro inesistente", Testo.ROSSO));
+        } else if (automatico(lavoro)) {
+            s.sendMessage(Testo.msg("e' un lavoro automatico: lo fa l'NPC", Testo.ROSSO));
         } else if (s instanceof Player p && !puoAssumere(p, lavoro)) {
             s.sendMessage(Testo.msg("non puoi assumere o licenziare per questo lavoro", Testo.ROSSO));
         } else {
@@ -290,6 +326,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
 
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] a) {
+        if (cmd.getName().equals("concorso")) return concorsi.tab(a);
         if (!cmd.getName().equals("lavoro")) return List.of();
         List<String> out = new ArrayList<>();
         if (a.length == 1) out.addAll(List.of("assegna", "licenzia"));

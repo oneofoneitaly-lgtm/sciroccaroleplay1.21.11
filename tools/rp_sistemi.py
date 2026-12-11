@@ -560,7 +560,26 @@ def patto():
     return m
 
 
+def bacheca():
+    m = Forma()
+    legno, scuro, sughero = (150, 106, 62), (104, 70, 40), (190, 148, 96)
+    for x in (2, 12.4):
+        m.b((x, 0, 7.2), (x + 1.6, 14, 8.8), scuro)
+    m.b((0.6, 5, 7.4), (15.4, 15, 8.6), sughero)
+    for y in (4.2, 14.6):
+        m.b((0.2, y, 7), (15.8, y + 1.2, 9), legno)
+    for x in (0.2, 14.8):
+        m.b((x, 4.2, 7), (x + 1, 15.8, 9), legno)
+    for x0, y0, x1, y1 in ((2, 7, 6.4, 13.4), (7.4, 8.4, 10.6, 13), (11.2, 6.4, 14, 11.6)):
+        m.b((x0, y0, 7.1), (x1, y1, 8.9), CARTA)
+        m.b(((x0 + x1) / 2 - .5, y1 - 1, 6.9), ((x0 + x1) / 2 + .5, y1, 9.1), ROSSO)
+        for k in (2.2, 3.4):
+            m.b((x0 + .6, y1 - k, 7), (x1 - .6, y1 - k + .5, 9), GRIGIO_S)
+    return m
+
+
 MODELLI = {
+    "bacheca": bacheca,
     "estintore": estintore, "lancia": lancia, "idrante": idrante,
     **{f"fiamma_{i}": (lambda i=i: fiamma(i)) for i in range(3)},
     "canna_pro": canna,

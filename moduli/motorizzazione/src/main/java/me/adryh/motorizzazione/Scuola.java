@@ -7,7 +7,6 @@ import me.adryh.base.Riquadri;
 import me.adryh.base.Testo;
 import me.adryh.veicoli.Tipo;
 import me.adryh.veicoli.Veicolo;
-import me.adryh.veicoli.VeicoloClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -187,6 +186,7 @@ final class Scuola implements Listener {
     }
 
     void giro() {
+        rischi();
         long ora = System.currentTimeMillis();
         for (Map.Entry<UUID, Esame> x : List.copyOf(esami.entrySet())) {
             Player p = plugin.getServer().getPlayer(x.getKey());
@@ -245,14 +245,48 @@ final class Scuola implements Listener {
                 si ? Testo.VERDE : Testo.ROSSO));
     }
 
-    /** Senza patente non si guida (solo se c'e' una scuola guida dove prenderla). */
-    @EventHandler(ignoreCancelled = true)
-    public void onSale(VeicoloClickEvent e) {
-        Player p = e.getPlayer();
-        if (!plugin.getConfig().getBoolean("patente.obbligatoria", true) || patente(p.getUniqueId())
-                || esami.containsKey(p.getUniqueId()) || !plugin.cePunto("istruttore") || e.veicolo().guidatore() != null) return;
-        e.soloPasseggero();
-        p.sendMessage(Testo.msg("non hai la patente: vai alla scuola guida", Testo.ROSSO));
+    private final Map<UUID, UUID> avvisati = new HashMap<>();
+    private final Map<UUID, Long> sbandata = new HashMap<>(), investiti = new HashMap<>();
+
+    /** Chi deve avere la patente per il mezzo che sta guidando e non ce l'ha. */
+    boolean abusivo(Player p, Veicolo v) {
+        return plugin.getConfig().getBoolean("patente.obbligatoria", true) && !patente(p.getUniqueId())
+                && !esami.containsKey(p.getUniqueId()) && plugin.cePunto("istruttore")
+                && !v.tipo().modo().equals("bici") && !"Noleggio Scirocca".equals(v.venditore());
+    }
+
+    /** Senza patente si guida lo stesso, ma l'auto sbanda e si possono travolgere le persone. */
+    private void rischi() {
+        long ora = System.currentTimeMillis();
+        var caso = java.util.concurrent.ThreadLocalRandom.current();
+        for (Player p : plugin.getServer().getOnlinePlayers()) {
+            Veicolo v = p.getVehicle() == null ? null : plugin.veicoli.daEntita(p.getVehicle());
+            if (v == null || !p.equals(v.guidatore()) || !abusivo(p, v)) continue;
+            Riquadri.mostra(p, Riquadri.Posto.ALTO_SINISTRA, 1200,
+                    Riquadri.riga(Riquadri.Icona.PATENTE, "SENZA PATENTE", Riquadri.Tinta.ROSSO),
+                    Riquadri.riga(Riquadri.Icona.PATENTE, "OCCHIO ALLE FORZE DELL'ORDINE", Riquadri.Tinta.GIALLO));
+            if (!v.id().equals(avvisati.put(p.getUniqueId(), v.id()))) {
+                p.sendMessage(Testo.msg("non hai la patente: rischi multa, sequestro e di fare male a qualcuno", Testo.ROSSO));
+            }
+            double kmh = v.kmh();
+            if (kmh > 30 && sbandata.getOrDefault(p.getUniqueId(), 0L) < ora) {
+                sbandata.put(p.getUniqueId(), ora + 3000 + caso.nextInt(3000));
+                v.sbanda((caso.nextBoolean() ? 1 : -1) * (5 + Math.min(10, kmh / 12)));
+                p.playSound(p.getLocation(), Sound.BLOCK_SAND_BREAK, 1f, 0.6f);
+            }
+            Location qui = v.posizioneMondo();
+            if (kmh <= 15 || qui == null) continue;
+            double raggio = v.tipo().larghezza() / 2 + 0.9;
+            for (Player altro : qui.getWorld().getNearbyPlayers(qui, raggio)) {
+                if (altro.equals(p) || altro.getVehicle() != null || investiti.getOrDefault(altro.getUniqueId(), 0L) > ora) continue;
+                investiti.put(altro.getUniqueId(), ora + 2000);
+                altro.damage(Math.min(14, kmh / 8), p);
+                altro.setVelocity(altro.getLocation().toVector().subtract(qui.toVector()).setY(0.001).normalize()
+                        .multiply(0.7).setY(0.4));
+                p.sendMessage(Testo.msg("hai investito " + altro.getName() + "!", Testo.ROSSO));
+                altro.sendMessage(Testo.msg("ti ha investito " + p.getName() + " (targa " + v.targa() + ")", Testo.ROSSO));
+            }
+        }
     }
 
     @EventHandler
