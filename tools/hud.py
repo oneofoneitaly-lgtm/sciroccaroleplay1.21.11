@@ -165,7 +165,7 @@ def shader():
     // Riquadro della prigione (253, 251, n): nella seconda boss bar, portato a destra a meta' schermo.
     if (ProjMat[2][3] == 0.0 && code.r == 253 && code.g == 251 && code.b < %d) {
         gl_Position.x += 1.0 - 6.0 * abs(ProjMat[0][0]);
-        gl_Position.y -= 1.0 - 76.0 * abs(ProjMat[1][1]);
+        gl_Position.y -= 1.0 - 63.0 * abs(ProjMat[1][1]);
         color.rgb = VEICOLI_TINTE[code.b];
     }
 

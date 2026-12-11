@@ -20,13 +20,15 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Riquadro "in prigione" a destra, a meta' schermo. E' il titolo di una boss bar invisibile, largo zero:
- * si disegna attorno al centro e lo shader del resource pack lo sposta a destra.
+ * Riquadri "in prigione" a destra, a meta' schermo, uguali a quelli della HUD del server.
+ * Sono il titolo di una boss bar invisibile, largo zero: lo shader del resource pack li sposta a destra.
  */
 final class Riquadro {
-    private static final int LARGO = 132;
     // tinte dello shader (colore 253,251,n)
-    private static final int BIANCO = 0, ROSSO = 3, GIALLO = 5, AZZURRO = 6, SPENTO = 7;
+    private static final int BIANCO = 0, GRIGIO = 1, ROSSO = 3, GIALLO = 5, AZZURRO = 6, SPENTO = 7;
+    private static final int TESTO_MASSIMO = 130;
+
+    private record Scritta(String testo, int tinta) {}
 
     private final Map<Character, Integer> larghezze = new HashMap<>();
     private final Map<UUID, BossBar> barre = new HashMap<>();
@@ -58,60 +60,76 @@ final class Riquadro {
     private Component disegna(String tempo, double parte, String motivo, String agente) {
         TextComponent.Builder out = Component.text().shadowColor(ShadowColor.none());
         Penna penna = new Penna(out);
-        int sinistra = -LARGO;
-        penna.vai(sinistra, "sfondo");
-        penna.glifo('', LARGO + 1, "sfondo", BIANCO);
-
-        int lungo = 0;
-        for (char c : tempo.toCharArray()) lungo += 2 * larghezze.getOrDefault(c, 6) - 1;
-        penna.vai(sinistra + (LARGO - lungo) / 2, "tempo");
-        for (char c : tempo.toCharArray()) penna.glifo(c, 2 * larghezze.getOrDefault(c, 6) - 1, "tempo", GIALLO);
-
-        int pieni = (int) Math.round(Math.max(0, Math.min(1, parte)) * 23);
-        for (int i = 0; i < 23; i++) {
-            penna.vai(sinistra + 9 + i * 5, "barra");
-            penna.glifo('', 5, "barra", i < pieni ? ROSSO : SPENTO);
-        }
-        riga(penna, sinistra + 8, "motivo", motivo, BIANCO);
-        riga(penna, sinistra + 8, "agente", agente, AZZURRO);
-        penna.vai(0, "agente");              // larghezza totale zero: il centro resta al centro
+        int tacche = (int) Math.ceil(Math.max(0, Math.min(1, parte)) * 10);
+        riquadro(penna, 0, 0, new Scritta("IN PRIGIONE", ROSSO));
+        riquadro(penna, 1, 1, new Scritta("=".repeat(tacche), tacche <= 2 ? GIALLO : ROSSO),
+                new Scritta("=".repeat(10 - tacche), SPENTO), new Scritta(" " + tempo, BIANCO));
+        riquadro(penna, 2, 2, new Scritta("MOTIVO ", GRIGIO), new Scritta(scrivibile(motivo), BIANCO));
+        riquadro(penna, 3, 3, new Scritta("AGENTE ", GRIGIO), new Scritta(scrivibile(agente), AZZURRO));
+        penna.vai(0, 3);                     // larghezza totale zero: il centro resta al centro
         penna.scrivi();
         return out.build();
     }
 
-    private void riga(Penna penna, int x, String font, String testo, int tinta) {
-        penna.vai(x, font);
-        String piano = Normalizer.normalize(testo.toUpperCase(Locale.ITALIAN), Normalizer.Form.NFD);
-        int usati = 0;
-        for (char c : piano.toCharArray()) {
-            Integer w = larghezze.get(c);
-            if (w == null) continue;
-            if (usati + w > LARGO - 16) break;       // quello che non ci sta si taglia
-            usati += w;
-            penna.glifo(c, w, font, tinta);
+    /** bordo, icona, spazio, testo, bordo: allineato col bordo destro. */
+    private void riquadro(Penna penna, int riga, int icona, Scritta... scritte) {
+        int testo = -1;
+        for (Scritta s : scritte) testo += lunghezza(s.testo());
+        int lungo = 22 + testo, x = -lungo;
+        penna.vai(x, riga);
+        penna.sfondo('\uE100', 3, riga);
+        for (int resto = lungo - 6, k = 7; k >= 0; k--) {
+            while (resto >= 1 << k) {
+                penna.sfondo((char) (0xE110 + k), 1 << k, riga);
+                resto -= 1 << k;
+            }
         }
+        penna.sfondo('\uE101', 3, riga);
+        penna.vai(x + 3, riga);
+        penna.sfondo((char) (0xE120 + icona), 11, riga);
+        penna.vai(x + 18, riga);
+        for (Scritta s : scritte) {
+            for (char c : s.testo().toCharArray()) penna.metti(c, larghezze.getOrDefault(c, 0), riga, s.tinta());
+        }
+    }
+
+    private int lunghezza(String t) {
+        int n = 0;
+        for (char c : t.toCharArray()) n += larghezze.getOrDefault(c, 0);
+        return n;
+    }
+
+    /** Solo i caratteri che il font ha; quello che non ci sta si taglia. */
+    private String scrivibile(String t) {
+        String piano = Normalizer.normalize(t.toUpperCase(Locale.ITALIAN), Normalizer.Form.NFD);
+        StringBuilder out = new StringBuilder();
+        for (char c : piano.toCharArray()) {
+            if (c == '=' || !larghezze.containsKey(c)) continue;
+            if (lunghezza(out.toString()) + larghezze.get(c) > TESTO_MASSIMO) break;
+            out.append(c);
+        }
+        return out.toString();
     }
 
     /** Scrive glifi spostando il cursore con gli spazi del font. */
     private static final class Penna {
         private final TextComponent.Builder out;
         private final StringBuilder buffer = new StringBuilder();
-        private String font = "sfondo";
-        private int tinta = BIANCO, cursore;
+        private int riga, tinta = BIANCO, cursore;
 
         private Penna(TextComponent.Builder out) {
             this.out = out;
         }
 
-        private void stile(String f, int t) {
-            if (f.equals(font) && t == tinta) return;
+        private void stile(int r, int t) {
+            if (r == riga && t == tinta) return;
             scrivi();
-            font = f;
+            riga = r;
             tinta = t;
         }
 
-        void vai(int x, String f) {
-            stile(f, tinta);
+        void vai(int x, int r) {
+            stile(r, tinta);
             int d = x - cursore, base = d < 0 ? 0xF810 : 0xF800;
             for (int resto = Math.abs(d), k = 7; k >= 0; k--) {
                 while (resto >= 1 << k) {
@@ -122,16 +140,22 @@ final class Riquadro {
             cursore = x;
         }
 
-        void glifo(char c, int avanza, String f, int t) {
-            stile(f, t);
+        void metti(char c, int avanza, int r, int t) {
+            stile(r, t);
             buffer.append(c);
             cursore += avanza;
+        }
+
+        /** Un pezzo di riquadro: il gioco avanza di 1 pixel in piu', che si recupera. */
+        void sfondo(char c, int largo, int r) {
+            metti(c, largo, r, BIANCO);
+            buffer.append((char) 0xF810);
         }
 
         void scrivi() {
             if (buffer.length() == 0) return;
             out.append(Component.text(buffer.toString(), TextColor.color(253, 251, tinta))
-                    .font(Key.key("rp", "prigione_" + font)));
+                    .font(Key.key("rp", "prigione_" + riga)));
             buffer.setLength(0);
         }
     }
