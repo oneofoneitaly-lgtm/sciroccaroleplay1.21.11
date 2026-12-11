@@ -17,6 +17,7 @@ final class Dialoghi {
         int pagina;
         int scelta;                 // 0 si, 1 no
         long mostrata;
+        int lettere;                // quante sono gia' comparse
         Consumer<Boolean> fine;     // true = finito (o SI), false = NO
     }
 
@@ -25,6 +26,21 @@ final class Dialoghi {
 
     Dialoghi(TutorialPlugin plugin) {
         this.plugin = plugin;
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::batti, 1L, 1L);
+    }
+
+    /** Il testo si scrive da solo, due lettere per tick, con il ticchettio. */
+    private void batti() {
+        for (var voce : aperte.entrySet()) {
+            Sessione s = voce.getValue();
+            Testi.Pagina pag = s.pagine.get(s.pagina);
+            Player p = plugin.getServer().getPlayer(voce.getKey());
+            if (p == null || s.lettere >= pag.lettere()) continue;
+            s.lettere = Math.min(pag.lettere(), s.lettere + 2);
+            p.playSound(p.getLocation(), Sound.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.22f,
+                    1.6f + (float) Math.random() * 0.4f);
+            mostra(p, s);
+        }
     }
 
     boolean parla(Player p) {
@@ -50,7 +66,7 @@ final class Dialoghi {
 
     private void mostra(Player p, Sessione s) {
         Testi.Pagina pag = s.pagine.get(s.pagina);
-        p.sendActionBar(Testi.dialogo(pag.testo().get(pag.scelta() ? s.scelta : 0)));
+        p.sendActionBar(plugin.testi().dialogo(pag, s.lettere, s.scelta));
     }
 
     /** Il testo sopra la hotbar svanisce da solo: si rimanda di continuo. */
@@ -62,6 +78,7 @@ final class Dialoghi {
     void rotella(Player p) {
         Sessione s = aperte.get(p.getUniqueId());
         if (s == null || !s.pagine.get(s.pagina).scelta()) return;
+        s.lettere = s.pagine.get(s.pagina).lettere();
         s.scelta = 1 - s.scelta;
         p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.5f, 1.4f);
         mostra(p, s);
@@ -72,10 +89,17 @@ final class Dialoghi {
         // il clic destro che apre il dialogo muove anche il braccio: si ignora
         if (s == null || System.currentTimeMillis() - s.mostrata < 450) return;
         s.mostrata = System.currentTimeMillis();
-        boolean scelta = s.pagine.get(s.pagina).scelta();
+        Testi.Pagina pag = s.pagine.get(s.pagina);
+        if (s.lettere < pag.lettere()) {            // primo clic: tutto il testo subito
+            s.lettere = pag.lettere();
+            mostra(p, s);
+            return;
+        }
+        boolean scelta = pag.scelta();
         p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 1.5f);
         if (!scelta && s.pagina + 1 < s.pagine.size()) {
             s.pagina++;
+            s.lettere = 0;
             suono(p);
             mostra(p, s);
             return;

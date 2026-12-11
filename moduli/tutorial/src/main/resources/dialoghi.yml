@@ -33,143 +33,382 @@ personaggi:
   pulizie:
     nome: Giuseppe Costa
     ruolo: Addetto alle pulizie
+composizione:
+  scatola: 
+  continua: 
+  scelte:
+  - 
+  - 
+  targhette:
+    dogana: 
+    carabiniere1: 
+    carabiniere2: 
+    turista: 
+    business: 
+    informatore: 
+    hostess: 
+    pilota: 
+    guardia: 
+    viaggiatrice: 
+    pulizie: 
+  caratteri: '!"%''()+,-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz«»ÀÈÉÌÒÙàèéìòù’…€'
+  passi:
+  - 2
+  - 4
+  - 6
+  - 2
+  - 4
+  - 4
+  - 4
+  - 3
+  - 4
+  - 3
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 2
+  - 3
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 4
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 5
+  - 6
+  - 6
+  - 2
+  - 6
+  - 5
+  - 3
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 4
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 4
+  - 6
+  - 6
+  - 6
+  - 6
+  - 6
+  - 4
+  - 6
+  - 6
+  - 2
+  - 6
+  - 6
+  cella: 8
+  largo: 236
+  margine: 8
+  scelta: 92
 dialoghi:
   dogana:
     chi: dogana
     pagine:
     - scelta: false
-      testo:
-      - "\uE008\uF810"
+      righe:
+      - Buongiorno e benvenuto a Scirocca! Sono
+      - Francesca, mi occupo del controllo
+      - documenti.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwoooooooowwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - ooooooooow
     - scelta: false
-      testo:
-      - "\uE00C\uF810"
+      righe:
+      - Vedo che hai compilato carta d'identità,
+      - passaporto e visto. I dati sono in regola.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE010\uF810"
+      righe:
+      - La carta d'identità e il passaporto valgono
+      - 15 giorni. Il visto invece solo 5.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE014\uF810"
+      righe:
+      - Se il visto scade e la polizia ti controlla
+      - vieni espulso. Si rinnova al Governo, in
+      - città.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwww
     - scelta: true
-      testo:
-      - "\uE018\uF810\uF802\uE000\uF810\uF811\uF814\uF815"
-      - "\uE018\uF810\uF802\uE004\uF810\uF811\uF814\uF815"
+      righe:
+      - Ora ti do i documenti. Li vuoi ritirare?
+      colori:
+      - wwwwwwwwwwwwooooooooowwwwwwwwwwwwwwwwwww
   dogana_no:
     chi: dogana
     pagine:
     - scelta: true
-      testo:
-      - "\uE01C\uF810\uF802\uE000\uF810\uF811\uF814\uF815"
-      - "\uE01C\uF810\uF802\uE004\uF810\uF811\uF814\uF815"
+      righe:
+      - Senza documenti non puoi entrare in città.
+      - Li ritiri?
+      colori:
+      - wwwwwwooooooooowwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwww
   carabiniere1:
     chi: carabiniere1
     pagine:
     - scelta: false
-      testo:
-      - "\uE020\uF810"
+      righe:
+      - Alt, Carabinieri. Un controllo veloce prima
+      - di farti uscire.
+      colori:
+      - wwwwwooooooooooowwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE024\uF810"
+      righe:
+      - In città il tasto Shift e il destro su una
+      - 'persona aprono il menu: controllo, scambio'
+      - e rapina.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwww
     - scelta: false
-      testo:
-      - "\uE028\uF810"
+      righe:
+      - Solo noi forze dell'ordine possiamo
+      - controllare i documenti. Tienili sempre con
+      - te.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwooooooooowwwwwwwwwwwwwwwwwwww
+      - www
     - scelta: false
-      testo:
-      - "\uE02C\uF810"
+      righe:
+      - Niente armi senza permesso e guida con
+      - prudenza. Tutto a posto, puoi andare.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
   turista:
     chi: turista
     pagine:
     - scelta: false
-      testo:
-      - "\uE030\uF810"
+      righe:
+      - Ehi! Anche tu appena atterrato? Io sono
+      - Luca, qui in vacanza ci torno ogni anno.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE034\uF810"
+      righe:
+      - 'Primo consiglio: bevi spesso. Se resti senza'
+      - acqua non riesci più a correre.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE038\uF810"
+      righe:
+      - 'Per i soldi vai in banca: il banchiere ti apre'
+      - il conto e ti dà carta e PIN. Poi usi l'ATM.
+      colori:
+      - wwwwwwgggggwwwwwwwwgggggwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE03C\uF810"
+      righe:
+      - 'Per girare ti serve un mezzo: c''è il'
+      - concessionario, poi garage, meccanico e
+      - benzinaio.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE040\uF810"
+      righe:
+      - Se qualcosa non ti è chiaro chiedi sul
+      - Discord del server. Buona permanenza!
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - ooooooowwwwwwwwwwwwwwwwwwwwwwwwwwwwww
   business:
     chi: business
     pagine:
     - scelta: false
-      testo:
-      - "\uE044\uF810"
+      righe:
+      - Piacere, Alessandro De Santis. A Scirocca
+      - chi ha idee fa i soldi.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwoooooooo
+      - wwwwwwwwwwwwwwwwwgggggw
     - scelta: false
-      testo:
-      - "\uE048\uF810"
+      righe:
+      - Ci sono ristoranti, trattoria, officina,
+      - concessionaria, taxi, benzinaio e telefonia.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE04C\uF810"
+      righe:
+      - 'Chi lavora in un''attività usa il POS: il cliente'
+      - riceve la fattura e paga con la carta.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE050\uF810"
+      righe:
+      - Scegli un mestiere, fatti assumere e
+      - costruisci il tuo nome. Ci vediamo in affari.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
   informatore:
     chi: informatore
     pagine:
     - scelta: false
-      testo:
-      - "\uE054\uF810"
+      righe:
+      - Psst... tu. Hai la faccia di uno che non si
+      - spaventa facilmente.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE058\uF810"
+      righe:
+      - In questa città non girano solo soldi puliti.
+      - C'è chi rapina e chi controlla le strade.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwgggggwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE05C\uF810"
+      righe:
+      - 'Stai attento: se ti puntano, in pochi secondi'
+      - ti svuotano le tasche.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwww
     - scelta: false
-      testo:
-      - "\uE060\uF810"
+      righe:
+      - Se invece vuoi unirti a noi, ci trovi nei
+      - quartieri più malavitosi della città.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - oooooooooooooooooooooooooooooooooooow
   fine:
     chi: informatore
     pagine:
     - scelta: false
-      testo:
-      - "\uE064\uF810"
+      righe:
+      - L'uscita è dritta davanti a te. Benvenuto a
+      - Scirocca.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - oooooooow
   hostess:
     chi: hostess
     pagine:
     - scelta: false
-      testo:
-      - "\uE068\uF810"
+      righe:
+      - Grazie per aver volato con noi. Segua le
+      - frecce verdi, buon soggiorno!
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwww
   pilota:
     chi: pilota
     pagine:
     - scelta: false
-      testo:
-      - "\uE06C\uF810"
+      righe:
+      - Atterraggio morbido, eh? Benvenuto a
+      - Scirocca.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - oooooooow
   guardia:
     chi: guardia
     pagine:
     - scelta: false
-      testo:
-      - "\uE070\uF810"
+      righe:
+      - Passa sotto lo scanner con calma, un
+      - passo alla volta.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwww
   viaggiatrice:
     chi: viaggiatrice
     pagine:
     - scelta: false
-      testo:
-      - "\uE074\uF810"
+      righe:
+      - Io riparto stasera... Scirocca mi mancherà.
+      - Divertiti!
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwoooooooowwwwwwwwwwwww
+      - wwwwwwwwww
   pulizie:
     chi: pulizie
     pagine:
     - scelta: false
-      testo:
-      - "\uE078\uF810"
+      righe:
+      - Attento al pavimento bagnato, l'ho appena
+      - lavato!
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwww
 obiettivi:
-  volo: "\uE000\uF810"
-  documenti: "\uE004\uF810"
-  cibo: "\uE008\uF810"
-  dogana: "\uE00C\uF810"
-  scanner: "\uE010\uF810"
-  carabinieri: "\uE014\uF810"
-  turista: "\uE018\uF810"
-  business: "\uE01C\uF810"
-  informatore: "\uE020\uF810"
-  uscita: "\uE024\uF810"
+  volo: 
+  documenti: 
+  cibo: 
+  dogana: 
+  scanner: 
+  carabinieri: 
+  turista: 
+  business: 
+  informatore: 
+  uscita: 
 guida:
   32: 4
   48: 6

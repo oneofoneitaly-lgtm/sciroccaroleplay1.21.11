@@ -386,7 +386,11 @@ SKIN = {
 
 # ====================================================================== DIALOGHI E OBIETTIVI
 # stessa HUD del server: riquadri scuri con gli angoli a gradini, scritte in pixel, 1 pixel = 1 pixel della GUI
-BOX_W, BOX_H, ASCENT = 252, 66, 62
+BOX_W, BOX_H, ASCENT = 236, 46, 48
+RIGHE_Y, MARGINE = (7, 18, 29), 8
+SCELTA_W = 92
+CARATTERI = ("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
+             ".,:;!?'\"()-/+%€&@#ÀÈÉÌÒÙàèéìòù’«»…")
 ACCENTI = {"À": "A", "È": "E", "É": "E", "Ì": "I", "Ò": "O", "Ù": "U"}
 
 
@@ -442,35 +446,6 @@ def _a_capo(testo, largo):
             riga = parola
     righe.append(riga)
     return righe
-
-
-def pagina(chi, testo, scelta=False):
-    """il riquadro del dialogo: in alto a sinistra solo il nome."""
-    img = Image.new("RGBA", (BOX_W, BOX_H), (0, 0, 0, 0))
-    _lastra(img, 0, 0, BOX_W, BOX_H)
-    d = ImageDraw.Draw(img)
-    _scrivi(d, 8, 8, PERSONAGGI[chi][0].upper(), BIANCO, 2)
-    righe = _a_capo(testo.upper(), BOX_W - 16)
-    assert len(righe) <= 3, (chi, testo)
-    for i, r in enumerate(righe):
-        _scrivi(d, 8, 28 + i * 10, r, (224, 230, 244, 255))
-    aiuto = "ROTELLA E CLIC SINISTRO" if scelta else "CLIC SINISTRO"
-    _scrivi(d, BOX_W - 8 - _largo(aiuto), BOX_H - 9, aiuto, (63, 193, 255, 255))
-    return img
-
-
-def riquadro_scelta(scelta):
-    """il piccolo riquadro SI / NO di fianco al dialogo."""
-    img = Image.new("RGBA", (46, BOX_H), (0, 0, 0, 0))
-    _lastra(img, 0, 0, 46, BOX_H)
-    d = ImageDraw.Draw(img)
-    for i, (scritta, colore) in enumerate((("SÌ", (52, 160, 84)), ("NO", (176, 60, 70)))):
-        y = 7 + i * 28
-        d.rectangle([6, y, 39, y + 23], fill=colore + (255,) if scelta == i else (38, 44, 66, 220))
-        if scelta == i:
-            d.rectangle([6, y, 39, y + 23], outline=BIANCO)
-        _scrivi(d, 23 - _largo(scritta, 2) // 2, y + 6, scritta, BIANCO if scelta == i else (150, 158, 176, 255), 2)
-    return img
 
 
 # id tappa: (titolo, cosa fare)
@@ -543,28 +518,228 @@ def _avanti(n):
     return "".join(chr(base + k) for k in range(8) if abs(n) >> k & 1)
 
 
+GRIGIO_BOX, GRIGIO_NOME = (38, 40, 44, 190), (24, 25, 28, 225)
+AZZURRO = (84, 196, 255, 255)
+
+# minuscole nello stile del gioco: 7 righe + 1 per le code
+MINUSCOLE = {
+    "a": ".....|.....|.###.|....#|.####|#...#|.####", "b": "#....|#....|#.##.|##..#|#...#|#...#|####.",
+    "c": ".....|.....|.###.|#...#|#....|#...#|.###.", "d": "....#|....#|.##.#|#..##|#...#|#...#|.####",
+    "e": ".....|.....|.###.|#...#|#####|#....|.####", "f": "..##|.#..|####|.#..|.#..|.#..|.#..",
+    "g": ".....|.....|.####|#...#|#...#|.####|....#|####.", "h": "#....|#....|#.##.|##..#|#...#|#...#|#...#",
+    "i": "#|.|#|#|#|#|#", "j": "....#|.....|....#|....#|....#|#...#|#...#|.###.",
+    "k": "#...|#...|#..#|#.#.|##..|#.#.|#..#", "l": "#.|#.|#.|#.|#.|#.|.#",
+    "m": ".....|.....|##.#.|#.#.#|#.#.#|#...#|#...#", "n": ".....|.....|####.|#...#|#...#|#...#|#...#",
+    "o": ".....|.....|.###.|#...#|#...#|#...#|.###.", "p": ".....|.....|#.##.|##..#|#...#|####.|#....|#....",
+    "q": ".....|.....|.##.#|#..##|#...#|.####|....#|....#", "r": ".....|.....|#.##.|##..#|#....|#....|#....",
+    "s": ".....|.....|.####|#....|.###.|....#|####.", "t": ".#.|.#.|###|.#.|.#.|.#.|..#",
+    "u": ".....|.....|#...#|#...#|#...#|#...#|.####", "v": ".....|.....|#...#|#...#|#...#|.#.#.|..#..",
+    "w": ".....|.....|#...#|#...#|#.#.#|#.#.#|.####", "x": ".....|.....|#...#|.#.#.|..#..|.#.#.|#...#",
+    "y": ".....|.....|#...#|#...#|#...#|.####|....#|####.", "z": ".....|.....|#####|...#.|..#..|.#...|#####",
+    "!": "#|#|#|#|#|.|#", "?": ".###.|#...#|....#|...#.|..#..|.....|..#..", "'": "#|#|.|.|.|.|.", "’": "#|#|.|.|.|.|.",
+    '"': "#.#|#.#|...|...|...|...|...", "…": ".....|.....|.....|.....|.....|.....|#.#.#",
+    "(": "..#|.#.|#..|#..|#..|.#.|..#", ")": "#..|.#.|..#|..#|..#|.#.|#..",
+    "«": ".....|.....|..#.#|.#.#.|#.#..|.#.#.|..#.#", "»": ".....|.....|#.#..|.#.#.|..#.#|.#.#.|#.#..",
+    ";": "..|..|.#|..|..|.#|#.", "/": "....#|...#.|...#.|..#..|.#...|.#...|#....",
+}
+# parole colorate, come nei dialoghi dei server
+COLORATE = (("o", r"Scirocca|documenti|carabinieri|criminali|business|quartieri[^,.!?]*|sicurezza|aeroporto|Discord"),
+            ("g", r"\d+[\d.]* ?(?:€|euro)|soldi|lavoro|banca"))
+
+
+def _alfabeto():
+    f = _lettere()
+    f.update(MINUSCOLE)
+    for c, (base, acuto) in {"à": ("a", False), "è": ("e", False), "é": ("e", True), "ì": ("i", False),
+                             "ò": ("o", False), "ù": ("u", False), "À": ("A", False), "È": ("E", False),
+                             "É": ("E", True), "Ì": ("I", False), "Ò": ("O", False), "Ù": ("U", False)}.items():
+        righe = f[base].split("|")
+        larga = max(len(righe[0]), 3)
+        righe = [r.center(larga, ".") for r in righe]
+        m = larga // 2
+        segno = [(m, -2), (m + 1, -3)] if acuto else [(m, -2), (m - 1, -3)]
+        if c.islower():                                  # le minuscole hanno due righe libere sopra
+            segno = [(x, y + 2) for x, y in segno]
+        f[c] = ("|".join(righe), segno)
+    return f
+
+
+def _glifo(c, alfabeto):
+    """-> (immagine con ombra, avanzamento in pixel). La riga 3 e' il tetto delle maiuscole."""
+    v = alfabeto[c]
+    righe, segno = (v[0].split("|"), v[1]) if isinstance(v, tuple) else (v.split("|"), [])
+    larga = len(righe[0])
+    img = Image.new("RGBA", (larga + 1, 12), (0, 0, 0, 0))
+    punti = [(x, y + 3) for y, r in enumerate(righe) for x, b in enumerate(r) if b == "#"]
+    punti += [(x, y + 3) for x, y in segno]
+    for x, y in punti:
+        img.putpixel((x + 1, y + 1), (52, 52, 56, 255))
+    for x, y in punti:
+        img.putpixel((x, y), (255, 255, 255, 255))
+    return img, larga + 1
+
+
+def scatola():
+    img = Image.new("RGBA", (BOX_W, BOX_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 0, BOX_W - 2, BOX_H - 1], fill=GRIGIO_BOX)
+    d.rectangle([0, 1, 0, BOX_H - 2], fill=GRIGIO_BOX)
+    d.rectangle([BOX_W - 1, 1, BOX_W - 1, BOX_H - 2], fill=GRIGIO_BOX)
+    return img
+
+
+def avanti():
+    """il triangolino "clic per continuare", in basso a destra."""
+    img = Image.new("RGBA", (7, 4), (0, 0, 0, 0))
+    for y in range(4):
+        for x in range(y, 7 - y):
+            img.putpixel((x, y), AZZURRO)
+    return img
+
+
+def targhetta(chi):
+    """la linguetta col nome, attaccata in alto a sinistra."""
+    nome = PERSONAGGI[chi][0].upper()
+    w = _largo(nome) + 10
+    img = Image.new("RGBA", (w, 13), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 0, w - 2, 12], fill=GRIGIO_NOME)
+    d.rectangle([0, 1, w - 1, 12], fill=GRIGIO_NOME)
+    _scrivi(d, 5, 3, nome, BIANCO)
+    return img
+
+
+def riquadro_scelta(scelta):
+    """a destra, sopra il dialogo: la lista delle risposte con la freccetta."""
+    alfabeto = _alfabeto()
+    img = Image.new("RGBA", (SCELTA_W, 29), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle([1, 0, SCELTA_W - 2, 28], fill=GRIGIO_NOME)
+    d.rectangle([0, 1, SCELTA_W - 1, 27], fill=GRIGIO_NOME)
+    for i, scritta in enumerate(("Sì, accetto!", "No, grazie")):
+        x, y = 13, 4 + i * 11
+        colore = AZZURRO if scelta == i else (214, 214, 218, 255)
+        for c in scritta:
+            if c == " ":
+                x += 4
+                continue
+            g, passo = _glifo(c, alfabeto)
+            tinta = Image.new("RGBA", g.size, colore)
+            for px in range(g.width):
+                for py in range(g.height):
+                    r, gg, b, a = g.getpixel((px, py))
+                    if a:
+                        tinta.putpixel((px, py), colore if r == 255 else (20, 20, 22, 255))
+                    else:
+                        tinta.putpixel((px, py), (0, 0, 0, 0))
+            img.alpha_composite(tinta, (x, y - 2))
+            x += passo
+        if scelta == i:
+            for k in range(4):                            # freccetta
+                d.line([5 + k, y + 1 + k, 5 + k, y + 7 - k], fill=AZZURRO)
+    return img
+
+
+def _immagine(img, nome, carattere, ascent):
+    """-> (fornitore, stringa che la disegna e avanza esattamente della sua larghezza)."""
+    if img.height < ascent:                              # il gioco vuole ascent <= altezza
+        tela = Image.new("RGBA", (img.width, ascent), (0, 0, 0, 0))
+        tela.paste(img, (0, 0))
+        img = tela
+    assert img.width <= 256 and img.height <= 256, nome
+    if img.getpixel((img.width - 1, 0))[3] == 0:
+        img.putpixel((img.width - 1, 0), (0, 0, 0, 1))
+    scrivi(f"{RP}/textures/tutorial/{nome}.png", img)
+    ch = chr(carattere)
+    return ({"type": "bitmap", "file": f"rp:tutorial/{nome}.png", "ascent": ascent, "height": img.height,
+             "chars": [ch]}, ch + chr(0xF810))           # il gioco aggiunge 1 pixel dopo ogni immagine
+
+
+def _lettere_dialogo():
+    """una copia dell'alfabeto per ogni riga: il plugin scrive una lettera alla volta."""
+    alfabeto = _alfabeto()
+    usate = sorted((set(CARATTERI) | {c for p in DIALOGHI.values() for t in p for c in t}) - {" "})
+    mancanti = [c for c in usate if c not in alfabeto and c not in "€%&@#+"]
+    assert not [c for p in DIALOGHI.values() for t in p for c in t if c in mancanti], mancanti
+    usate = [c for c in usate if c in alfabeto]
+    glifi = [_glifo(c, alfabeto) for c in usate]
+    cella = max(g.width for g, _ in glifi) + 1
+    per, fornitori = 16, []
+    for riga, y in enumerate(RIGHE_Y):
+        alto = ASCENT - y + 3
+        righe = (len(usate) + per - 1) // per
+        atlante = Image.new("RGBA", (per * cella, righe * alto), (0, 0, 0, 0))
+        for i, (g, _) in enumerate(glifi):
+            x0, y0 = i % per * cella, i // per * alto
+            atlante.alpha_composite(g, (x0, y0))
+            atlante.putpixel((x0 + cella - 1, y0), (0, 0, 0, 1))
+        assert alto <= 256
+        scrivi(f"{RP}/textures/tutorial/lettere_{riga}.png", atlante)
+        codici = [chr(0xE800 + riga * 0x100 + i) for i in range(len(usate))]
+        codici += ["\u0000"] * (righe * per - len(codici))
+        fornitori.append({"type": "bitmap", "file": f"rp:tutorial/lettere_{riga}.png", "ascent": alto,
+                          "height": alto, "chars": ["".join(codici[k:k + per]) for k in range(0, len(codici), per)]})
+    return fornitori, "".join(usate), [passo for _, passo in glifi], cella + 1
+
+
+def _righe_dialogo(testo, passi):
+    righe, riga = [], ""
+    for parola in testo.split():
+        prova = (riga + " " + parola).strip()
+        if sum(4 if c == " " else passi[c] for c in prova) <= BOX_W - 2 * MARGINE:
+            riga = prova
+        else:
+            righe.append(riga)
+            riga = parola
+    return righe + [riga]
+
+
 def dialoghi():
-    voci, fornitori = {}, [{"type": "space", "advances": _spazi()}]
+    import glob
+    import re
+    for vecchio in glob.glob(f"{RP}/textures/tutorial/[dsnl]*.png"):      # solo immagini fatte da questo script
+        os.remove(vecchio)
+    fornitori = [{"type": "space", "advances": _spazi()}]
     carattere = 0xE000
-    scelte = []
-    for v in (0, 1):
-        f, t = _glifi(riquadro_scelta(v), f"scelta_{v}", carattere, ASCENT, BOX_H)
-        carattere += 4
-        fornitori += f
-        scelte.append(t)
+
+    def aggiungi(img, nome, ascent):
+        nonlocal carattere
+        forn, testo = _immagine(img, nome, carattere, ascent)
+        carattere += 1
+        fornitori.append(forn)
+        return testo
+
+    box = aggiungi(scatola(), "scatola", ASCENT)
+    continua = aggiungi(avanti(), "scorri", ASCENT - BOX_H + 7)
+    scelte = [aggiungi(riquadro_scelta(v), f"scelta_{v}", ASCENT + 32) for v in (0, 1)]
+    targhette = {}
+    for chi in PERSONAGGI:
+        img = targhetta(chi)
+        targhette[chi] = _avanti(4) + aggiungi(img, f"nome_{chi}", ASCENT + 13) + _avanti(-4 - img.width)
+    lettere_f, caratteri, passi, cella = _lettere_dialogo()
+    fornitori += lettere_f
+    passo = dict(zip(caratteri, passi))
+    voci = {}
     for did, pagine in DIALOGHI.items():
         chi = VOCE.get(did, did)
         lista = []
         for i, testo in enumerate(pagine):
-            scelta = SCELTA.get(did) == i
-            f, t = _glifi(pagina(chi, testo, scelta), f"d_{did}_{i}", carattere, ASCENT, BOX_H)
-            carattere += 4
-            fornitori += f
-            # il riquadro SI/NO sta a destra senza spostare il dialogo: lo spazio che occupa si annulla
-            scritte = [t + _avanti(4) + s_ + _avanti(-50) for s_ in scelte] if scelta else [t]
-            lista.append(dict(scelta=scelta, testo=scritte))
+            testo = " ".join(testo.split())
+            colori = ["w"] * len(testo)
+            for colore, regola in COLORATE:
+                for m in re.finditer(regola, testo, re.IGNORECASE):
+                    colori[m.start():m.end()] = colore * (m.end() - m.start())
+            righe = _righe_dialogo(testo, passo)
+            assert len(righe) <= len(RIGHE_Y), (did, testo)
+            tinte, n = [], 0
+            for r in righe:
+                tinte.append("".join(colori[n:n + len(r)]))
+                n += len(r) + 1
+            lista.append(dict(scelta=SCELTA.get(did) == i, righe=righe, colori=tinte))
         voci[did] = dict(chi=chi, pagine=lista)
     scrivi(f"{RP}/font/dialogo.json", {"providers": fornitori})
+    comp = dict(scatola=box, continua=continua, scelte=scelte, targhette=targhette, caratteri=caratteri,
+                passi=passi, cella=cella, largo=BOX_W, margine=MARGINE, scelta=SCELTA_W)
     obiettivi, fornitori = {}, [{"type": "space", "advances": _spazi()}]
     carattere = 0xE000
     for tappa in OBIETTIVI:
@@ -575,13 +750,13 @@ def dialoghi():
     scrivi(f"{RP}/font/obiettivo.json", {"providers": fornitori})
     larghezze = guida()
     dati = dict(personaggi={k: dict(nome=v[0], ruolo=v[1]) for k, v in PERSONAGGI.items()},
-                dialoghi=voci, obiettivi=obiettivi, guida=larghezze,
+                composizione=comp, dialoghi=voci, obiettivi=obiettivi, guida=larghezze,
                 titoli={k: v[0] for k, v in OBIETTIVI.items()})
     cartella = f"{ROOT}/moduli/tutorial/src/main/resources"
     os.makedirs(cartella, exist_ok=True)
     with open(f"{cartella}/dialoghi.yml", "w", encoding="utf-8") as f:
         f.write("# generato da tools/tutorial_pack.py\n")
-        yaml.safe_dump(dati, f, sort_keys=False, allow_unicode=False, width=100000)
+        yaml.safe_dump(dati, f, sort_keys=False, allow_unicode=True, width=100000)
 
 
 def guida():

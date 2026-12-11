@@ -75,6 +75,10 @@ public final class TutorialPlugin extends JavaPlugin implements Listener, Percor
     private Scena scena;
     private Volo volo;
     private Dialoghi dialoghi;
+
+    Testi testi() {
+        return testi;
+    }
     private BasePlugin base;
     private int giri;
 
