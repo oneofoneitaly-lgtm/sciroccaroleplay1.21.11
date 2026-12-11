@@ -528,6 +528,7 @@ def icone():
             ("edilizia", CHIAVE, {"l": (240, 180, 50), "g": (180, 126, 30)}), ("immobiliare", CASA, None),
             ("discoteca", STELLA, {"e": (170, 80, 230), "r": (240, 80, 170)})):
         poni("lavoro_" + nome, righe, cambia=cambia)
+    poni("lavoro_prete", STELLA, cambia={"e": (250, 250, 250), "r": (216, 170, 60)})
     poni("voce_cracco", PIATTO)
     poni("voce_bar", CIOTOLA)
     poni("voce_farmacia", MEDKIT)
