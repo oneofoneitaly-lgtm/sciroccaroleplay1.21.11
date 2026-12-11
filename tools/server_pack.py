@@ -838,6 +838,8 @@ def genera():
     rp_market.genera()
     import rp_sistemi
     rp_sistemi.genera()
+    import stile_mc
+    stile_mc.applica(RP)
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)

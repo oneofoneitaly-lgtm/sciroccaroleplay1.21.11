@@ -1,5 +1,12 @@
-bande:
-  costo: 2000
+gang:
+  # le 4 gang ufficiali: i nomi si possono cambiare, gli id (a sinistra) no
+  nomi:
+    scorpioni: Scorpioni
+    lupi: Lupi
+    cobra: Cobra
+    corvi: Corvi
+  # true = ci si puo' ferire anche tra compagni e alleati
+  fuoco-amico: false
   # quanto rende un territorio e ogni quanti minuti
   rendita: 150
   rendita-minuti: 10

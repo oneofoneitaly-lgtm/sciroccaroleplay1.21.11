@@ -11,7 +11,8 @@ OUT = "/mnt/user-data/outputs/anteprime"
 
 def quadri(nome):
     j = json.load(open(f"{PACK}/assets/rp/models/item/{nome}.json"))
-    tex = np.array(Image.open(f"{PACK}/assets/rp/textures/item/{nome}.png").convert("RGBA"))
+    file = j["textures"]["t"].split("/", 1)[1]
+    tex = np.array(Image.open(f"{PACK}/assets/rp/textures/item/{file}.png").convert("RGBA"))
     n = tex.shape[0]
     out = []
     for e in j["elements"]:
@@ -59,13 +60,17 @@ TAVOLE = [
         ("cassetta_postale", "cassetta postale"), ("sacco", "sacco"), ("cassonetto", "cassonetto"),
         ("cassonetto_pieno", "cassonetto pieno")]),
     ("21_citta", "Bande, elezioni, matrimoni, documenti falsi, case", [
-        ("bandiera_banda", "bandiera conquistata"), ("bandiera_libera", "bandiera libera"), ("urna", "urna"),
+        ("bandiera_libera", "bandiera libera"), ("urna", "urna"),
         ("scheda_voto", "scheda elettorale"), ("anello", "anello"), ("fede", "fede"), ("bouquet", "bouquet"),
         ("carta_falsa", "carta falsa"), ("lettore_doc", "lettore documenti"), ("chiave_casa", "chiave di casa"),
         ("cartello_vendesi", "vendesi"), ("cartello_venduto", "venduto")]),
     ("22_veicoli", "Patente, assicurazione, bollo, autovelox, carro attrezzi", [
         ("patente_card", "patente"), ("cono", "cono scuola guida"), ("assicurazione", "assicurazione"), ("bollo", "bollo"),
         ("autovelox", "autovelox"), ("gancio_traino", "gancio da traino"), ("ganascia", "ganascia")]),
+    ("29_gang", "Le 4 gang ufficiali: stemmi, bandiere, patto", [
+        *((f"stemma_{g}", g) for g in ("scorpioni", "lupi", "cobra", "corvi")),
+        *((f"bandiera_{g}", "bandiera " + g) for g in ("scorpioni", "lupi", "cobra", "corvi")),
+        ("bandiera_libera", "territorio libero"), ("patto", "patto")]),
     ("23_zaini_animali", "Zaini e animali domestici", [
         ("zaino_piccolo", "zaino"), ("zaino_grande", "zaino da montagna"), ("pet_cane", "cane"), ("pet_gatto", "gatto"),
         ("pet_coniglio", "coniglio"), ("pet_pappagallo", "pappagallo"), ("crocchette", "crocchette")]),

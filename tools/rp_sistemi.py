@@ -498,6 +498,68 @@ def ciotola():
     return m
 
 
+# ---------------------------------------------------------------- gang
+# colore, colore scuro, colore del disegno, stemma 9x9
+GANG = {
+    "scorpioni": ((222, 170, 34), (150, 108, 20), NERO, (
+        "##.....##", "#.#...#.#", "..#...#..", "...###...", ".#.###.#.", "..#####..", ".#.###.#.", "....#....", "....###..")),
+    "lupi": ((62, 98, 170), (38, 62, 116), BIANCO, (
+        "#.......#", "##.....##", "###...###", "#########", "#..###..#", "#########", ".###.###.", "..#...#..", "...###...")),
+    "cobra": ((52, 140, 66), (30, 90, 42), GIALLO, (
+        "..####...", ".######..", ".#.##.#..", ".######..", "..####...", "...##....", "....##...", ".....##..", ".#####...")),
+    "corvi": ((112, 62, 156), (72, 38, 106), NERO, (
+        "......##.", ".....#.##", "....#####", "#..####..", "#######..", ".######..", "..####...", "...#.#...", "..##.##..")),
+}
+
+
+def _stemma(m, righe, x, y, passo, z0, z1, colore):
+    """il disegno a quadretti in rilievo, in alto a sinistra in (x, y)."""
+    for j, riga in enumerate(righe):
+        for i, c in enumerate(riga):
+            if c == "#":
+                m.b((x + i * passo, y - (j + 1) * passo, z0), (x + (i + 1) * passo, y - j * passo, z1), colore)
+
+
+def stemma(g):
+    colore, scuro, segno, righe = GANG[g]
+    m = Forma()
+    m.b((1, 5, 7), (15, 16, 9), colore)
+    m.b((3, 3, 7), (13, 5, 9), colore)
+    m.b((5, 1, 7), (11, 3, 9), colore)
+    m.b((7, 0, 7), (9, 1, 9), colore)
+    for x in (0, 15):
+        m.b((x, 5, 6.6), (x + 1, 16, 9.4), scuro)
+    m.b((0, 16, 6.6), (16, 17, 9.4), scuro)
+    _stemma(m, righe, 3.5, 14.4, 1, 6.4, 9.6, segno)
+    return m
+
+
+def bandiera_gang(g):
+    colore, scuro, segno, righe = GANG[g]
+    m = Forma()
+    m.b((1, 0, 5), (7, 2, 11), GRIGIO_S)
+    m.b((3.3, 2, 7.3), (4.7, 31, 8.7), ACCIAIO)
+    m.b((3, 31, 7), (5, 32, 9), ORO)
+    for i in range(6):                                   # telo a onde
+        giu = (0, .6, 1, .6, 0, .6)[i]
+        m.b((4.7 + i * 3.5, 15 - giu, 7.6), (8.2 + i * 3.5, 30 - giu, 8.4), colore)
+        m.b((4.7 + i * 3.5, 15 - giu, 7.55), (8.2 + i * 3.5, 16.4 - giu, 8.45), scuro)
+    _stemma(m, righe, 9.5, 28.4, 1.2, 7.1, 8.9, segno)
+    return m
+
+
+def patto():
+    m = Forma()
+    m.b((2, 1, 7.4), (14, 15, 8.6), CARTA)
+    m.b((1.6, 14, 7), (14.4, 16, 9), CARTA_S)
+    m.b((1.6, 0, 7), (14.4, 2, 9), CARTA_S)
+    for y in (11.6, 9.8, 8):
+        m.b((4, y, 7.2), (12, y + .8, 8.8), GRIGIO_S)
+    m.b((3.4, 3, 7), (7, 6.6, 9), ROSSO)
+    m.b((9, 3, 7), (12.6, 6.6, 9), BLU)
+    return m
+
+
 MODELLI = {
     "estintore": estintore, "lancia": lancia, "idrante": idrante,
     **{f"fiamma_{i}": (lambda i=i: fiamma(i)) for i in range(3)},
@@ -509,7 +571,9 @@ MODELLI = {
     "polpo": polpo, "scarpone": scarpone,
     "pacco": pacco, "cassetta_postale": cassetta_postale, "sacco": sacco,
     "cassonetto": lambda: cassonetto(False), "cassonetto_pieno": lambda: cassonetto(True),
-    "bandiera_banda": lambda: bandiera((178, 40, 54)), "bandiera_libera": lambda: bandiera((150, 156, 168)),
+    "bandiera_libera": lambda: bandiera((150, 156, 168)), "patto": patto,
+    **{f"stemma_{g}": (lambda g=g: stemma(g)) for g in GANG},
+    **{f"bandiera_{g}": (lambda g=g: bandiera_gang(g)) for g in GANG},
     "urna": urna, "scheda_voto": scheda,
     "anello": lambda: anello(True), "fede": lambda: anello(False), "bouquet": bouquet,
     "carta_falsa": lambda: tessera((222, 214, 190), (120, 92, 150), True), "lettore_doc": lettore,

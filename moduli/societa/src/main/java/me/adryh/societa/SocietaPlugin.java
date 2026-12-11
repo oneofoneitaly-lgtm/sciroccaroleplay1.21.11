@@ -25,12 +25,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Bande e territori, elezioni, matrimoni e documenti falsi - @Adryh01 */
+/** Gang e territori, elezioni, matrimoni e documenti falsi - @Adryh01 */
 public final class SocietaPlugin extends JavaPlugin implements Listener {
     BasePlugin base;
     TutorialPlugin tutorial;
     Punti punti;
-    private Bande bande;
+    private Gang gang;
     private Elezioni elezioni;
     private Matrimoni matrimoni;
     private Falsi falsi;
@@ -40,16 +40,17 @@ public final class SocietaPlugin extends JavaPlugin implements Listener {
         saveDefaultConfig();
         base = BasePlugin.get();
         tutorial = JavaPlugin.getPlugin(TutorialPlugin.class);
-        bande = new Bande(this);
+        gang = new Gang(this);
         elezioni = new Elezioni(this);
         matrimoni = new Matrimoni(this);
         falsi = new Falsi(this);
         punti = new Punti(this, "punti.yml", this::crea);
         getServer().getPluginManager().registerEvents(this, this);
+        getServer().getPluginManager().registerEvents(gang, this);
         getServer().getPluginManager().registerEvents(matrimoni, this);
         getServer().getPluginManager().registerEvents(falsi, this);
         getServer().getScheduler().runTaskTimer(this, () -> {
-            bande.giro();
+            gang.giro();
             elezioni.giro();
         }, 40L, 20L);
     }
@@ -84,9 +85,10 @@ public final class SocietaPlugin extends JavaPlugin implements Listener {
             }
             case "territorio" -> {
                 String banda = s.getString("banda", "");
-                out.add(Esposti.modello(l, banda.isEmpty() ? "bandiera_libera" : "bandiera_banda", 1.4f));
+                if (!List.of("scorpioni", "lupi", "cobra", "corvi").contains(banda)) banda = "";
+                out.add(Esposti.modello(l, banda.isEmpty() ? "bandiera_libera" : "bandiera_" + banda, 1.4f));
                 out.add(Esposti.scritta(l.clone().add(0, 3.1, 0), Testo.t(s.getString("nome", ""), Testo.ORO)
-                        .appendNewline().append(Testo.t(banda.isEmpty() ? "libero" : banda,
+                        .appendNewline().append(Testo.t(banda.isEmpty() ? "libero" : getConfig().getString("gang.nomi." + banda, banda),
                                 banda.isEmpty() ? Testo.GRIGIO : Testo.ROSSO))));
             }
             default -> {
@@ -117,7 +119,7 @@ public final class SocietaPlugin extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
         if (!(s instanceof Player p)) return true;
         switch (cmd.getName()) {
-            case "banda" -> bande.comando(p, a);
+            case "gang" -> gang.comando(p, a);
             case "elezioni" -> elezioni.comando(p, a);
             case "candida" -> elezioni.candida(p);
             case "proposta" -> matrimoni.proposta(p, a);
