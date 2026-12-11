@@ -26,6 +26,7 @@ public final class AnnunciPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        getCommand("pubblicita").setExecutor(new Pubblicita(this));
         avvia();
     }
 

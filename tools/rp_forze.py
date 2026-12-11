@@ -287,13 +287,13 @@ DISPLAY = {
     "manganello": _mano((0, 0, 0), (0, 3, 1), .8, (-5, 0, 8), (1, 2, 0), .65, (0, 0, -45), .75),
     "taser": _mano((0, 0, 0), (0, 0, -1), .7, (0, 4, 0), (1, 1, -1), .65, (20, 65, 0), 1.0),
     "farmaco": _mano((45, 0, 0), (0, 2, 1), .45, (0, -20, 0), (1, 3, 0), .5, (22, -28, 0), 1.0),
-    "scudo": _mano((0, 90, 0), (2, 2, 0), .9, (0, 0, 0), (3, -3, -2), .75, (10, -20, 0), .68, (0, -.5, 0)),
+    "scudo": _mano((-108, 0, 180), (0, -.3, -1), .9, (0, 0, 0), (3, -3, -2), .75, (10, -20, 0), .68, (0, -.5, 0)),
 }
 # prima persona: il centro del modello va a meta' schermo (la mano parte da x=0.56, y=-0.52, z=-0.72 blocchi)
 _PRIMA = {"rotation": [-25, 0, 0], "translation": [-8.96, 5.4, -3.2], "scale": [.82] * 3}
 VISUALE = {"firstperson_righthand": _PRIMA, "firstperson_lefthand": _PRIMA,
            "thirdperson_righthand": {"scale": [0, 0, 0]}, "thirdperson_lefthand": {"scale": [0, 0, 0]}}
-SCUDO_ALZATO = _mano((0, 55, 0), (1, 3, -1), .9, (0, 0, 0), (-3, 0, -3), .75, (10, -20, 0), .68, (0, -.5, 0))
+SCUDO_ALZATO = _mano((-144, 30, 180), (.8, -1.6, .2), .9, (0, 0, 0), (-3, 0, -3), .75, (10, -20, 0), .68, (0, -.5, 0))
 
 
 def genera():

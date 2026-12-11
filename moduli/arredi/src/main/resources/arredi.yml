@@ -1,5 +1,5 @@
 # generato da tools/arredi_pack.py
-categorie: {aeroporto: Aeroporto, ristorante: Ristorante, polizia: Polizia, segnali: Segnali stradali, casa: Casa, cartelli: Cartelli}
+categorie: {aeroporto: Aeroporto, ristorante: Ristorante, polizia: Polizia, segnali: Segnali stradali, casa: Casa, cartelli: Cartelli, ospedale: Ospedale}
 arredi:
   panchina:
     nome: Panchina d'attesa
@@ -772,4 +772,92 @@ arredi:
     sedute: []
     luce: false
     parete: true
+    soffitto: false
+  letto_ospedale:
+    nome: Lettino d'ospedale
+    categoria: ospedale
+    alto: 16
+    solidi: []
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  flebo:
+    nome: Flebo
+    categoria: ospedale
+    alto: 34
+    solidi: []
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  monitor_paziente:
+    nome: Monitor parametri
+    categoria: ospedale
+    alto: 32
+    solidi: []
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  comodino_ospedale:
+    nome: Comodino
+    categoria: ospedale
+    alto: 18
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  carrello_medico:
+    nome: Carrello medico
+    categoria: ospedale
+    alto: 20
+    solidi:
+    - [0, 0, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  paravento:
+    nome: Paravento
+    categoria: ospedale
+    alto: 30
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  sedia_rotelle:
+    nome: Sedia a rotelle
+    categoria: ospedale
+    alto: 20
+    solidi: []
+    sedute:
+    - [0, 8]
+    luce: false
+    parete: false
+    soffitto: false
+  armadio_medicinali:
+    nome: Armadio medicinali
+    categoria: ospedale
+    alto: 32
+    solidi:
+    - [0, 0, 0]
+    - [0, 1, 0]
+    sedute: []
+    luce: false
+    parete: false
+    soffitto: false
+  lampada_visite:
+    nome: Lampada da visita
+    categoria: ospedale
+    alto: 30
+    solidi: []
+    sedute: []
+    luce: true
+    parete: false
     soffitto: false

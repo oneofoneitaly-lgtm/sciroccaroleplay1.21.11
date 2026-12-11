@@ -48,7 +48,8 @@ public final class CittaPlugin extends JavaPlugin implements Listener {
             "telefoni", "telefonista", "leroymerlin", "commesso", "cracco", "chef");
     private static final List<String> TIPI = List.of("noleggio", "minatore", "boscaiolo", "telefoni", "leroymerlin",
             "cracco", "ascia", "piccone", "cestino", "distributore");
-    private static final List<String> DESTINAZIONI = List.of("ospedale", "polizia", "ristorante", "telefoni", "mercato", "banca");
+    private static final List<String> DESTINAZIONI = List.of("ospedale", "polizia", "ristorante", "telefoni", "mercato", "banca",
+            "miniera", "boscaiolo", "lavoro", "noleggio");
 
     BasePlugin base;
     TutorialPlugin tutorial;
@@ -62,6 +63,8 @@ public final class CittaPlugin extends JavaPlugin implements Listener {
     private Raccolta raccolta;
     private Negozi negozi;
     Mappa mappa;
+    Gps gps;
+    Quest quest;
     Telefono telefono;
     private Cestino cestino;
 
@@ -78,9 +81,14 @@ public final class CittaPlugin extends JavaPlugin implements Listener {
         noleggio = new Noleggio(this);
         raccolta = new Raccolta(this);
         negozi = new Negozi(this);
+        gps = new Gps(this);
         mappa = new Mappa(this);
         telefono = new Telefono(this);
         cestino = new Cestino(this);
+        quest = new Quest(this, noleggio);
+        getServer().getPluginManager().registerEvents(quest, this);
+        getServer().getPluginManager().registerEvents(gps, this);
+        getCommand("quest").setExecutor(quest);
         for (Listener l : new Listener[]{this, raccolta, mappa, telefono, cestino, new Rapina(this)}) {
             getServer().getPluginManager().registerEvents(l, this);
         }
@@ -91,6 +99,8 @@ public final class CittaPlugin extends JavaPlugin implements Listener {
     public void onDisable() {
         vive.values().forEach(l -> l.forEach(Entity::remove));
         vive.clear();
+        if (gps != null) gps.spegni();
+        if (quest != null) quest.spegni();
         if (raccolta != null) raccolta.ripristinaTutto();
     }
 

@@ -45,7 +45,7 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
     private final Random caso = new Random();
     private File archivio;
     private YamlConfiguration dati;
-    private Riquadro riquadro;
+    private me.adryh.base.Pannello riquadro;
     private final java.util.Map<UUID, Long> entrati = new java.util.HashMap<>();
     private int secondi;
 
@@ -53,7 +53,7 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
     public void onEnable() {
         archivio = new File(getDataFolder(), "carceri.yml");
         dati = YamlConfiguration.loadConfiguration(archivio);
-        riquadro = new Riquadro(this);
+        riquadro = new me.adryh.base.Pannello();
         getServer().getServicesManager().register(Prigioni.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, this::tick, 10L, 10L);
@@ -171,11 +171,25 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
             if (resta <= 0) scarcera(p);
             // appena entrato si aspetta la HUD: il riquadro deve stare nella boss bar dopo la sua
             else if (System.currentTimeMillis() - entrati.getOrDefault(p.getUniqueId(), 0L) > 5000) {
-                riquadro.mostra(p, tempo(resta), resta / (double) Math.max(1, dati.getInt(chiave + ".totale", MASSIMO * 60)),
+                riquadro(p, resta, resta / (double) Math.max(1, dati.getInt(chiave + ".totale", MASSIMO * 60)),
                         dati.getString(chiave + ".motivo", "reato"), dati.getString(chiave + ".agente", "-"));
             }
         }
         if (secondi % 60 == 0) salva();
+    }
+
+    private void riquadro(Player p, int resta, double parte, String motivo, String agente) {
+        int tacche = (int) Math.ceil(Math.max(0, Math.min(1, parte)) * 10);
+        riquadro.mostra(p,
+                new me.adryh.base.Pannello.Riga(0, scritta("IN PRIGIONE", 3)),
+                new me.adryh.base.Pannello.Riga(1, scritta("=".repeat(tacche), tacche <= 2 ? 5 : 3),
+                        scritta("=".repeat(10 - tacche), 7), scritta(" " + tempo(resta), 0)),
+                new me.adryh.base.Pannello.Riga(2, scritta("MOTIVO ", 1), scritta(motivo, 0)),
+                new me.adryh.base.Pannello.Riga(3, scritta("AGENTE ", 1), scritta(agente, 6)));
+    }
+
+    private static me.adryh.base.Pannello.Scritta scritta(String testo, int tinta) {
+        return new me.adryh.base.Pannello.Scritta(testo, tinta);
     }
 
     @EventHandler

@@ -9,3 +9,4 @@ softdepend: [SciroccaLavori, SciroccaBanca, SciroccaGarage, WeaponMechanics]
 commands:
   citta: { description: Piazza i punti della citta', permission: scirocca.admin }
   gps: { description: Spegne il navigatore }
+  quest: { description: "Le tue missioni; staff: /quest salta|reset <giocatore>" }

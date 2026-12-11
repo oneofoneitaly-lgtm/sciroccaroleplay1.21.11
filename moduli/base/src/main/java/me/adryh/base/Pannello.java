@@ -1,4 +1,4 @@
-package me.adryh.carceri;
+package me.adryh.base;
 
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.key.Key;
@@ -9,7 +9,6 @@ import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -20,28 +19,34 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Riquadri "in prigione" a destra, a meta' schermo, uguali a quelli della HUD del server.
+ * Riquadri a destra, a meta' schermo, uguali a quelli della HUD del server (prigione, quest).
  * Sono il titolo di una boss bar invisibile, largo zero: lo shader del resource pack li sposta a destra.
+ * Sempre 4 righe: lo shader conta su quell'altezza.
  */
-final class Riquadro {
+public final class Pannello {
     // tinte dello shader (colore 253,251,n)
-    private static final int BIANCO = 0, GRIGIO = 1, ROSSO = 3, GIALLO = 5, AZZURRO = 6, SPENTO = 7;
+    public static final int BIANCO = 0, GRIGIO = 1, VERDE = 2, ROSSO = 3, ARANCIO = 4, GIALLO = 5, AZZURRO = 6, SPENTO = 7;
+    // icone
+    public static final int LUCCHETTO = 0, OROLOGIO = 1, VERBALE = 2, DISTINTIVO = 3, STELLA = 4, BANDIERA = 5, PUNTO = 6, MONETA = 7;
     private static final int TESTO_MASSIMO = 130;
 
-    private record Scritta(String testo, int tinta) {}
+    public record Scritta(String testo, int tinta) {}
+
+    public record Riga(int icona, Scritta... scritte) {}
 
     private final Map<Character, Integer> larghezze = new HashMap<>();
     private final Map<UUID, BossBar> barre = new HashMap<>();
 
-    Riquadro(JavaPlugin plugin) {
+    public Pannello() {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(
-                new InputStreamReader(plugin.getResource("prigione.yml"), StandardCharsets.UTF_8));
+                new InputStreamReader(Pannello.class.getResourceAsStream("/prigione.yml"), StandardCharsets.UTF_8));
         ConfigurationSection s = y.getConfigurationSection("larghezze");
         for (String k : s.getKeys(false)) larghezze.put((char) Integer.parseInt(k), s.getInt(k));
     }
 
-    void mostra(Player p, String tempo, double parte, String motivo, String agente) {
-        Component testo = disegna(tempo, parte, motivo, agente);
+    /** Le righe da mostrare: devono essere 4. */
+    public void mostra(Player p, Riga... righe) {
+        Component testo = disegna(righe);
         BossBar b = barre.get(p.getUniqueId());
         if (b == null) {
             b = BossBar.bossBar(testo, 0f, BossBar.Color.PINK, BossBar.Overlay.PROGRESS);
@@ -52,24 +57,26 @@ final class Riquadro {
         }
     }
 
-    void togli(Player p) {
+    public boolean visibile(Player p) {
+        return barre.containsKey(p.getUniqueId());
+    }
+
+    public void togli(Player p) {
         BossBar b = barre.remove(p.getUniqueId());
         if (b != null) p.hideBossBar(b);
     }
 
-    private Component disegna(String tempo, double parte, String motivo, String agente) {
+    private Component disegna(Riga[] righe) {
         TextComponent.Builder out = Component.text().shadowColor(ShadowColor.none());
         Penna penna = new Penna(out);
-        int tacche = (int) Math.ceil(Math.max(0, Math.min(1, parte)) * 10);
-        Scritta[][] righe = {
-                {new Scritta("IN PRIGIONE", ROSSO)},
-                {new Scritta("=".repeat(tacche), tacche <= 2 ? GIALLO : ROSSO),
-                        new Scritta("=".repeat(10 - tacche), SPENTO), new Scritta(" " + tempo, BIANCO)},
-                {new Scritta("MOTIVO ", GRIGIO), new Scritta(scrivibile(motivo), BIANCO)},
-                {new Scritta("AGENTE ", GRIGIO), new Scritta(scrivibile(agente), AZZURRO)}};
         int largo = 0;                       // tutti i riquadri lunghi quanto il piu' lungo
-        for (Scritta[] riga : righe) largo = Math.max(largo, contenuto(riga));
-        for (int i = 0; i < righe.length; i++) riquadro(penna, i, i, largo, righe[i]);
+        Scritta[][] pronte = new Scritta[righe.length][];
+        for (int i = 0; i < righe.length; i++) {
+            pronte[i] = java.util.Arrays.stream(righe[i].scritte())
+                    .map(s -> new Scritta(scrivibile(s.testo()), s.tinta())).toArray(Scritta[]::new);
+            largo = Math.max(largo, contenuto(pronte[i]));
+        }
+        for (int i = 0; i < righe.length; i++) riquadro(penna, i, righe[i].icona(), largo, pronte[i]);
         penna.vai(0, 3);                     // larghezza totale zero: il centro resta al centro
         penna.scrivi();
         return out.build();
@@ -112,7 +119,7 @@ final class Riquadro {
         String piano = Normalizer.normalize(t.toUpperCase(Locale.ITALIAN), Normalizer.Form.NFD);
         StringBuilder out = new StringBuilder();
         for (char c : piano.toCharArray()) {
-            if (c == '=' || !larghezze.containsKey(c)) continue;
+            if (!larghezze.containsKey(c)) continue;
             if (lunghezza(out.toString()) + larghezze.get(c) > TESTO_MASSIMO) break;
             out.append(c);
         }

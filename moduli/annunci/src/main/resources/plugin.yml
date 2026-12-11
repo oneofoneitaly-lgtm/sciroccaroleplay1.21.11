@@ -7,3 +7,4 @@ description: Consigli e Discord in chat a rotazione
 depend: [SciroccaBase]
 commands:
   annunci: { description: Ricarica o prova gli annunci, permission: scirocca.admin }
+  pubblicita: { description: "Cartelloni pubblicitari (municipio e staff)" }

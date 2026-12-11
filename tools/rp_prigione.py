@@ -9,8 +9,8 @@ import interfaccia as ui
 ALTO, PASSO = hud.ALTO, hud.PASSO
 RIGHE = 4
 H = ALTO + (RIGHE - 1) * PASSO
-RISORSE = os.path.join(hud.ROOT, "moduli", "carceri", "src", "main", "resources")
-LETTERE = {**ui.LETTERE, "=": hud.LETTERE["="]}          # "=" e' la tacca delle barre, come benzina e motore
+RISORSE = os.path.join(hud.ROOT, "moduli", "base", "src", "main", "resources")
+LETTERE = {**ui.LETTERE, "=": hud.LETTERE["="], "/": "..#|..#|.#.|.#.|.#.|#..|#.."}          # "=" e' la tacca delle barre, come benzina e motore
 
 # (colore del riquadrino, disegno bianco 7x7): lucchetto, orologio, verbale, distintivo
 ICONE = [
@@ -18,6 +18,10 @@ ICONE = [
     ((214, 158, 40), "..###..|.#.#.#.|#..#..#|#..###.|#.....#|.#...#.|..###.."),
     ((206, 108, 52), "#####..|#...##.|#.....#|#.###.#|#.....#|#.###.#|#######"),
     ((47, 112, 224), "..###..|#######|##.#.##|#.###.#|##.#.##|.#####.|...#..."),
+    ((222, 166, 30), "...#...|..###..|#######|.#####.|..###..|.##.##.|.#...#."),   # stella
+    ((60, 160, 90), "##.....|######.|#######|######.|##.....|##.....|##....."),    # bandierina
+    ((70, 130, 220), ".#####.|##...##|##...##|.#####.|..###..|...#...|..###.."),   # segnaposto
+    ((196, 140, 30), "..###..|.#...#.|#..##.#|#.###.#|#..##.#|.#...#.|..###.."),   # moneta euro
 ]
 
 

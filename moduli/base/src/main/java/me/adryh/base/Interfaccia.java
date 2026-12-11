@@ -20,6 +20,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
@@ -80,9 +81,18 @@ final class Interfaccia implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onEntra(PlayerJoinEvent e) {
         if (!base.getConfig().getBoolean("messaggi-entrata-uscita", false)) e.joinMessage(null);
+        spegniRadar(e.getPlayer());
         base.getServer().getScheduler().runTaskLater(base, () -> {
             if (e.getPlayer().isOnline()) mostra(e.getPlayer());
         }, 40L);
+    }
+
+    /** Niente barra che mostra dove sono gli altri giocatori. */
+    private static void spegniRadar(Player p) {
+        for (Attribute a : new Attribute[]{Attribute.WAYPOINT_TRANSMIT_RANGE, Attribute.WAYPOINT_RECEIVE_RANGE}) {
+            var i = p.getAttribute(a);
+            if (i != null) i.setBaseValue(0);
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

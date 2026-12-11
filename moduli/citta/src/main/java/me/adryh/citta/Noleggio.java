@@ -35,7 +35,7 @@ final class Noleggio {
     }
 
     /** Millisecondi che restano al noleggio di questa persona, 0 se non ne ha. */
-    private long resta(UUID chi) {
+    long resta(UUID chi) {
         for (String k : y.getKeys(false)) {
             if (chi.toString().equals(y.getString(k + ".chi"))) {
                 return Math.max(0, y.getLong(k + ".scade") - System.currentTimeMillis());

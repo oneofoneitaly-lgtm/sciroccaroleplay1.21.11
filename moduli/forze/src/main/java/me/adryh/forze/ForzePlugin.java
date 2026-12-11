@@ -112,6 +112,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         getServer().getScheduler().runTaskTimer(this, this::tick, 1L, 1L);
         getServer().getOnlinePlayers().forEach(this::ripristina);
         bloccaArmi();
+        new Armi(this);
     }
 
     @Override
@@ -797,7 +798,9 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         String corpo = corpo(p);
         ItemStack[] roba = {Equipaggiamento.manette(), Equipaggiamento.paletta(), Equipaggiamento.manganello(),
                 Equipaggiamento.taser(), Equipaggiamento.scudo(corpo),
-                Equipaggiamento.scudoNero(), Vestiti.giubbotto(), Equipaggiamento.verbale()};
+                Equipaggiamento.scudoNero(), Vestiti.giubbotto(), Equipaggiamento.verbale(),
+                Armi.colpi("pistola", 4), Armi.colpi("smg", 4), Armi.colpi("fucile", 4), Armi.colpi("pompa", 4),
+                Armi.colpi("precisione", 4)};
         for (int i = 0; i < roba.length; i++) {
             ItemStack cosa = roba[i];
             m.metti(posti.get(7 + i), cosa, c -> {

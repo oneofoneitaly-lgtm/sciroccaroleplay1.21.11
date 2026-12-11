@@ -14,7 +14,7 @@ from pompa import SCALA, righe
 from tutorial_pack import _largo, _lettere, _scrivi
 
 CATEGORIE = {"aeroporto": "Aeroporto", "ristorante": "Ristorante", "polizia": "Polizia",
-             "segnali": "Segnali stradali", "casa": "Casa", "cartelli": "Cartelli"}
+             "segnali": "Segnali stradali", "casa": "Casa", "cartelli": "Cartelli", "ospedale": "Ospedale"}
 ARREDI = {}                                    # id -> dati del catalogo
 
 
@@ -1112,6 +1112,165 @@ def _gui(ident):
                     "firstperson_righthand": {"rotation": [0, 45, 0], "scale": [s * .55] * 3,
                                               "translation": [0, 2, 0]}}
     json.dump(j, open(p, "w"), separators=(",", ":"))
+
+
+# ---------------------------------------------------------------------------- OSPEDALE
+BIANCO_O, TELO, VERDE_O, ROSSO_O = "eef1f4", "7fc4d8", "3fae8a", "d23b43"
+
+
+def ruote(m, u, f, raggio=1.6):
+    for su in (-u, u):
+        for sf in (-f, f):
+            m.box(su - .7, su + .7, 0, raggio * 2, sf - raggio, sf + raggio, flat(NERO))
+            m.box(su - .9, su + .9, raggio - .5, raggio + .5, sf - .5, sf + .5, flat(FERRO))
+
+
+@arredo("letto_ospedale", "Lettino d'ospedale", "ospedale", 16)
+def letto_ospedale(m):
+    ruote(m, 6, 12, 1.2)
+    for u in (-6, 5):
+        for f in (-13, 12):
+            m.box(u, u + 1, 2, 6, f, f + 1, flat(FERRO_S))
+    m.box(-7.4, 7.4, 5, 6.4, -14, 14, flat(FERRO))
+    m.box(-7, 7, 6.4, 9, -13.4, 13.4, flat(BIANCO_O))
+    m.box(-7.2, 7.2, 8.2, 9.6, -3, 13.6, flat(TELO))                 # coperta
+    m.box(-7.3, 7.3, 8.6, 9.9, -4, -2.4, flat(BIANCO_O))             # risvolto
+    m.box(-5, 5, 9, 11, -12.8, -7.6, flat("ffffff"))                 # cuscino
+    for f, alto in ((-15, 16), (14, 12.6)):                          # testiera e pediera
+        for u in (-7.4, 6.4):
+            m.box(u, u + 1, 4, alto, f, f + 1, flat(FERRO))
+        m.box(-6.4, 6.4, alto - 3.4, alto - .6, f + .2, f + .8, flat("5b8ede"))
+    for u in (-8.2, 7.4):                                            # sponde
+        m.box(u, u + .8, 11.4, 12.2, -9, 4, flat(FERRO))
+        for f in (-9, -2.5, 3.2):
+            m.box(u, u + .8, 7, 11.4, f, f + .8, flat(FERRO))
+
+
+@arredo("flebo", "Flebo", "ospedale", 34)
+def flebo(m):
+    for u, f, a, b in ((-5, -.6, 10, 1.2), (-.6, -5, 1.2, 10)):
+        m.box(u, u + a, 1.6, 2.6, f, f + b, flat(FERRO_S))
+    ruote(m, 4.4, 4.4, .9)
+    m.box(-.6, .6, 2.6, 31, -.6, .6, flat(FERRO))
+    m.box(-5, 5, 31, 32, -.5, .5, flat(FERRO))
+    for u, c in ((-4.8, "bfe6f2"), (1.8, "f2d9a0")):
+        m.box(u, u + 3, 23.4, 30, -.9, .9, flat(c))
+        m.box(u + .2, u + 2.8, 25, 27.6, .9, 1, flat(BIANCO_O))
+        m.box(u + 1.2, u + 1.8, 30, 31, -.2, .2, flat(FERRO_S))
+        m.box(u + 1.3, u + 1.7, 14, 23.4, -.2, .2, flat("dce8ee"))
+    m.box(-1.4, 1.4, 14, 18, -1, 1, flat("39434e"))
+
+
+@arredo("monitor_paziente", "Monitor parametri", "ospedale", 32)
+def monitor_paziente(m):
+    m.box(-5, 5, 1.6, 2.8, -5, 5, flat(FERRO_S))
+    ruote(m, 4, 4, .9)
+    m.box(-.7, .7, 2.8, 20, -.7, .7, flat(FERRO))
+    m.box(-8, 8, 20, 31, -2.4, 1.4, flat("d7dbe0"))
+    m.box(-7, 7, 21.6, 30, 1.4, 1.7, flat(NERO))
+
+    def tracciato(d, W, H):
+        d.rectangle([0, 0, W - 1, H - 1], fill=(8, 22, 24, 255))
+        for k, colore in ((0, (80, 240, 130)), (1, (80, 200, 255))):
+            y = 5 + k * 9
+            punti = [(1, y), (7, y), (9, y - 4), (12, y + 3), (14, y), (22, y), (24, y - 4), (27, y + 3), (29, y), (W - 14, y)]
+            d.line(punti, fill=colore + (255,))
+        _scrivi(d, W - 12, 2, "72", (90, 240, 140, 255))
+        _scrivi(d, W - 12, 12, "98", (90, 210, 255, 255))
+        _scrivi(d, 2, H - 8, "120/80", (255, 220, 90, 255))
+    decalco(m, -6.6, 6.6, 22, 29.6, 1.8, tracciato, lucido=True)
+    for u, c in ((-5, VERDE_O), (-3, "e8b43a"), (-1, ROSSO_O)):
+        m.box(u, u + 1.2, 20.4, 21.2, 1.4, 1.8, led(c))
+
+
+@arredo("comodino_ospedale", "Comodino", "ospedale", 18, solidi=[(0, 0, 0)])
+def comodino_ospedale(m):
+    ruote(m, 5, 4, 1)
+    m.box(-6.4, 6.4, 2, 13, -5.4, 5.4, flat(BIANCO_O))
+    m.box(-7, 7, 13, 14.2, -6, 6, flat("5b8ede"))
+    for y in (3, 8):
+        m.box(-5.4, 5.4, y, y + 4, 5.4, 5.8, flat("d7dbe0"))
+        m.box(-1.6, 1.6, y + 2.4, y + 3.2, 5.8, 6.2, flat(FERRO_S))
+    m.box(-4.6, -2.2, 14.2, 17.4, -1, 1.4, flat("9fd6ec"))           # bicchiere e scatole
+    m.box(0, 4.6, 14.2, 16, -2, 2, flat("ffffff"))
+    m.box(1.8, 2.8, 16, 16.1, -1.4, 1.4, flat(ROSSO_O))
+
+
+@arredo("carrello_medico", "Carrello medico", "ospedale", 20, solidi=[(0, 0, 0)])
+def carrello_medico(m):
+    ruote(m, 6, 4, 1.3)
+    for u in (-7, 6):
+        for f in (-5, 4):
+            m.box(u, u + 1, 2, 15, f, f + 1, flat(FERRO))
+    for y in (4, 9.4, 14):
+        m.box(-7.4, 7.4, y, y + 1, -5.4, 5.4, flat("c3c9d1"))
+    m.box(-6, -1, 5, 9.4, -4, 3, flat(ROSSO_O)); m.box(-4.4, -2.6, 6.4, 8, 3, 3.3, flat("ffffff"))
+    m.box(1, 6, 5, 7.4, -4, 4, flat(VERDE_O))
+    for u, c in ((-6, "bfe6f2"), (-3.4, "f2d9a0"), (-.8, "e8e8f4")):
+        m.box(u, u + 1.8, 15, 19, -2, 0, flat(c)); m.box(u + .3, u + 1.5, 19, 20, -1.7, -.3, flat("3a66c4"))
+    m.box(2, 6.4, 15, 16.4, -2.4, 3, flat("ffffff"))
+
+
+@arredo("paravento", "Paravento", "ospedale", 30, solidi=[(0, 0, 0), (0, 1, 0)])
+def paravento(m):
+    for u in (-7.8, 0, 7):
+        m.box(u, u + .8, 2, 29, -.5, .5, flat(FERRO))
+    for u in (-7.8, 7):
+        m.box(u, u + .8, .8, 2, -3.4, 3.4, flat(FERRO_S))
+        for f in (-3, 2):
+            m.box(u, u + .8, 0, .8, f, f + 1, flat(NERO))
+    for u0, u1 in ((-7, 0), (.8, 7)):
+        m.box(u0, u1, 6, 28, -.25, .25, flat(TELO))
+        for u in (u0 + 1.4, u0 + 3.8):
+            m.box(u, u + .7, 6, 28, .25, .45, flat("93d2e2"))
+            m.box(u, u + .7, 6, 28, -.45, -.25, flat("93d2e2"))
+        m.box(u0, u1, 28, 29, -.5, .5, flat(FERRO))
+
+
+@arredo("sedia_rotelle", "Sedia a rotelle", "ospedale", 20, sedute=[(0, 8)])
+def sedia_rotelle(m):
+    for u in (-7.6, 6.4):                                            # ruote grandi
+        m.box(u, u + 1.2, 0, 2, -4, 2, flat(NERO)); m.box(u, u + 1.2, 10, 12, -4, 2, flat(NERO))
+        m.box(u, u + 1.2, 2, 10, -7, -5, flat(NERO)); m.box(u, u + 1.2, 2, 10, 3, 5, flat(NERO))
+        for y, f in ((1, -6), (1, 2), (9, -6), (9, 2)):
+            m.box(u, u + 1.2, y, y + 2, f, f + 2, flat(NERO))
+        m.box(u + .2, u + 1, 5.6, 6.4, -5, 3, flat(FERRO)); m.box(u + .2, u + 1, 2, 10, -1.4, -.6, flat(FERRO))
+        m.box(u, u + 1.2, 12.4, 13.4, -5, 4, flat("2c3038"))          # bracciolo
+    m.box(-6.4, 6.4, 6.4, 8, -4, 5, flat("2f62b8"))
+    m.box(-6.4, 6.4, 8, 18, -5.4, -4, flat("2f62b8"))
+    for u in (-6.4, 5.4):
+        m.box(u, u + 1, 16, 19, -7, -5.4, flat(FERRO))
+        m.box(u, u + 1, 19, 20, -8.4, -6, flat(NERO))
+        m.box(u, u + 1, 1.6, 6.4, 5, 6, flat(FERRO))
+        m.box(u - .6, u + 1.6, 1, 1.8, 5, 8, flat("2c3038"))
+        m.box(u, u + 1, 0, 1.6, 4, 5.4, flat(NERO))
+
+
+@arredo("armadio_medicinali", "Armadio medicinali", "ospedale", 32, solidi=[(0, 0, 0), (0, 1, 0)])
+def armadio_medicinali(m):
+    m.box(-8, 8, 0, 32, -6, 3.4, flat(BIANCO_O))
+    m.box(-7, 7, 1, 11, 3.4, 4, flat("d7dbe0"))
+    m.box(-.3, .3, 1, 11, 4, 4.2, flat(FERRO_S))
+    for u in (-2, 1):
+        m.box(u, u + 1, 5, 8, 4, 4.6, flat(FERRO_S))
+    m.box(-7, 7, 12.4, 30, 3.4, 3.6, flat("39505e"))
+    for y in (13, 18.8, 24.6):
+        m.box(-7, 7, y, y + .6, 3.6, 4.6, flat(FERRO))
+        for k, c in enumerate(("e8e8f4", "bfe6f2", "f2b04a", "d23b43", "3fae8a")):
+            u = -6.4 + k * 2.7
+            m.box(u, u + 1.9, y + .6, y + 3.6 + (k % 2), 3.6, 4.4, flat(c))
+    m.box(-2.4, 2.4, 30.4, 31.6, 3.4, 3.8, flat("ffffff"))
+    m.box(-.5, .5, 30.5, 31.5, 3.8, 4, flat(ROSSO_O)); m.box(-1.4, 1.4, 30.8, 31.2, 3.8, 4, flat(ROSSO_O))
+
+
+@arredo("lampada_visite", "Lampada da visita", "ospedale", 30, luce=True)
+def lampada_visite(m):
+    ruote(m, 4, 4, .9)
+    m.box(-5, 5, 1.6, 2.6, -1, 1, flat(FERRO_S)); m.box(-1, 1, 1.6, 2.6, -5, 5, flat(FERRO_S))
+    m.box(-.7, .7, 2.6, 24, -.7, .7, flat(FERRO))
+    m.box(-.7, .7, 24, 25.4, -.7, 7, flat(FERRO))
+    m.box(-4.4, 4.4, 24, 28, 4, 12, flat(BIANCO_O))
+    m.box(-3.4, 3.4, 23.6, 24, 5, 11, led("fff3b0"))
 
 
 def genera():

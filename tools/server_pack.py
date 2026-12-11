@@ -76,7 +76,9 @@ def _citta_menu():
         "elenco28": dict(righe=6, elenco=_AZ, indietro=[45], avanti=[53], chiudi=[49]),
         "az_scheda": dict(righe=3, persona=[4], promuovi=[11], retrocedi=[13], licenzia=[15], indietro=[22]),
         "negozio": dict(righe=6, elenco=_AZ, chiudi=[49]),
-        "cartina": dict(righe=6, **{f"d{i}": blocco(3 * (i // 3), 3 * (i % 3), 3, 3) for i in range(6)}),
+        **{nome: dict(righe=6, parti=[48, 49, 50],
+                      **{f"d{i}": blocco(2 * (i // 2), 6 * (i % 2), 2, 3) for i in range(6)})
+           for nome in ["cartina"] + [f"cartina_{i}" for i in range(6)]},
         "distributore": dict(righe=6, p0=blocco(0, 0, 2, 2), p1=blocco(0, 2, 2, 2), p2=blocco(3, 0, 2, 2),
                              p3=blocco(3, 2, 2, 2), display=[5, 6, 7], tasti=[14, 15, 16, 23, 24, 25, 32, 33, 34],
                              chiudi=[49]),
@@ -814,6 +816,8 @@ def genera():
     citta_pack.genera()
     import rp_extra
     rp_extra.genera()
+    import rp_nuovi
+    rp_nuovi.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)

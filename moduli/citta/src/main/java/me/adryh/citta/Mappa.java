@@ -6,7 +6,6 @@ import me.adryh.base.Testo;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Sound;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
@@ -22,17 +21,13 @@ import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 /** La cartina: nell'ultima casella della barra, non si sposta e non si butta; apre il navigatore. */
 final class Mappa implements Listener {
@@ -45,14 +40,12 @@ final class Mappa implements Listener {
     private final NamespacedKey chiave;
     private final NamespacedKey ricevuta;
     private final NamespacedKey tappa = new NamespacedKey("sciroccatutorial", "tappa");
-    private final Map<UUID, Integer> rotta = new HashMap<>();
 
     Mappa(CittaPlugin plugin) {
         this.plugin = plugin;
         chiave = new NamespacedKey(plugin, "mappa");
         ricevuta = new NamespacedKey(plugin, "ha_mappa");
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::controlla, 40L, 40L);
-        plugin.getServer().getScheduler().runTaskTimer(plugin, this::naviga, 4L, 4L);
     }
 
     private boolean mappa(ItemStack i) {
@@ -97,12 +90,23 @@ final class Mappa implements Listener {
     }
 
     void apri(Player p) {
-        Menu m = new Menu("cartina", "cartina");
+        apri(p, -1);
+    }
+
+    /** La cartina; con un posto scelto il percorso si colora di rosso e compare "parti". */
+    private void apri(Player p, int scelto) {
+        Menu m = new Menu(scelto < 0 ? "cartina" : "cartina_" + scelto, "");
         for (int i = 0; i < LUOGHI.length; i++) {
             int n = i;
             for (int s : m.zona("d" + i)) {
                 m.metti(s, Oggetti.vuoto(Testo.t(LUOGHI[i][1], NamedTextColor.WHITE),
-                        Testo.t("clicca per il navigatore", Testo.VERDE)), c -> parti(p, n));
+                        Testo.t("clicca per vedere il percorso", Testo.VERDE)), c -> apri(p, n));
+            }
+        }
+        if (scelto >= 0) {
+            for (int s : m.zona("parti")) {
+                m.metti(s, Oggetti.vuoto(Testo.t("parti: " + LUOGHI[scelto][1], Testo.VERDE),
+                        Testo.t("segui la freccia", Testo.GRIGIO)), c -> parti(p, scelto));
             }
         }
         m.apri(p);
@@ -115,30 +119,12 @@ final class Mappa implements Listener {
             p.sendMessage(Testo.msg("questa destinazione non e' ancora segnata sulla cartina", Testo.ROSSO));
             return;
         }
-        rotta.put(p.getUniqueId(), n);
+        plugin.gps.vai(p, l, LUOGHI[n][1]);
         p.sendMessage(Testo.msg("navigatore verso " + LUOGHI[n][1] + " (/gps per spegnerlo)", Testo.VERDE));
     }
 
     void ferma(Player p) {
-        if (rotta.remove(p.getUniqueId()) != null) p.sendMessage(Testo.msg("navigatore spento", Testo.GRIGIO));
-    }
-
-    private void naviga() {
-        for (var it = rotta.entrySet().iterator(); it.hasNext(); ) {
-            var e = it.next();
-            Player p = plugin.getServer().getPlayer(e.getKey());
-            if (p == null) continue;
-            Location l = plugin.destinazione(LUOGHI[e.getValue()][0]);
-            if (l == null || !l.getWorld().equals(p.getWorld())) {
-                it.remove();
-            } else if (l.distanceSquared(p.getLocation()) < 16) {
-                it.remove();
-                p.sendActionBar(Testo.t("sei arrivato: " + LUOGHI[e.getValue()][1], Testo.VERDE));
-                p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.2f);
-            } else if (!plugin.tutorial.parlando(p)) {
-                plugin.tutorial.guida(p, l, LUOGHI[e.getValue()][1]);
-            }
-        }
+        if (plugin.gps.ferma(p)) p.sendMessage(Testo.msg("navigatore spento", Testo.GRIGIO));
     }
 
     // ------------------------------------------------------------------ blocco
@@ -191,10 +177,5 @@ final class Mappa implements Listener {
         if (!mappa(e.getItem())) return;
         e.setCancelled(true);
         apri(e.getPlayer());
-    }
-
-    @EventHandler
-    public void onEsce(PlayerQuitEvent e) {
-        rotta.remove(e.getPlayer().getUniqueId());
     }
 }

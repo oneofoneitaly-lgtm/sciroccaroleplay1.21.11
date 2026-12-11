@@ -15,3 +15,12 @@ prezzi:
   termometro: 25
 # quanto resta la macchia di sangue dove muore qualcuno
 sangue-minuti: 120
+
+# ospedale: quanto si resta a letto dopo la morte
+ospedale:
+  secondi: 116
+  secondi-bianco-pieno: 6
+# corpo a terra e cassa del bottino
+bottino:
+  corpo-minuti: 10
+  ore-attesa: 48

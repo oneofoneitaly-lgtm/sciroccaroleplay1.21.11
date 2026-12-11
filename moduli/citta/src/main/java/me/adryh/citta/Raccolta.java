@@ -161,6 +161,7 @@ final class Raccolta implements Listener {
             double[] v = conta(p, tipo, true);
             if (v[0] <= 0) return;
             plugin.base.banca().versa(p.getUniqueId(), v[1]);
+            plugin.quest.venduto(p);
             p.sendMessage(Testo.msg("hai venduto " + (int) v[0] + " pezzi: ", Testo.VERDE).append(Testo.n(Testo.euro(v[1]), Testo.ORO)));
             p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1f);
         });

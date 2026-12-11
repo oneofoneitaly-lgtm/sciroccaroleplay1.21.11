@@ -70,6 +70,105 @@ def _edificio(d, x, y, tipo):
         d.line([tx - 5, ty + 4, tx + 5, ty + 4], fill=ne)
 
 
+# ---------------------------------------------------------------- il navigatore: una cartina vera
+POSTI = [("OSPEDALE", (206, 58, 62)), ("POLIZIA", (52, 84, 172)), ("CUCINA", (224, 132, 40)),
+         ("TELEFONI", (140, 70, 180)), ("MERCATO", (72, 148, 62)), ("BANCA", (126, 104, 74))]
+LETTERINE = {"A": "010101111101101", "B": "110101110101110", "C": "011100100100011", "D": "110101101101110",
+             "E": "111100110100111", "F": "111100110100100", "I": "111010010010111", "L": "100100100100111",
+             "M": "101111111101101", "N": "110101101101101", "O": "010101101101010", "P": "110101110100100",
+             "R": "110101110101101", "S": "011100010001110", "T": "111010010010010", "U": "101101101101111",
+             "Z": "111001010100111", "Q": "010101101111011", " ": "000000000000000", "H": "101101111101101",
+             "G": "011100101101011"}
+
+
+def _parola(d, cx, y, testo, colore):
+    x = cx - (len(testo) * 4 - 1) // 2
+    for c in testo:
+        for i, b in enumerate(LETTERINE[c]):
+            if b == "1":
+                d.point((x + i % 3, y + i // 3), fill=colore)
+        x += 4
+
+
+def _casetta(d, x, y, i, scelto):
+    nome, colore = POSTI[i]
+    cx = x + 27
+    if scelto:
+        d.rectangle([x + 2, y + 1, x + 51, y + 34], outline=(206, 40, 44), fill=(255, 236, 180))
+    d.polygon([(cx - 13, y + 12), (cx, y + 3), (cx + 13, y + 12)], fill=tuple(int(c * .65) for c in colore), outline=(60, 44, 30))
+    d.rectangle([cx - 11, y + 12, cx + 11, y + 25], fill=colore, outline=(60, 44, 30))
+    b = (255, 255, 255)
+    if i == 0:
+        d.rectangle([cx - 1, y + 14, cx + 1, y + 23], fill=b); d.rectangle([cx - 5, y + 17, cx + 5, y + 19], fill=b)
+    elif i == 1:
+        d.polygon([(cx - 4, y + 15), (cx + 4, y + 15), (cx + 4, y + 19), (cx, y + 23), (cx - 4, y + 19)], fill=b)
+        d.point((cx, y + 18), fill=(250, 200, 60))
+    elif i == 2:
+        d.rectangle([cx - 3, y + 14, cx - 2, y + 23], fill=b); d.rectangle([cx - 4, y + 14, cx - 1, y + 17], fill=b)
+        d.rectangle([cx + 2, y + 14, cx + 3, y + 23], fill=b)
+    elif i == 3:
+        d.rectangle([cx - 3, y + 13, cx + 3, y + 24], fill=(30, 32, 40)); d.rectangle([cx - 2, y + 15, cx + 2, y + 21], fill=(150, 220, 255))
+    elif i == 4:
+        d.line([(cx - 6, y + 15), (cx - 3, y + 15), (cx - 2, y + 20), (cx + 4, y + 20), (cx + 6, y + 16), (cx - 3, y + 16)], fill=b)
+        d.point((cx - 1, y + 22), fill=b); d.point((cx + 3, y + 22), fill=b)
+    else:
+        for k in (-6, -2, 2, 6):
+            d.rectangle([cx + k - 1, y + 15, cx + k, y + 22], fill=b)
+        d.rectangle([cx - 8, y + 23, cx + 8, y + 24], fill=b)
+    d.rectangle([cx - len(nome) * 2 - 2, y + 27, cx + len(nome) * 2 + 1, y + 33], fill=(250, 240, 208), outline=(120, 92, 56))
+    _parola(d, cx, y + 28, nome, (60, 40, 24))
+
+
+def _cartina(d, m, scelto):
+    rnd = np.random.default_rng(5)
+    x0, y0, x1, y1 = 5, 15, 170, 126
+    d.rectangle([x0 - 1, y0 - 1, x1 + 1, y1 + 1], fill=(92, 66, 40))
+    d.rectangle([x0, y0, x1, y1], fill=(226, 206, 158))
+    for _ in range(900):                                       # grana della carta
+        p = (int(rnd.integers(x0, x1)), int(rnd.integers(y0, y1)))
+        d.point(p, fill=(214, 192, 142) if rnd.random() < .5 else (236, 218, 174))
+    for a, b, c, e in ((66, 17, 108, 32), (62, 112, 74, 124), (112, 94, 128, 106)):
+        d.ellipse([a, b, c, e], fill=(168, 190, 112))          # parchi
+    d.line([(5, 52), (40, 49), (66, 56), (84, 47), (110, 52), (134, 49), (170, 56)], fill=(140, 182, 214), width=3)
+    for x in (62, 114):                                        # pieghe
+        d.line([x, y0, x, y1], fill=(200, 176, 128))
+    # strade: dal centro a ogni posto
+    centro = (88, 71)
+    tappe = []
+    for i in range(6):
+        sx, sy = S.angolo(m[f"d{i}"][0])
+        porta = (sx + (45 if i % 2 == 0 else 9), sy + 19)
+        via = (centro[0] - 14 if i % 2 == 0 else centro[0] + 14, centro[1])
+        tappe.append([centro, via, (via[0], porta[1]), porta])
+    for percorso in tappe:
+        d.line(percorso, fill=(150, 118, 76), width=5)
+        d.line(percorso, fill=(250, 240, 214), width=3)
+    if scelto >= 0:
+        punti = []
+        for a, b in zip(tappe[scelto], tappe[scelto][1:]):
+            n = max(abs(b[0] - a[0]), abs(b[1] - a[1]))
+            punti += [(round(a[0] + (b[0] - a[0]) * k / n), round(a[1] + (b[1] - a[1]) * k / n)) for k in range(n)]
+        for k, (px_, py_) in enumerate(punti):
+            if k % 6 < 4:
+                d.rectangle([px_ - 1, py_ - 1, px_ + 1, py_ + 1], fill=(212, 36, 40))
+    for i in range(6):
+        _casetta(d, *S.angolo(m[f"d{i}"][0]), i, i == scelto)
+    cx, cy = centro                                            # tu sei qui
+    d.ellipse([cx - 6, cy - 6, cx + 6, cy + 6], fill=(255, 255, 255), outline=(60, 44, 30))
+    d.ellipse([cx - 3, cy - 3, cx + 3, cy + 3], fill=(44, 130, 230))
+    d.rectangle([cx - 15, cy + 8, cx + 15, cy + 14], fill=(250, 240, 208), outline=(120, 92, 56))
+    _parola(d, cx + 1, cy + 9, "TU SEI QUI", (60, 40, 24))
+    d.polygon([(158, 17), (161, 25), (155, 25)], fill=(206, 40, 44))                   # nord
+    _parola(d, 158, 27, "N", (60, 40, 24))
+    x, y = S.angolo(m["parti"][0])
+    if scelto >= 0:
+        S.rilievo(d, x, y, 54, 18, (66, 150, 60))
+        _parola(d, x + 27, y + 7, "PARTI", (255, 255, 255))
+    else:
+        d.rectangle([x, y + 4, x + 53, y + 13], fill=(250, 240, 208), outline=(120, 92, 56))
+        _parola(d, x + 27, y + 7, "SCEGLI UN POSTO", (60, 40, 24))
+
+
 def sfondo(nome, m):
     righe = m["righe"]; H = 114 + 18 * righe
     img = Image.new("RGBA", (176, H), (0, 0, 0, 0))
@@ -96,10 +195,8 @@ def sfondo(nome, m):
     elif nome == "az_scheda":
         S.casella(d, 4, 22)
         bottone("promuovi", (66, 140, 52)); bottone("retrocedi", (190, 130, 30)); bottone("licenzia", (170, 52, 52))
-    elif nome == "cartina":
-        for i in range(6):
-            x, y = S.angolo(m[f"d{i}"][0])
-            _edificio(d, x + 1, y + 1, i)
+    elif nome.startswith("cartina"):
+        _cartina(d, m, int(nome.split("_")[1]) if "_" in nome else -1)
     elif nome == "distributore":
         for i in range(4):
             x, y = S.angolo(m[f"p{i}"][0])
@@ -254,22 +351,33 @@ def sim():
 
 
 def mappa():
-    """cartina piegata a fisarmonica, con strade, fiume e segnaposto."""
+    """cartina aperta con i bordi arrotolati, il percorso tratteggiato e la puntina che spunta."""
     m = S.Cubi(); d = m.d
-    d.rectangle([0, 0, 95, 79], fill=(232, 220, 180))
-    d.rectangle([4, 4, 40, 30], fill=(150, 200, 110)); d.rectangle([60, 44, 91, 74], fill=(150, 200, 110))
-    d.line([(0, 62), (24, 50), (48, 58), (70, 30), (95, 20)], fill=(90, 160, 226), width=6)
-    for a, b in (((0, 36), (95, 36)), ((46, 0), (46, 79)), ((10, 0), (30, 79))):
-        d.line([a, b], fill=(250, 250, 244), width=4)
-    for x, y, c in ((16, 16, (52, 84, 168)), (60, 12, (216, 48, 48)), (74, 56, (232, 130, 40)), (28, 66, (98, 62, 150))):
-        d.rectangle([x, y, x + 9, y + 9], fill=c); d.rectangle([x + 2, y + 2, x + 4, y + 4], fill=(255, 255, 255))
-    for i in range(4):                                                    # quattro ante, una avanti e una dietro
-        x0 = 1 + i * 3.5
-        z = 7.2 if i % 2 else 8.0
-        m.box((x0, 2.5, z), (x0 + 3.5, 13.5, z + .6), (214, 202, 164), south=(i * 24, 0, (i + 1) * 24, 80))
-    m.box((9.6, 9, 8.8), (10.4, 12, 9.4), (150, 30, 36))                  # puntina
-    m.box((8.8, 12, 8.6), (11.2, 14.4, 10), (226, 48, 56))
-    m.box((9.4, 12.6, 10), (10.6, 13.8, 10.2), (255, 255, 255))
+    d.rectangle([0, 0, 95, 79], fill=(230, 210, 162))
+    d.rectangle([0, 0, 95, 79], outline=(150, 118, 76), width=2)
+    for a in ((6, 6, 30, 24), (62, 50, 88, 72), (40, 60, 56, 74)):
+        d.ellipse(list(a), fill=(160, 188, 106))
+    d.line([(0, 52), (22, 44), (46, 54), (70, 34), (95, 30)], fill=(92, 160, 220), width=7)
+    for a, b in (((0, 28), (95, 28)), ((38, 0), (38, 79)), ((72, 0), (84, 79))):
+        d.line([a, b], fill=(252, 244, 220), width=5)
+    punti = [(14, 66), (14, 48), (38, 40), (38, 18), (62, 14), (74, 14)]
+    for a, b in zip(punti, punti[1:]):
+        for k in range(0, 10, 3):
+            x = a[0] + (b[0] - a[0]) * k / 10; y = a[1] + (b[1] - a[1]) * k / 10
+            d.rectangle([x - 2, y - 2, x + 1, y + 1], fill=(212, 36, 40))
+    d.ellipse([9, 61, 19, 71], fill=(44, 130, 230), outline=(255, 255, 255), width=2)
+    d.line([70, 8, 80, 20], fill=(180, 24, 30), width=3); d.line([80, 8, 70, 20], fill=(180, 24, 30), width=3)
+    for i in range(3):                                                    # tre ante piegate
+        x0 = .8 + i * 4.8
+        z = 7.2 if i == 1 else 7.9
+        m.box((x0, 2.2, z), (x0 + 4.8, 13.8, z + .5), (214, 194, 146), south=(i * 32, 0, (i + 1) * 32, 80))
+    for x in (.2, 14.8):                                                  # bordi arrotolati
+        m.box((x, 1.9, 7.5), (x + 1, 14.1, 9.1), (196, 170, 118))
+        for y in (1.4, 14.1):
+            m.box((x + .15, y, 7.65), (x + .85, y + .5, 8.95), (120, 88, 52))
+    m.box((11.3, 11, 8.6), (11.9, 12.6, 9.6), (200, 204, 214))            # puntina
+    m.box((10.4, 12.2, 9), (12.8, 14.6, 11), (222, 44, 52))
+    m.box((11, 12.8, 11), (12.2, 14, 11.3), (255, 190, 190))
     return m
 
 

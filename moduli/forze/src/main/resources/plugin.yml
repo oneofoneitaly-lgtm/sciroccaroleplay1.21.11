@@ -10,3 +10,4 @@ commands:
   armeria: { description: Prendi l'equipaggiamento di servizio }
   smanetta: { description: Toglie le manette a un giocatore, permission: scirocca.admin }
   arresta: { description: "Metti in cella un ammanettato: /arresta <giocatore> <minuti> [motivo]" }
+  munizioni: { description: "Colpi e banco dell'armiere" }

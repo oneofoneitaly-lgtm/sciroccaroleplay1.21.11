@@ -19,6 +19,12 @@ public final class Oggetti {
 
     private Oggetti() {}
 
+    /** La cartina resta sempre al proprietario: non si ruba e non finisce nel corpo. */
+    public static boolean intoccabile(ItemStack i) {
+        return i != null && i.hasItemMeta() && i.getItemMeta().getPersistentDataContainer().getKeys().stream()
+                .anyMatch(k -> k.getKey().equals("mappa"));
+    }
+
     public static ItemStack icona(String modello, Component nome, Component... righe) {
         return icona(modello, nome, List.of(righe));
     }

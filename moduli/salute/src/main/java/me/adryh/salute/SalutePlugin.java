@@ -66,6 +66,12 @@ public final class SalutePlugin extends JavaPlugin implements Listener {
     private int secondi;
     private Sangue sangue;
     private Medico medico;
+    private Ospedale ospedale;
+    private Corpi corpi;
+
+    Ospedale ospedale() {
+        return ospedale;
+    }
 
     @Override
     public void onEnable() {
@@ -81,11 +87,18 @@ public final class SalutePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         sangue = new Sangue(this);
         medico = new Medico(this, this::male);
+        ospedale = new Ospedale(this);
+        corpi = new Corpi(this);
+        getCommand("ospedale").setExecutor(ospedale);
+        getCommand("assistenza").setExecutor(corpi);
+        getCommand("lootbox").setExecutor(corpi);
         getServer().getScheduler().runTaskTimer(this, this::ogniSecondo, 20L, 20L);
     }
 
     @Override
     public void onDisable() {
+        if (corpi != null) corpi.spegni();
+        if (ospedale != null) ospedale.spegni();
         vive.forEach(Entity::remove);
         vive.clear();
         if (sangue != null) sangue.spegni();

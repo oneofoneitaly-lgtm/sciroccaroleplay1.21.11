@@ -295,7 +295,8 @@ final class Interazioni implements Listener {
         for (int i = 0; i < 36; i++) {
             int casella = i < 27 ? 9 + i : i - 27;
             ItemStack item = vittima.getInventory().getItem(casella);
-            if (item != null && !item.getType().isAir() && !Documento.uno(Oggetti.tipo(item))) {
+            if (item != null && !item.getType().isAir() && !Documento.uno(Oggetti.tipo(item))
+                    && !Oggetti.intoccabile(item)) {
                 r.foto.put(casella, item.clone());
             }
         }
