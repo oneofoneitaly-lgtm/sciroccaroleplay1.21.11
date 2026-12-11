@@ -41,8 +41,8 @@ ICONE = [
 
 # targhette: id -> (scritta, colore). Gli id sono quelli dei lavori; le prime sono dello staff (permesso).
 TARGHETTE = [
-    ("founder", "FOUNDER", (200, 40, 48)), ("admin", "ADMIN", (232, 78, 40)), ("mod", "MOD", (52, 168, 90)),
-    ("helper", "HELPER", (40, 170, 190)), ("vip", "VIP", (150, 70, 200)),
+    ("staff4", "4STAFF", (200, 40, 48)), ("staff3", "3STAFF", (232, 108, 32)), ("staff2", "2STAFF", (52, 168, 90)),
+    ("staff1", "1STAFF", (40, 170, 190)), ("vip", "VIP", (150, 70, 200)),
     ("presidente", "PRESIDENTE", (214, 160, 20)), ("segretario", "MUNICIPIO", (24, 160, 200)),
     ("carabinieri", "CARABINIERI", (34, 48, 120)), ("polizia", "POLIZIA", (44, 92, 214)),
     ("finanza", "FINANZA", (214, 184, 20)), ("militare", "ESERCITO", (92, 112, 44)), ("ambulanza", "118", (214, 58, 58)),

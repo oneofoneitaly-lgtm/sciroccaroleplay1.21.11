@@ -10,6 +10,7 @@ import net.kyori.adventure.text.format.ShadowColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -20,6 +21,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
+import java.io.File;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
@@ -55,12 +58,16 @@ final class Interfaccia implements Listener {
     private final Map<Character, Integer> larghezze = new HashMap<>();
     private final Map<UUID, BossBar> barre = new HashMap<>();
     private final List<String> targhette;
+    private final File fileStaff;
+    private final YamlConfiguration staff;
 
     Interfaccia(BasePlugin base) {
         this.base = base;
         YamlConfiguration y = YamlConfiguration.loadConfiguration(
                 new InputStreamReader(base.getResource("interfaccia.yml"), StandardCharsets.UTF_8));
         targhette = y.getStringList("targhette");
+        fileStaff = new File(base.getDataFolder(), "staff.yml");
+        staff = YamlConfiguration.loadConfiguration(fileStaff);
         ConfigurationSection s = y.getConfigurationSection("larghezze");
         for (String k : s.getKeys(false)) larghezze.put((char) Integer.parseInt(k), s.getInt(k));
         base.getServer().getScheduler().runTaskTimer(base, this::aggiorna, 20L, 10L);
@@ -110,8 +117,32 @@ final class Interfaccia implements Listener {
         return o == null ? "cittadino" : o.lavoro(p.getUniqueId());
     }
 
-    /** Un permesso scirocca.tag.<id> dato apposta (staff, vip) vince sul lavoro. */
+    /** /staff <giocatore> <1-4|togli> */
+    boolean comandoStaff(CommandSender s, String[] a) {
+        Player t = a.length == 2 ? base.getServer().getPlayerExact(a[0]) : null;
+        if (t == null || !a[1].matches("[1-4]|togli")) {
+            s.sendMessage(Testo.msg("/staff <giocatore online> <1|2|3|4|togli>", Testo.ORO));
+            return true;
+        }
+        staff.set(t.getUniqueId().toString(), a[1].equals("togli") ? null : Integer.parseInt(a[1]));
+        try {
+            staff.save(fileStaff);
+        } catch (IOException e) {
+            base.getLogger().warning("staff.yml non salvato: " + e.getMessage());
+        }
+        etichetta(t);
+        String detto = a[1].equals("togli") ? "non e' piu' nello staff" : "ora e' " + a[1] + "STAFF";
+        s.sendMessage(Testo.msg(t.getName() + " " + detto, Testo.VERDE));
+        if (s != t) t.sendMessage(Testo.msg(a[1].equals("togli") ? "non fai piu' parte dello staff"
+                : "ora sei " + a[1] + "STAFF", Testo.AZZURRO));
+        return true;
+    }
+
+    /** Prima il grado dato con /staff, poi un permesso scirocca.tag.<id> dato apposta, poi il lavoro. */
     private int indiceTag(Player p) {
+        int grado = staff.getInt(p.getUniqueId().toString(), 0);
+        int dello = grado > 0 ? targhette.indexOf("staff" + grado) : -1;
+        if (dello >= 0) return dello;
         for (int i = 0; i < targhette.size(); i++) {
             String perm = "scirocca.tag." + targhette.get(i);
             if (p.isPermissionSet(perm) && p.hasPermission(perm)) return i;
@@ -128,7 +159,10 @@ final class Interfaccia implements Listener {
     private void etichetta(Player p) {
         if (!base.getConfig().getBoolean("tag.attivi", true)) return;
         int i = indiceTag(p);
-        String nome = String.format("sc%02d", i);
+        int peso = Math.max(0, Math.min(9999, base.getConfig().getInt("tag.pesi." + targhette.get(i), 0)));
+        // la lista TAB mette in alto chi pesa di piu'; il nome della squadra segue lo stesso ordine
+        String nome = String.format("sc%04d%02d", 9999 - peso, i);
+        if (p.getPlayerListOrder() != peso) p.setPlayerListOrder(peso);
         Team t = squadre().getTeam(nome);
         if (t == null) {
             t = squadre().registerNewTeam(nome);

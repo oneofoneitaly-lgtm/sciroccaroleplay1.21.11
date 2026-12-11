@@ -209,6 +209,7 @@ public final class BasePlugin extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] a) {
         if (cmd.getName().equals("acqua")) return sete.comando(s, a);
+        if (cmd.getName().equals("staff")) return interfaccia.comandoStaff(s, a);
         if (cmd.getName().equals("cassa")) {
             if (s instanceof Player p) cassa.comando(p, a);
             return true;

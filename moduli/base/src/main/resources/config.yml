@@ -18,11 +18,34 @@ tab:
   discord: "https://discord.gg/ngCS62CgH"
   store: "da impostare"
 
-# --- targhette colorate dei lavori (TAB, sopra la testa, chat). Staff e vip: permesso scirocca.tag.founder,
-# scirocca.tag.admin, scirocca.tag.mod, scirocca.tag.helper o scirocca.tag.vip
+# --- targhette colorate (TAB, sopra la testa, chat). Staff: /staff <giocatore> <1-4|togli>
+# (1 = helper, 2 = mod, 3 = admin, 4 = alto grado). Vip: permesso scirocca.tag.vip
 tag:
   attivi: true
   chat: true
+  # peso: chi ne ha di piu' sta in alto nella lista TAB
+  pesi:
+    staff4: 1000
+    staff3: 900
+    staff2: 800
+    staff1: 700
+    vip: 600
+    presidente: 500
+    carabinieri: 480
+    polizia: 470
+    finanza: 460
+    militare: 450
+    ambulanza: 440
+    segretario: 400
+    banca: 380
+    meccanico: 340
+    concessionario: 330
+    iliad: 300
+    ristorante: 260
+    trattoria: 250
+    taxi: 220
+    benzinaio: 200
+    cittadino: 100
 
 # --- sete: 20 mezze gocce; a zero non si corre
 sete:
