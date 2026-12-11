@@ -6,6 +6,9 @@ import me.adryh.base.Stati;
 import me.adryh.base.Testo;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Entity;
+import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
@@ -46,9 +49,9 @@ final class Strade implements Listener, CommandExecutor {
         FRECCIA_DRITTA_DX("freccia dritto o destra", Material.GREEN_GLAZED_TERRACOTTA),
         FRECCIA_DRITTA_SX("freccia dritto o sinistra", Material.RED_GLAZED_TERRACOTTA),
         DISABILI("posto disabili", Material.LIGHT_BLUE_GLAZED_TERRACOTTA),
-        BUS("scritta bus", Material.YELLOW_GLAZED_TERRACOTTA),
-        TAXI("scritta taxi", Material.ORANGE_GLAZED_TERRACOTTA),
-        STOP("scritta stop", Material.WHITE_GLAZED_TERRACOTTA),
+        BUS("scritta bus grande 3x3", true, Material.YELLOW_GLAZED_TERRACOTTA),
+        TAXI("scritta taxi grande 3x3", true, Material.ORANGE_GLAZED_TERRACOTTA),
+        STOP("scritta stop grande 3x3", true, Material.WHITE_GLAZED_TERRACOTTA),
         LINEA_STOP("linea di stop", Material.GRAY_GLAZED_TERRACOTTA),
         PARCHEGGIO("parcheggio", Material.MAGENTA_GLAZED_TERRACOTTA),
         PEDONALI("strisce pedonali", Material.LIME_GLAZED_TERRACOTTA),
@@ -56,9 +59,16 @@ final class Strade implements Listener, CommandExecutor {
 
         final String nome;
         final Material blocco;
+        /** scritta 3x3 appoggiata a terra (un ItemDisplay) invece di un blocco. */
+        final boolean grande;
 
         Pezzo(String nome, Material blocco) {
+            this(nome, false, blocco);
+        }
+
+        Pezzo(String nome, boolean grande, Material blocco) {
             this.nome = nome;
+            this.grande = grande;
             this.blocco = blocco;
         }
     }
@@ -73,9 +83,11 @@ final class Strade implements Listener, CommandExecutor {
     private ItemStack oggetto(Pezzo pezzo, int quanti) {
         ItemStack item = new ItemStack(Material.PAPER, quanti);
         ItemMeta m = item.getItemMeta();
-        m.setItemModel(new NamespacedKey("rp", "strada_" + pezzo.name().toLowerCase()));
+        m.setItemModel(new NamespacedKey("rp", (pezzo.grande ? "segno_" : "strada_") + pezzo.name().toLowerCase()));
         m.displayName(Testo.t(pezzo.nome, Testo.ORO));
-        m.lore(List.of(Testo.t("piazzalo guardando nel senso di marcia", Testo.GRIGIO)));
+        m.lore(pezzo.grande ? List.of(Testo.t("clicca per terra guardando nel senso di marcia", Testo.GRIGIO),
+                Testo.t("accovacciato + sinistro: togli", Testo.GRIGIO))
+                : List.of(Testo.t("piazzalo guardando nel senso di marcia", Testo.GRIGIO)));
         m.getPersistentDataContainer().set(chiave, PersistentDataType.STRING, pezzo.name());
         item.setItemMeta(m);
         return item;
@@ -117,6 +129,11 @@ final class Strade implements Listener, CommandExecutor {
         Block cliccato = e.getClickedBlock();
         Block dove = cliccato.isReplaceable() ? cliccato : cliccato.getRelative(e.getBlockFace());
         if (!dove.isReplaceable()) return;
+        if (pezzo.grande) {
+            scrivi(p, pezzo, dove);
+            if (p.getGameMode() != GameMode.CREATIVE) inMano.setAmount(inMano.getAmount() - 1);
+            return;
+        }
         BlockFace verso = p.getFacing();
         // la curva a sinistra e' la curva a destra girata di un quarto in senso orario
         if (pezzo == Pezzo.CURVA_SX) {
@@ -133,6 +150,38 @@ final class Strade implements Listener, CommandExecutor {
         p.swingMainHand();
         dove.getWorld().playSound(dove.getLocation(), Sound.BLOCK_STONE_PLACE, 1f, 0.9f);
         if (p.getGameMode() != GameMode.CREATIVE) inMano.setAmount(inMano.getAmount() - 1);
+    }
+
+    /** La scritta grande: un modello piatto appoggiato sul blocco cliccato, dritto per chi la mette. */
+    private void scrivi(Player p, Pezzo pezzo, Block dove) {
+        Location l = dove.getLocation().add(0.5, 0.01, 0.5);
+        l.setYaw(Math.round(p.getLocation().getYaw() / 90f) * 90f);
+        l.setPitch(0);
+        dove.getWorld().spawn(l, ItemDisplay.class, d -> {
+            d.setItemStack(oggetto(pezzo, 1));
+            d.setPersistent(true);
+            d.getPersistentDataContainer().set(chiave, PersistentDataType.STRING, pezzo.name());
+        });
+        p.swingMainHand();
+        dove.getWorld().playSound(l, Sound.BLOCK_STONE_PLACE, 1f, 0.9f);
+    }
+
+    /** Accovacciato + sinistro vicino al centro di una scritta: la toglie. */
+    @EventHandler
+    public void onTogli(PlayerInteractEvent e) {
+        Player p = e.getPlayer();
+        if (e.getAction() != Action.LEFT_CLICK_BLOCK || !p.isSneaking() || !p.hasPermission("scirocca.arredi")) return;
+        Location sopra = e.getClickedBlock().getLocation().add(0.5, 1, 0.5);
+        for (Entity x : sopra.getWorld().getNearbyEntities(sopra, 1.5, 0.6, 1.5)) {
+            if (!(x instanceof ItemDisplay d)) continue;
+            String id = d.getPersistentDataContainer().get(chiave, PersistentDataType.STRING);
+            if (id == null) continue;
+            e.setCancelled(true);
+            d.remove();
+            p.playSound(sopra, Sound.BLOCK_STONE_BREAK, 1f, 0.9f);
+            if (p.getGameMode() != GameMode.CREATIVE) p.getInventory().addItem(oggetto(Pezzo.valueOf(id), 1));
+            return;
+        }
     }
 
     /** Rotto un blocco strada torna l'oggetto strada, non la terracotta. */

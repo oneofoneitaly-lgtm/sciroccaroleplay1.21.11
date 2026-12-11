@@ -104,7 +104,44 @@ def modello(nome):
                          "particle": "minecraft:block/gray_concrete"}, "elements": el}
 
 
+# scritte grandi 3x3 blocchi: lettere 5x7 appoggiate sulla strada (solo il bianco, sotto resta il blocco)
+GRANDI = ("stop", "bus", "taxi")
+GLIFI = {"S": "01111 10000 10000 01110 00001 00001 11110", "T": "11111 00100 00100 00100 00100 00100 00100",
+         "O": "01110 10001 10001 10001 10001 10001 01110", "P": "11110 10001 10001 11110 10000 10000 10000",
+         "B": "11110 10001 10001 11110 10001 10001 11110", "U": "10001 10001 10001 10001 10001 10001 01110",
+         "A": "01110 10001 10001 11111 10001 10001 10001", "X": "10001 10001 01010 00100 01010 10001 10001",
+         "I": "11111 00100 00100 00100 00100 00100 11111"}
+
+
+def scritta(parola):
+    """modello largo e lungo 48 unita' (3 blocchi): il davanti (nord) e' la cima delle lettere."""
+    passo_x, passo_z = 2, 6                              # unita' per punto: lettere allungate come sull'asfalto
+    x0 = 8 - (len(parola)*5 + len(parola) - 1)*passo_x/2
+    z0 = 8 - 7*passo_z/2
+    el = []
+    for i, lettera in enumerate(parola.upper()):
+        for r, riga in enumerate(GLIFI[lettera].split()):
+            c = 0
+            while c < 5:
+                if riga[c] == "0":
+                    c += 1
+                    continue
+                f = c
+                while f < 5 and riga[f] == "1":
+                    f += 1
+                x = x0 + i*6*passo_x
+                el.append({"from": [x + c*passo_x, 8, z0 + r*passo_z], "to": [x + f*passo_x, 8, z0 + (r + 1)*passo_z],
+                           "faces": {"up": {"texture": "#b", "uv": [0, 0, 16, 16]}}})
+                c = f
+    return {"textures": {"b": "minecraft:block/white_concrete", "particle": "minecraft:block/white_concrete"},
+            "elements": el, "display": {"gui": {"rotation": [90, 0, 0], "scale": [.33, .33, .33]}}}
+
+
 def genera():
+    for parola in GRANDI:
+        sp.scrivi(f"{sp.RP}/models/item/segno_{parola}.json", scritta(parola))
+        sp.scrivi(f"{sp.RP}/items/segno_{parola}.json",
+                  {"model": {"type": "minecraft:model", "model": f"rp:item/segno_{parola}"}, "oversized_in_gui": True})
     for nome in list(BLOCCHI) + ["curva_sx"]:
         sp.scrivi(f"{sp.RP}/models/block/strada_{nome}.json", modello(nome))
         sp.scrivi(f"{sp.RP}/items/strada_{nome}.json",
