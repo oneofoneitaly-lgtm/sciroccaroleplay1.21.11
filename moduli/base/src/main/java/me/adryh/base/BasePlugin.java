@@ -76,6 +76,15 @@ public final class BasePlugin extends JavaPlugin implements Listener {
         return banca;
     }
 
+    /** Vero se ha gia' scelto cibo e bevanda. */
+    public boolean preferitiScelti(Player p) {
+        return Preferiti.fatto(p);
+    }
+
+    public void scegliPreferiti(Player p) {
+        preferiti.comando(p);
+    }
+
     public Contanti contanti() {
         return contanti;
     }

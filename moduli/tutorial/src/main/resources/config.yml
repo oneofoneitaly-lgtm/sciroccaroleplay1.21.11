@@ -1,0 +1,5 @@
+# Titolo dell'arma di WeaponMechanics da mettere in mano ai carabinieri (es. "50_GS" o il nome di una tua arma).
+# Vuoto, o se WeaponMechanics non c'e': usano la pistola di scena del resource pack.
+carabinieri-arma: ""
+# Secondi di volo la prima volta
+secondi-volo: 22

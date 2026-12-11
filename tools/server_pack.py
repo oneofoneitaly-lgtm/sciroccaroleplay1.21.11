@@ -754,6 +754,10 @@ def genera():
     interfaccia.genera()
     import pompa as distributore_3d
     distributore_3d.genera()
+    import tutorial_pack
+    tutorial_pack.genera()
+    import barre
+    barre.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)

@@ -16,6 +16,8 @@
         <module>moduli/regioni</module>
         <module>moduli/banca</module>
         <module>moduli/documenti</module>
+        <module>moduli/tutorial</module>
+        <module>moduli/annunci</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

@@ -1,0 +1,14 @@
+# Un annuncio ogni quanti minuti, a rotazione
+ogni-minuti: 5
+# Colori: &f bianco, &b azzurro, &a verde, &e giallo, &c rosso, &7 grigio. I link http si possono cliccare.
+annunci:
+  - "&fVieni sul nostro &9Discord&f: news, assistenza e candidature &b&nhttps://discord.gg/ngCS62CgH"
+  - "&fHai &aSHIFT + tasto destro&f su una persona? Si apre il menu: controllo, scambio e rapina."
+  - "&fIl &evisto&f dura &e5 giorni&f: rinnovalo al Governo prima che la polizia ti controlli."
+  - "&fPer avere un &bconto in banca&f chiedi al banchiere: ti da' carta e PIN, poi usi l'ATM."
+  - "&fRicordati di &bbere&f: senza acqua non riesci piu' a correre."
+  - "&fProblemi o bug? Apri un ticket sul Discord &b&nhttps://discord.gg/ngCS62CgH"
+  - "&fRispetta il roleplay: niente &crapine&f o armi senza una scena vera."
+  - "&fLe &efatture&f in sospeso si pagano con &e/fattura&f: scadono dopo 10 minuti."
+  - "&fVuoi lavorare? Ristoranti, officina, concessionaria, taxi e altro: chiedi in citta' o su Discord."
+  - "&fPer cambiare colore o riparare l'auto vai dal &emeccanico&f."

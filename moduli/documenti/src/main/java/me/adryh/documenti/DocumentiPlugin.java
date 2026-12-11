@@ -4,6 +4,8 @@ import me.adryh.base.Anagrafe;
 import me.adryh.base.BasePlugin;
 import me.adryh.base.Menu;
 import me.adryh.base.Oggetti;
+import me.adryh.base.Percorso;
+import me.adryh.base.Registro;
 import me.adryh.base.Scelte;
 import me.adryh.base.Testo;
 import me.adryh.base.Zone;
@@ -45,7 +47,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Carta d'identita', passaporto, visto, controlli di polizia e governo - @Adryh01 */
-public final class DocumentiPlugin extends JavaPlugin implements Listener, Anagrafe {
+public final class DocumentiPlugin extends JavaPlugin implements Listener, Anagrafe, Registro {
     private static final long GIORNO = 24L * 60 * 60 * 1000, MINUTO = 60_000;
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
             .withZone(ZoneId.of("Europe/Rome"));
@@ -71,6 +73,7 @@ public final class DocumentiPlugin extends JavaPlugin implements Listener, Anagr
         registrazione = new Registrazione(this);
         interazioni = new Interazioni(this, base);
         getServer().getServicesManager().register(Anagrafe.class, this, this, ServicePriority.Normal);
+        getServer().getServicesManager().register(Registro.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(registrazione, this);
         getServer().getPluginManager().registerEvents(interazioni, this);
@@ -146,11 +149,42 @@ public final class DocumentiPlugin extends JavaPlugin implements Listener, Anagr
         long ora = System.currentTimeMillis();
         for (Documento d : Documento.values()) x.scadenza(d, ora + durata(d));
         archivio.metti(p.getUniqueId(), x);
+        if (Percorso.in(p.getUniqueId())) {      // nel tutorial li consegna l'addetta al controllo
+            p.sendMessage(Testo.msg("dati registrati", Testo.VERDE));
+            return;
+        }
         for (Documento d : Documento.values()) consegna(p, x, d);
         p.showTitle(Title.title(Testo.t("documenti pronti", Testo.AZZURRO), Testo.n(x.completo(), Testo.ORO)));
         p.sendMessage(Testo.msg("hai carta d'identita' e passaporto per " + getConfig().getInt("documenti-giorni", 15)
                 + " giorni e il visto per " + getConfig().getInt("visto-giorni", 5), Testo.VERDE));
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.4f);
+    }
+
+    @Override
+    public boolean registrato(UUID chi) {
+        return archivio.di(chi) != null;
+    }
+
+    @Override
+    public void apri(Player p) {
+        registrazione.apri(p);
+    }
+
+    @Override
+    public boolean aperta(Player p) {
+        return registrazione.aperta(p);
+    }
+
+    @Override
+    public void consegnaTutto(Player p) {
+        Persona x = archivio.di(p.getUniqueId());
+        if (x == null) return;
+        long ora = System.currentTimeMillis();
+        for (Documento d : Documento.values()) {
+            if (x.scadenza(d) < ora + GIORNO) x.scadenza(d, ora + durata(d));
+            consegna(p, x, d);
+        }
+        archivio.metti(p.getUniqueId(), x);
     }
 
     /** Scheda con i tre documenti di una persona. */
@@ -281,7 +315,7 @@ public final class DocumentiPlugin extends JavaPlugin implements Listener, Anagr
     private void giro() {
         long ora = System.currentTimeMillis();
         for (Player p : getServer().getOnlinePlayers()) {
-            if (p.isDead()) continue;
+            if (p.isDead() || Percorso.in(p.getUniqueId())) continue;
             InventoryType aperto = p.getOpenInventory().getType();
             boolean libero = aperto == InventoryType.CRAFTING || aperto == InventoryType.CREATIVE;
             Persona x = archivio.di(p.getUniqueId());

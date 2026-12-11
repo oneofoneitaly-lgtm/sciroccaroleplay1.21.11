@@ -1,0 +1,14 @@
+name: SciroccaTutorial
+version: 1.0.0
+main: me.adryh.tutorial.TutorialPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Arrivo in aeroporto, personaggi, frecce, scanner e porta
+depend: [SciroccaBase, SciroccaDocumenti]
+softdepend: [WeaponMechanics]
+commands:
+  tutorial: { description: Prepara e gestisci il tutorial dell'aeroporto, permission: scirocca.admin }
+permissions:
+  scirocca.porta.aeroporto:
+    description: Apre la porta dell'aeroporto verso la citta' anche senza tutorial
+    default: op

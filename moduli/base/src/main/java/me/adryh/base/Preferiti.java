@@ -40,7 +40,7 @@ final class Preferiti implements Listener {
         this.base = base;
     }
 
-    private static boolean fatto(Player p) {
+    static boolean fatto(Player p) {
         return p.getPersistentDataContainer().has(FATTO, PersistentDataType.BYTE);
     }
 
@@ -49,7 +49,7 @@ final class Preferiti implements Listener {
         Player p = e.getPlayer();
         if (fatto(p)) return;
         base.getServer().getScheduler().runTaskLater(base, () -> {
-            if (p.isOnline() && !fatto(p)) cibo(p);
+            if (p.isOnline() && !fatto(p) && !Percorso.in(p.getUniqueId())) cibo(p);
         }, 100L);
     }
 

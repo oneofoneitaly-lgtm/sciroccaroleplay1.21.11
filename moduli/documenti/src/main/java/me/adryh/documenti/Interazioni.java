@@ -94,7 +94,8 @@ final class Interazioni implements Listener {
 
     @EventHandler
     public void onGiocatore(PlayerInteractEntityEvent e) {
-        if (!(e.getRightClicked() instanceof Player altro) || e.getHand() != EquipmentSlot.HAND) return;
+        if (!(e.getRightClicked() instanceof Player altro) || e.getHand() != EquipmentSlot.HAND
+                || me.adryh.base.Percorso.in(e.getPlayer().getUniqueId()) || me.adryh.base.Percorso.in(altro.getUniqueId())) return;
         Player p = e.getPlayer();
         if (!p.isSneaking() || altro.hasMetadata("NPC") || !altro.isOnline() || occupato(p)) return;
         e.setCancelled(true);

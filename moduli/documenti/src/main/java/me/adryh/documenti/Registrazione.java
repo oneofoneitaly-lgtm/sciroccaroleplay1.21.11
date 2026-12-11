@@ -56,6 +56,10 @@ final class Registrazione implements Listener {
         return b == null ? Long.MAX_VALUE : System.currentTimeMillis() - b.chiusa;
     }
 
+    boolean aperta(Player p) {
+        return di(p.getOpenInventory().getTopInventory()) != null || p.getOpenInventory().getTopInventory().getHolder() instanceof Menu;
+    }
+
     void apri(Player p) {
         Bozza b = bozze.computeIfAbsent(p.getUniqueId(), k -> new Bozza());
         if (b.passo >= PASSI) {

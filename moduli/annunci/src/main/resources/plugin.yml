@@ -1,0 +1,9 @@
+name: SciroccaAnnunci
+version: 1.0.0
+main: me.adryh.annunci.AnnunciPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Consigli e Discord in chat a rotazione
+depend: [SciroccaBase]
+commands:
+  annunci: { description: Ricarica o prova gli annunci, permission: scirocca.admin }

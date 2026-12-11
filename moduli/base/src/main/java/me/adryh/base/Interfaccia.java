@@ -156,7 +156,11 @@ final class Interfaccia implements Listener {
     private void mostra(Player p) {
         etichetta(p);
         if (base.getConfig().getBoolean("tab.attiva", true)) tab(p);
-        if (!base.getConfig().getBoolean("hud.attiva", true)) return;
+        if (!base.getConfig().getBoolean("hud.attiva", true) || Percorso.in(p.getUniqueId())) {
+            BossBar vecchia = barre.remove(p.getUniqueId());
+            if (vecchia != null) p.hideBossBar(vecchia);
+            return;
+        }
         Component nome = riga(p);
         BossBar b = barre.get(p.getUniqueId());
         if (b == null) {
