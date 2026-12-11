@@ -119,6 +119,15 @@ public final class TutorialPlugin extends JavaPlugin implements Listener, Percor
         });
     }
 
+    /** Un banco: l'NPC con la sua scritta sopra la testa (da usare dentro un Punti). */
+    public java.util.List<org.bukkit.entity.Entity> banco(Location l, String npc, String titolo, String sotto) {
+        Mannequin m = personaggio(l, npc);
+        org.bukkit.entity.TextDisplay t = me.adryh.base.Esposti.scritta(l.clone().add(0, 2.35, 0),
+                me.adryh.base.Testo.t(titolo, me.adryh.base.Testo.ORO).append(Component.newline())
+                        .append(me.adryh.base.Testo.t(sotto, NamedTextColor.WHITE)));
+        return java.util.List.of(m, t);
+    }
+
     /** La freccia "dove andare" sopra la hotbar. */
     public void guida(Player p, Location meta, String titolo) {
         p.sendActionBar(indicazione(p, meta, titolo));

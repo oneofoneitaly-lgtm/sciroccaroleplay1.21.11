@@ -52,6 +52,9 @@ final class Interfaccia implements Listener {
             FONT_LAVORO = Key.key("rp", "lavoro"), FONT_LOGO = Key.key("rp", "logo"), FONT_TAG = Key.key("rp", "tag"),
             FONT_SETE = Key.key("rp", "sete");
     private static final int SU = 0, GIU = 1, ANGOLO = 2;
+    /** una riga di riquadro per font: ognuno e' 17 pixel piu' in basso del precedente. */
+    private static final Key[] PANNELLI = {Key.key("rp", "pan_0"), Key.key("rp", "pan_1"), Key.key("rp", "pan_2"),
+            Key.key("rp", "pan_3")};
     /** meta' hotbar (91) piu' lo spazio; con qualcosa nella seconda mano a sinistra serve posto per la sua casella. */
     private static final int A_SINISTRA = 91 + 5, SECONDA_MANO = 29, A_DESTRA = 91 + 5;
 
@@ -103,6 +106,7 @@ final class Interfaccia implements Listener {
     public void onEsce(PlayerQuitEvent e) {
         if (!base.getConfig().getBoolean("messaggi-entrata-uscita", false)) e.quitMessage(null);
         barre.remove(e.getPlayer().getUniqueId());
+        Riquadri.dimentica(e.getPlayer().getUniqueId());
         Team t = squadre().getEntryTeam(e.getPlayer().getName());
         if (t != null && t.getName().startsWith("sc")) t.removeEntry(e.getPlayer().getName());
     }
@@ -355,9 +359,51 @@ final class Interfaccia implements Listener {
                 penna.glifo((char) (0xE400 + pieno), 9, FONT_SETE, colore(GIU, BIANCO));
             }
         }
+        pannelli(penna, p, centro);
         penna.vai(totale, FONT_ALTO);
         penna.scrivi();
         return out.build();
+    }
+
+    /** Ridisegna la boss bar fuori dal giro normale (se c'e' gia'). */
+    void ridisegna(Player p) {
+        BossBar b = barre.get(p.getUniqueId());
+        if (b != null) b.name(riga(p));
+    }
+
+    /** I riquadri chiesti dagli altri plugin: il colore dice allo shader in che angolo portarli. */
+    private void pannelli(Penna penna, Player p, int centro) {
+        for (var voce : Riquadri.di(p.getUniqueId()).entrySet()) {
+            Riquadri.Posto posto = voce.getKey();
+            int riga = 0;
+            for (Riquadri.Riga r : voce.getValue().righe()) {
+                if (riga >= PANNELLI.length) break;
+                Riquadro q = new Riquadro(9 + r.icona().ordinal(), scrivibile(r.testo()), r.tinta().ordinal());
+                int largo = larghezza(q);
+                int x = switch (posto) {
+                    case SINISTRA, ALTO_SINISTRA, BASSO_SINISTRA -> centro + 6;
+                    case ALTO_DESTRA, DESTRA -> centro - 6 - largo;
+                    case CENTRO -> centro - largo / 2;
+                };
+                Key font = PANNELLI[riga++];
+                int g = 250 - posto.ordinal();
+                // indici delle tinte dello shader: bianco, grigio, verde, rosso, arancio, giallo, azzurro
+                TextColor sfondo = TextColor.color(253, g, 0), tinta = TextColor.color(253, g, q.tinta());
+                penna.vai(x, font);
+                penna.glifo('\uE100', 3, font, sfondo);
+                for (int resto = largo - 6, k = 7; k >= 0; k--) {
+                    while (resto >= 1 << k) {
+                        penna.glifo((char) (0xE110 + k), 1 << k, font, sfondo);
+                        resto -= 1 << k;
+                    }
+                }
+                penna.glifo('\uE101', 3, font, sfondo);
+                penna.vai(x + 3, font);
+                penna.glifo((char) (0xE120 + q.icona()), 11, font, sfondo);
+                penna.vai(x + 18, font);
+                for (char c : q.testo().toCharArray()) penna.metti(c, larghezze.getOrDefault(c, 0), font, tinta);
+            }
+        }
     }
 
     /** Il nome del lavoro, abbreviato se e' lungo. */

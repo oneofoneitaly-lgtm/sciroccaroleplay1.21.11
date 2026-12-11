@@ -1,0 +1,16 @@
+patente:
+  costo: 300
+  # senza patente non si guida (da quando c'e' l'istruttore sulla mappa)
+  obbligatoria: true
+  # id del veicolo d'esame, vuoto = l'auto che costa meno
+  auto-esame: ""
+  limite: 60
+assicurazione:
+  costo: 250
+  giorni: 7
+bollo:
+  costo: 120
+  giorni: 14
+multa-senza-polizza: 300
+deposito:
+  riscatto: 400

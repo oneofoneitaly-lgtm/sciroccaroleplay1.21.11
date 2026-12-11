@@ -112,6 +112,11 @@ public final class BasePlugin extends JavaPlugin implements Listener {
         preferiti.comando(p);
     }
 
+    /** Ridisegna subito i riquadri di un giocatore. */
+    void aggiornaHud(Player p) {
+        if (interfaccia != null && p.isOnline()) interfaccia.ridisegna(p);
+    }
+
     /** Staff: grado dato con /staff, permesso scirocca.staff oppure op. */
     public boolean staff(Player p) {
         return p.isOp() || p.hasPermission("scirocca.staff") || interfaccia != null && interfaccia.grado(p) > 0;

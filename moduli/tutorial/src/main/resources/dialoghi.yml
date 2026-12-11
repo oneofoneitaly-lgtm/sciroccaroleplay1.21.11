@@ -57,6 +57,42 @@ personaggi:
   market:
     nome: Sandro Greco
     ruolo: Market
+  capitano:
+    nome: Marco Vitale
+    ruolo: Capo dei pompieri
+  pescivendolo:
+    nome: Nino Esposito
+    ruolo: Mercato del pesce
+  postino:
+    nome: Anna Ferrara
+    ruolo: Deposito pacchi
+  ecologico:
+    nome: Ciro Longo
+    ruolo: Isola ecologica
+  istruttore:
+    nome: Stefano Moretti
+    ruolo: Scuola guida
+  assicuratore:
+    nome: Giulia Romano
+    ruolo: Assicurazioni
+  custode:
+    nome: Rocco Gallo
+    ruolo: Deposito veicoli
+  falsario:
+    nome: Il Grafico
+    ruolo: Documenti...
+  immobiliare:
+    nome: Laura Bruno
+    ruolo: Agenzia immobiliare
+  veterinaria:
+    nome: Marta Fontana
+    ruolo: Negozio animali
+  valigiaio:
+    nome: Elio Sartori
+    ruolo: Zaini e borse
+  gioielliere:
+    nome: Vittorio Doria
+    ruolo: Gioielleria
 composizione:
   scatola: 
   continua: 
@@ -83,6 +119,18 @@ composizione:
     chef: 
     reception: 
     market: 
+    capitano: 
+    pescivendolo: 
+    postino: 
+    ecologico: 
+    istruttore: 
+    assicuratore: 
+    custode: 
+    falsario: 
+    immobiliare: 
+    veterinaria: 
+    valigiaio: 
+    gioielliere: 
   caratteri: '!"%''()+,-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz«»ÀÈÉÌÒÙàèéìòù’…€'
   passi:
   - 2

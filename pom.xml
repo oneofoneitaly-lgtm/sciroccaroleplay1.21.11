@@ -29,6 +29,11 @@
         <module>moduli/droghe</module>
         <module>moduli/market</module>
         <module>moduli/aiuto</module>
+        <module>moduli/immobili</module>
+        <module>moduli/personaggio</module>
+        <module>moduli/motorizzazione</module>
+        <module>moduli/societa</module>
+        <module>moduli/mestieri</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

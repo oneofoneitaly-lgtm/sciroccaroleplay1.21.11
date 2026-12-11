@@ -1,0 +1,7 @@
+zaini:
+  zaino_piccolo: 120
+  zaino_grande: 350
+peso:
+  attivo: true
+  # kg senza zaino (il piccolo ne aggiunge 10, il grande 20)
+  massimo: 30

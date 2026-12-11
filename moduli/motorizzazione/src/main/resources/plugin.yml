@@ -1,0 +1,13 @@
+name: SciroccaMotorizzazione
+version: 1.0.0
+main: me.adryh.motorizzazione.MotorizzazionePlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, SciroccaTutorial, Veicoli]
+commands:
+  scuola: { description: "/scuola npc|punto|togli", permission: scirocca.admin }
+  patente: { description: "/patente [giocatore]" }
+  assicurazione: { description: "/assicurazione [npc|togli]" }
+  autovelox: { description: "/autovelox piazza [limite]|togli", permission: scirocca.admin }
+  sequestra: { description: "Sequestra il veicolo vicino (forze)" }
+  deposito: { description: "/deposito npc|togli", permission: scirocca.admin }

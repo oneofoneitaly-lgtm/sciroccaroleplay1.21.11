@@ -1,0 +1,9 @@
+pompieri:
+  # ogni quanti minuti scoppia un incendio (solo se c'e' un pompiere in servizio)
+  ogni-minuti: 15
+  premio: 150
+pesca:
+  canna: 60
+netturbino:
+  ogni-minuti: 3
+  paga: 35

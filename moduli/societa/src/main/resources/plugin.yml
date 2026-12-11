@@ -1,0 +1,17 @@
+name: SciroccaSocieta
+version: 1.0.0
+main: me.adryh.societa.SocietaPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, SciroccaTutorial]
+commands:
+  banda: { description: "/banda crea|invita|accetta|esci|caccia|info|lista" }
+  elezioni: { description: "/elezioni apri|chiudi|urna|togli" }
+  candida: { description: "Candidati alle elezioni" }
+  proposta: { description: "/proposta <giocatore>|accetta" }
+  sposa: { description: "/sposa <giocatore> <giocatore>|si" }
+  matrimonio: { description: "Il tuo matrimonio" }
+  divorzio: { description: "Divorzia" }
+  gioielliere: { description: "/gioielliere npc|togli", permission: scirocca.admin }
+  falsario: { description: "/falsario npc|togli", permission: scirocca.admin }
+  lettore: { description: "Prendi il lettore documenti" }

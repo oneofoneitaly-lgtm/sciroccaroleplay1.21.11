@@ -115,6 +115,31 @@ public final class Veicolo {
         return Math.max(0, Math.min(100, v));
     }
 
+    /** Velocita' del momento in km/h. */
+    public double kmh() {
+        return Math.abs(fisica.speed) / Fisica.KMH;
+    }
+
+    /** Porta il veicolo fermo in un altro punto (carro attrezzi). */
+    public void sposta(Location l) {
+        if (l.getWorld() == null) return;
+        boolean altroMondo = !l.getWorld().getName().equals(mondo);
+        mondo = l.getWorld().getName();
+        x = l.getX();
+        y = l.getY();
+        z = l.getZ();
+        fisica.yaw = l.getYaw();
+        fisica.vx = fisica.vz = fisica.speed = 0;
+        if (!spawnato()) return;
+        if (altroMondo) {
+            spawn();
+            return;
+        }
+        segui(base, posizioneBase(x, y, z, fisica.yaw));
+        muoviPosti();
+        aggiornaModelli();
+    }
+
     /** Nessuno al volante e (quasi) fermo. */
     public boolean parcheggiato() {
         return guidatore() == null && Math.abs(fisica.speed) < 0.02;
@@ -138,7 +163,8 @@ public final class Veicolo {
         return w != null && w.isChunkLoaded((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
     }
 
-    Player guidatore() {
+    /** Chi sta guidando, null se non c'e' nessuno. */
+    public Player guidatore() {
         if (base == null) return null;
         for (Entity e : base.getPassengers()) {
             if (e instanceof Player p) return p;

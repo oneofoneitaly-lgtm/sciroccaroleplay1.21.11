@@ -1,0 +1,13 @@
+bande:
+  costo: 2000
+  # quanto rende un territorio e ogni quanti minuti
+  rendita: 150
+  rendita-minuti: 10
+elezioni:
+  candidatura: 500
+  # lavoro dato a chi vince
+  lavoro: presidente
+matrimoni:
+  divorzio: 500
+falsi:
+  costo: 1500

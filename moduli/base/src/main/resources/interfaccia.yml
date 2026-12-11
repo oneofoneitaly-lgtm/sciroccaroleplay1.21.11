@@ -77,6 +77,10 @@ brevi:
   edilizia: "EDILIZIA"
   immobiliare: "IMMOBILI"
   discoteca: "DISCOTECA"
+  pompiere: "POMPIERI"
+  pescatore: "PESCATORE"
+  corriere: "CORRIERE"
+  netturbino: "NETTURBINO"
   cittadino: "CITTADINO"
 targhette:
   - staff4
@@ -108,4 +112,8 @@ targhette:
   - edilizia
   - immobiliare
   - discoteca
+  - pompiere
+  - pescatore
+  - corriere
+  - netturbino
   - cittadino

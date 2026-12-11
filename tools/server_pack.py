@@ -92,6 +92,7 @@ CITTA = _citta_menu()
 MENU.update(CITTA)
 import rp_menu_dati
 MENU.update(rp_menu_dati.MENU)
+MENU["quiz"] = dict(righe=5, domanda=[4], a=list(range(10, 17)), b=list(range(19, 26)), c=list(range(28, 35)), chiudi=[40])
 for i, k in enumerate(MENU):
     MENU[k]["carattere"] = 0xE000 + i * 4
 
@@ -284,6 +285,12 @@ def sfondo(nome):
                             ".##........"], {"#": C_BIANCO}, 2)
         for s in m["sinistra"] + m["destra"]:
             casella(d, s)
+    elif nome == "quiz":
+        casella(d, m["domanda"][0], 26)
+        for zona, colore in (("a", (66, 110, 190)), ("b", (190, 130, 40)), ("c", (66, 140, 52))):
+            x, y = angolo(m[zona][0])
+            rilievo(d, x, y, 126, 18, colore)
+        casella(d, m["chiudi"][0])
     elif nome == "lavori":
         for s in m["elenco"]:
             casella(d, s)
@@ -829,6 +836,8 @@ def genera():
     rp_vetri.genera()
     import rp_market
     rp_market.genera()
+    import rp_sistemi
+    rp_sistemi.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)

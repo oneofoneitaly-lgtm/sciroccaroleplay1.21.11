@@ -1,0 +1,10 @@
+name: SciroccaPersonaggio
+version: 1.0.0
+main: me.adryh.personaggio.PersonaggioPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, SciroccaTutorial]
+commands:
+  zaini: { description: "/zaini npc|togli", permission: scirocca.admin }
+  peso: { description: "Quanto stai portando" }
+  animale: { description: "/animale [npc|togli]" }

@@ -37,6 +37,20 @@ ICONE = [
     ((52, 160, 84), ".......|#######|#..#..#|#.###.#|#..#..#|#######|......."),       # contanti
     ((47, 112, 224), "...#...|.#####.|#######|.#.#.#.|.#.#.#.|.#.#.#.|#######"),      # banca
     ((201, 132, 54), "..###..|..#.#..|#######|###.###|##...##|###.###|#######"),      # lavoro
+    # riquadri degli altri plugin, nell'ordine di Riquadri.Icona
+    ((214, 74, 32), "...#...|..##...|..###..|.####.#|#######|##.#.##|.##.##."),      # fuoco
+    ((36, 140, 190), ".......|..###.#|.#.####|######.|.######|..###.#|......."),     # pesce
+    ((166, 112, 60), "..###..|.##.##.|###.###|#..#..#|#..#..#|#..#..#|#######"),     # pacco
+    ((70, 128, 70), "..#.#..|...#...|..###..|.#####.|#######|#######|.#####."),      # sacco
+    ((186, 50, 70), "##.....|######.|#######|######.|##.....|##.....|##....."),      # bandiera
+    ((90, 90, 190), "..###..|..#.#..|..###..|#######|#.....#|#.###.#|#######"),      # voto
+    ((40, 150, 120), "#######|#.....#|#.#.###|#.#...#|#...###|#.....#|#######"),     # patente
+    ((70, 74, 90), "#######|#..#..#|#.#.#.#|#..#..#|#######|...#...|..###.."),       # autovelox
+    ((214, 150, 30), "...##..|...##..|...##..|...##..|#..##..|##.##..|.###..."),     # gancio
+    ((120, 82, 160), "..###..|..#.#..|.#####.|#######|##...##|##...##|#######"),     # zaino
+    ((176, 110, 60), ".#...#.|###.###|.#...#.|...#...|..###..|.#####.|.##.##."),     # zampa
+    ((60, 130, 200), "...#...|..###..|.#####.|#######|.##.##.|.##.##.|.##.##."),     # casa
+    ((200, 56, 90), ".##.##.|#######|#######|#######|.#####.|..###..|...#..."),      # cuore
 ]
 
 # targhette: id -> (scritta, colore). Gli id sono quelli dei lavori; le prime sono dello staff (permesso).
@@ -52,6 +66,8 @@ TARGHETTE = [
     ("cracco", "DA CRACCO", (150, 110, 30)), ("leroymerlin", "LEROY MERLIN", (88, 156, 40)), ("bar", "BAR", (150, 90, 50)),
     ("farmacia", "FARMACIA", (30, 150, 90)), ("avvocato", "AVVOCATO", (110, 40, 56)), ("giornalista", "STAMPA", (70, 80, 150)),
     ("edilizia", "EDILIZIA", (206, 130, 20)), ("immobiliare", "IMMOBILI", (40, 130, 150)), ("discoteca", "DISCOTECA", (170, 50, 170)),
+    ("pompiere", "POMPIERI", (220, 80, 24)), ("pescatore", "PESCATORE", (30, 120, 170)),
+    ("corriere", "CORRIERE", (150, 100, 50)), ("netturbino", "NETTURBINO", (70, 130, 60)),
     ("cittadino", "CITTADINO", (108, 112, 124)),
 ]
 
@@ -406,7 +422,7 @@ def genera():
     menu_uscita()
     # tre altezze: in alto (boss bar), in basso accanto alla hotbar, e una riga sopra (il lavoro).
     # Il testo della boss bar sta a y=3; lo shader porta in fondo le scritte con colore speciale.
-    for nome, base in (("barra", 7), ("soldi", -12), ("lavoro", -12)):
+    for nome, base in (("barra", 7), ("soldi", -12), ("lavoro", -12), *((f"pan_{r}", 7 - 17 * r) for r in range(4))):
         _font(nome, [(c, img, file, base - scost, img.height) for c, img, file, scost in _pezzi()])
     _font("tag", [(chr(0xE300 + i), etichetta(n, t, col), f"tag/{n}", 8, 9) for i, (n, t, col) in enumerate(TARGHETTE)]
           + [(chr(0xE360 + i), simbolo(s), f"tag/sesso_{s.lower()}", 8, 9) for i, s in enumerate(SIMBOLI)])

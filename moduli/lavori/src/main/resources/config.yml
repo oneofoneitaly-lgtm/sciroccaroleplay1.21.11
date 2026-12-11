@@ -175,3 +175,27 @@ lavori:
     stipendio: 200
     libero: false
     gradi: ["Buttafuori", "Barman", "DJ", "Direttore"]
+  pompiere:
+    nome: "Vigili del Fuoco"
+    descrizione: "Spegne gli incendi"
+    stipendio: 320
+    libero: true
+    gradi: ["Allievo", "Vigile", "Caposquadra", "Comandante"]
+  pescatore:
+    nome: "Pescatore"
+    descrizione: "Pesca e vende al mercato"
+    stipendio: 120
+    libero: true
+    gradi: ["Mozzo", "Pescatore", "Capitano"]
+  corriere:
+    nome: "Corriere"
+    descrizione: "Consegna pacchi in citta'"
+    stipendio: 150
+    libero: true
+    gradi: ["Fattorino", "Corriere", "Responsabile"]
+  netturbino:
+    nome: "Netturbino"
+    descrizione: "Tiene pulita la citta'"
+    stipendio: 160
+    libero: true
+    gradi: ["Operatore", "Netturbino", "Capo squadra"]

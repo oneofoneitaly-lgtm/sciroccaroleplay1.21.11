@@ -169,7 +169,21 @@ def shader():
         color.rgb = VEICOLI_TINTE[code.b];
     }
 
-    sphericalVertexDistance""" % (len(TINTE), W + 6, SU, len(TINTE), len(TINTE))
+
+    // Riquadri degli altri plugin (253, 245..250, n): ognuno nel suo angolo.
+    if (ProjMat[2][3] == 0.0 && code.r == 253 && code.g >= 245 && code.g <= 250 && code.b < %d) {
+        float meta = floor(ceil(2.0 / abs(ProjMat[0][0]) - 0.001) / 2.0) * abs(ProjMat[0][0]);
+        float px = abs(ProjMat[1][1]);
+        if (code.g == 250) { gl_Position.x -= meta; gl_Position.y -= 1.0 - 73.0 * px; }      // sinistra, a meta'
+        if (code.g == 249) { gl_Position.x += meta; gl_Position.y -= 30.0 * px; }            // in alto a destra
+        if (code.g == 248) { gl_Position.x -= meta; gl_Position.y -= 4.0 * px; }             // in alto a sinistra
+        if (code.g == 247) { gl_Position.x += meta; gl_Position.y -= 2.0 - 125.0 * px; }     // destra, in basso
+        if (code.g == 246) { gl_Position.x -= meta; gl_Position.y -= 2.0 - 39.0 * px; }      // sopra il lavoro
+        if (code.g == 245) { gl_Position.y -= 21.0 * px; }                                   // sotto i riquadri in alto
+        color.rgb = VEICOLI_TINTE[code.b];
+    }
+
+    sphericalVertexDistance""" % (len(TINTE), W + 6, SU, len(TINTE), len(TINTE), len(TINTE))
     assert "\n    sphericalVertexDistance" in base
     return base.replace("\n    sphericalVertexDistance", ramo, 1)
 

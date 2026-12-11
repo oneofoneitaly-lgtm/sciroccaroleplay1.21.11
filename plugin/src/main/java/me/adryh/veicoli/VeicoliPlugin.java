@@ -286,9 +286,25 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         return "ZAR" + caratteri("ABCDEFGHJKLMNPRSTUVWXYZ0123456789", 8) + cifre(6);
     }
 
+    /** Mezzi che non si possono tirare fuori (sequestro): id -> motivo. */
+    private final java.util.Map<UUID, String> blocchi = new java.util.HashMap<>();
+
+    public void blocca(UUID id, String motivo) {
+        blocchi.put(id, motivo);
+    }
+
+    public void sblocca(UUID id) {
+        blocchi.remove(id);
+    }
+
     /** Mette il veicolo nel mondo davanti al giocatore. false se non c'e' spazio. */
     public boolean piazza(Veicolo v, Player p) {
         if (v.fuori) return false;
+        String motivo = blocchi.get(v.id);
+        if (motivo != null) {
+            p.sendMessage(net.kyori.adventure.text.Component.text(motivo, net.kyori.adventure.text.format.NamedTextColor.RED));
+            return false;
+        }
         float yaw = p.getLocation().getYaw();
         double r = Math.toRadians(yaw), distanza = v.tipo.lunghezza() / 2 + 2;
         Location l = p.getLocation().add(-Math.sin(r) * distanza, 0, Math.cos(r) * distanza);

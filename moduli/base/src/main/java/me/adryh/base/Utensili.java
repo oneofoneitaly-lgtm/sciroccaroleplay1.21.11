@@ -31,6 +31,26 @@ public final class Utensili {
         metti("dose_erba", "bustina di erba", "merce illegale", 16);
         metti("dose_coca", "bustina di polvere", "merce illegale", 16);
         metti("dose_funghi", "bustina di funghi", "merce illegale", 16);
+        metti("estintore", "estintore", "destro sul fuoco: lo spegni", 1);
+        metti("lancia", "lancia antincendio", "tieni premuto destro sul fuoco", 1);
+        metti("canna_pro", "canna da pesca", "la canna del pescatore", 1);
+        metti("pesce_sardina", "sardina", "si vende al mercato del pesce", 16);
+        metti("pesce_orata", "orata", "si vende al mercato del pesce", 16);
+        metti("pesce_tonno", "tonno", "si vende al mercato del pesce", 16);
+        metti("pesce_spada", "pesce spada", "si vende al mercato del pesce", 16);
+        metti("polpo", "polpo", "si vende al mercato del pesce", 16);
+        metti("scarpone", "vecchio scarpone", "non vale niente", 16);
+        metti("pacco", "pacco", "da consegnare", 1);
+        metti("sacco", "sacco di rifiuti", "portalo alla discarica", 1);
+        metti("anello", "anello di fidanzamento", "serve per la proposta", 1);
+        metti("fede", "fede nuziale", "serve per sposarsi", 1);
+        metti("bouquet", "bouquet", "destro per lanciarlo", 1);
+        metti("lettore_doc", "lettore documenti", "destro su una persona: controlli i documenti", 1);
+        metti("scheda_voto", "scheda elettorale", "un voto a testa", 1);
+        metti("crocchette", "crocchette", "destro: dai da mangiare al tuo animale", 16);
+        metti("zaino_piccolo", "zaino", "destro: lo apri (porti 10 kg in piu')", 1);
+        metti("zaino_grande", "zaino da montagna", "destro: lo apri (porti 20 kg in piu')", 1);
+        metti("gancio_traino", "gancio da traino", "destro su un veicolo: lo traini", 1);
     }
 
     private Utensili() {}

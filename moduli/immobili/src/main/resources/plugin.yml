@@ -1,0 +1,8 @@
+name: SciroccaCase
+version: 1.0.0
+main: me.adryh.immobili.CasePlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, SciroccaTutorial]
+commands:
+  casa: { description: "/casa mie|chiave|invita|caccia|vendi|crea|togli|npc" }

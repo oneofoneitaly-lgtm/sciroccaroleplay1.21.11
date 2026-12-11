@@ -1,0 +1,11 @@
+name: SciroccaMestieri
+version: 1.0.0
+main: me.adryh.mestieri.MestieriPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+depend: [SciroccaBase, SciroccaTutorial]
+commands:
+  pompieri: { description: "/pompieri npc|idrante|focolaio|incendio|togli", permission: scirocca.admin }
+  pescatore: { description: "/pescatore npc|togli", permission: scirocca.admin }
+  corriere: { description: "/corriere npc|indirizzo <nome>|togli", permission: scirocca.admin }
+  netturbino: { description: "/netturbino npc|cassonetto|togli", permission: scirocca.admin }
