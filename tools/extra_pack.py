@@ -399,6 +399,8 @@ def genera(cartella_veicoli, cartella_armi, cartella_citta=None):
         f.write("# generato da tools/extra_pack.py - le misure sono in blocchi\n")
         yaml.safe_dump(dict(veicoli=catalogo), f, sort_keys=False, allow_unicode=True,
                        default_flow_style=None, width=200)
+    import posti
+    posti.applica(f"{ROOT}/plugin/src/main/resources/extra.yml")
     with zipfile.ZipFile(ZIP, "w", zipfile.ZIP_DEFLATED) as z:
         for d, _, fs in os.walk(USCITA):
             for n in sorted(fs):

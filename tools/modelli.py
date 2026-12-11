@@ -311,6 +311,8 @@ def main(only=()):
         if posti:
             yml += ["    passeggeri:"] + [f"      - [{u/16:.4f}, {y/16:.4f}, {f/16:.4f}]" for u, y, f in posti]
     open(f"{ROOT}/plugin/src/main/resources/veicoli.yml", "w").write("\n".join(yml) + "\n")
+    import posti as sedili_extra
+    sedili_extra.applica(f"{ROOT}/plugin/src/main/resources/veicoli.yml")
     json.dump({"pack": {"description": "Veicoli - @Adryh01", "pack_format": 75, "min_format": 75, "max_format": 75}},
               open(f"{PACK}/pack.mcmeta", "w"), indent=1)
     suoni([v for v, *_ in CARS + BIKES])

@@ -363,6 +363,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (guida && v.guidatore() == null) {
             v.sali(p);
         } else if (v.guidatore() == null && !guida) {
+            if (v.saliDietro(p)) return;          // senza chiavi ci si puo' sedere da passeggero e aspettare
             p.sendActionBar(Component.text(Veicolo.piccolo("non hai le chiavi di questo veicolo."), NamedTextColor.RED));
         } else if (!v.saliDietro(p) && !v.tipo.passeggeri().isEmpty()) {
             p.sendActionBar(Component.text(Veicolo.piccolo("posti finiti."), NamedTextColor.RED));

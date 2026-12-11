@@ -17,11 +17,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.0488]
-    passeggeri:
-    - [0.6, 0.725, 0.0488]
-    - [-0.6, 0.725, -1.0512]
-    - [-0.0, 0.725, -1.0512]
-    - [0.6, 0.725, -1.0512]
     lunghezza: 4.6484
     larghezza: 2.4
     altezza: 2.0045
@@ -30,6 +25,11 @@ veicoli:
     - [1.05, 0.3398, 1.1488, true]
     - [-1.05, 0.3398, -1.4512, false]
     - [1.05, 0.3398, -1.4512, false]
+    passeggeri:
+    - [0.6, 0.725, 0.0488]
+    - [-0.6, 0.725, -1.0512]
+    - [-0.0, 0.725, -1.0512]
+    - [0.6, 0.725, -1.0512]
   s_berlina_grigia:
     nome: Berlina grigia
     categoria: comuni
@@ -47,11 +47,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.5103]
-    passeggeri:
-    - [0.6, 0.725, 0.5103]
-    - [-0.6, 0.725, -0.5897]
-    - [-0.0, 0.725, -0.5897]
-    - [0.6, 0.725, -0.5897]
     lunghezza: 5.5713
     larghezza: 2.4
     altezza: 2.0045
@@ -60,6 +55,11 @@ veicoli:
     - [1.05, 0.3398, 1.6103, true]
     - [-1.05, 0.3398, -1.6897, false]
     - [1.05, 0.3398, -1.6897, false]
+    passeggeri:
+    - [0.6, 0.725, 0.5103]
+    - [-0.6, 0.725, -0.5897]
+    - [-0.0, 0.725, -0.5897]
+    - [0.6, 0.725, -0.5897]
   s_berlina_marrone:
     nome: Berlina marrone
     categoria: comuni
@@ -77,11 +77,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4949]
-    passeggeri:
-    - [0.6, 0.725, 0.4949]
-    - [-0.6, 0.725, -0.6051]
-    - [-0.0, 0.725, -0.6051]
-    - [0.6, 0.725, -0.6051]
     lunghezza: 5.5337
     larghezza: 2.4
     altezza: 2.0045
@@ -90,6 +85,11 @@ veicoli:
     - [1.05, 0.3398, 1.5949, true]
     - [-1.05, 0.3398, -1.7051, false]
     - [1.05, 0.3398, -1.7051, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4949]
+    - [-0.6, 0.725, -0.6051]
+    - [-0.0, 0.725, -0.6051]
+    - [0.6, 0.725, -0.6051]
   s_berlina_nera:
     nome: Berlina nera
     categoria: comuni
@@ -107,11 +107,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4949]
-    passeggeri:
-    - [0.6, 0.725, 0.4949]
-    - [-0.6, 0.725, -0.6051]
-    - [-0.0, 0.725, -0.6051]
-    - [0.6, 0.725, -0.6051]
     lunghezza: 5.5337
     larghezza: 2.4
     altezza: 2.0045
@@ -120,6 +115,11 @@ veicoli:
     - [1.05, 0.3398, 1.5949, true]
     - [-1.05, 0.3398, -1.7051, false]
     - [1.05, 0.3398, -1.7051, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4949]
+    - [-0.6, 0.725, -0.6051]
+    - [-0.0, 0.725, -0.6051]
+    - [0.6, 0.725, -0.6051]
   s_familiare:
     nome: Familiare
     categoria: comuni
@@ -137,11 +137,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4761]
-    passeggeri:
-    - [0.6, 0.725, 0.4761]
-    - [-0.6, 0.725, -0.6239]
-    - [-0.0, 0.725, -0.6239]
-    - [0.6, 0.725, -0.6239]
     lunghezza: 5.6396
     larghezza: 2.4
     altezza: 2.209
@@ -150,6 +145,11 @@ veicoli:
     - [1.05, 0.3398, 1.5761, true]
     - [-1.05, 0.3398, -1.7239, false]
     - [1.05, 0.3398, -1.7239, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4761]
+    - [-0.6, 0.725, -0.6239]
+    - [-0.0, 0.725, -0.6239]
+    - [0.6, 0.725, -0.6239]
   s_berlina_rossa:
     nome: Berlina rossa
     categoria: comuni
@@ -167,11 +167,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.5103]
-    passeggeri:
-    - [0.6, 0.725, 0.5103]
-    - [-0.6, 0.725, -0.5897]
-    - [-0.0, 0.725, -0.5897]
-    - [0.6, 0.725, -0.5897]
     lunghezza: 5.5713
     larghezza: 2.4
     altezza: 2.0045
@@ -180,6 +175,11 @@ veicoli:
     - [1.05, 0.3398, 1.6103, true]
     - [-1.05, 0.3398, -1.6897, false]
     - [1.05, 0.3398, -1.6897, false]
+    passeggeri:
+    - [0.6, 0.725, 0.5103]
+    - [-0.6, 0.725, -0.5897]
+    - [-0.0, 0.725, -0.5897]
+    - [0.6, 0.725, -0.5897]
   s_pickup:
     nome: Pick-up
     categoria: comuni
@@ -197,14 +197,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4932]
-    passeggeri:
-    - [0.6, 0.725, 0.4932]
-    - [-0.6, 0.725, -0.6068]
-    - [-0.0, 0.725, -0.6068]
-    - [0.6, 0.725, -0.6068]
-    - [-0.6, 0.725, -1.7068]
-    - [-0.0, 0.725, -1.7068]
-    - [0.6, 0.725, -1.7068]
     lunghezza: 5.5371
     larghezza: 2.4
     altezza: 2.0045
@@ -213,6 +205,14 @@ veicoli:
     - [1.05, 0.3398, 1.5932, true]
     - [-1.05, 0.3398, -1.7068, false]
     - [1.05, 0.3398, -1.7068, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    - [-0.6, 0.725, -0.6068]
+    - [-0.0, 0.725, -0.6068]
+    - [0.6, 0.725, -0.6068]
+    - [-0.6, 0.725, -1.7068]
+    - [-0.0, 0.725, -1.7068]
+    - [0.6, 0.725, -1.7068]
   s_berlina_viola:
     nome: Berlina viola
     categoria: comuni
@@ -230,11 +230,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4932]
-    passeggeri:
-    - [0.6, 0.725, 0.4932]
-    - [-0.6, 0.725, -0.6068]
-    - [-0.0, 0.725, -0.6068]
-    - [0.6, 0.725, -0.6068]
     lunghezza: 5.5371
     larghezza: 2.4
     altezza: 2.0045
@@ -243,6 +238,11 @@ veicoli:
     - [1.05, 0.3398, 1.5932, true]
     - [-1.05, 0.3398, -1.7068, false]
     - [1.05, 0.3398, -1.7068, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    - [-0.6, 0.725, -0.6068]
+    - [-0.0, 0.725, -0.6068]
+    - [0.6, 0.725, -0.6068]
   s_cabrio:
     nome: Cabrio
     categoria: comuni
@@ -260,11 +260,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4761]
-    passeggeri:
-    - [0.6, 0.725, 0.4761]
-    - [-0.6, 0.725, -0.6239]
-    - [-0.0, 0.725, -0.6239]
-    - [0.6, 0.725, -0.6239]
     lunghezza: 5.5713
     larghezza: 2.4
     altezza: 2.0147
@@ -273,6 +268,11 @@ veicoli:
     - [1.05, 0.3398, 1.5761, true]
     - [-1.05, 0.3398, -1.7239, false]
     - [1.05, 0.3398, -1.7239, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4761]
+    - [-0.6, 0.725, -0.6239]
+    - [-0.0, 0.725, -0.6239]
+    - [0.6, 0.725, -0.6239]
   s_supercar:
     nome: Supercar
     categoria: sportivi
@@ -290,8 +290,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.3714]
-    passeggeri:
-    - [0.6, 0.725, 0.3714]
     lunghezza: 5.7434
     larghezza: 2.4
     altezza: 2.2096
@@ -300,6 +298,8 @@ veicoli:
     - [1.05, 0.3398, 1.4714, true]
     - [-1.05, 0.3398, -1.8286, false]
     - [1.05, 0.3398, -1.8286, false]
+    passeggeri:
+    - [0.6, 0.725, 0.3714]
   s_spider:
     nome: Spider
     categoria: sportivi
@@ -317,11 +317,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4902]
-    passeggeri:
-    - [0.6, 0.725, 0.4902]
-    - [-0.6, 0.725, -0.6098]
-    - [-0.0, 0.725, -0.6098]
-    - [0.6, 0.725, -0.6098]
     lunghezza: 5.5996
     larghezza: 2.4
     altezza: 2.0045
@@ -330,6 +325,11 @@ veicoli:
     - [1.05, 0.3398, 1.5902, true]
     - [-1.05, 0.3398, -1.7098, false]
     - [1.05, 0.3398, -1.7098, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4902]
+    - [-0.6, 0.725, -0.6098]
+    - [-0.0, 0.725, -0.6098]
+    - [0.6, 0.725, -0.6098]
   s_suv_lusso:
     nome: SUV di lusso
     categoria: lusso
@@ -347,11 +347,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4932]
-    passeggeri:
-    - [0.6, 0.725, 0.4932]
-    - [-0.6, 0.725, -0.6068]
-    - [-0.0, 0.725, -0.6068]
-    - [0.6, 0.725, -0.6068]
     lunghezza: 5.5371
     larghezza: 2.4
     altezza: 2.0756
@@ -360,6 +355,11 @@ veicoli:
     - [1.05, 0.3398, 1.5932, true]
     - [-1.05, 0.3398, -1.7068, false]
     - [1.05, 0.3398, -1.7068, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    - [-0.6, 0.725, -0.6068]
+    - [-0.0, 0.725, -0.6068]
+    - [0.6, 0.725, -0.6068]
   s_muscle:
     nome: Muscle car
     categoria: sportivi
@@ -377,11 +377,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4932]
-    passeggeri:
-    - [0.6, 0.725, 0.4932]
-    - [-0.6, 0.725, -0.6068]
-    - [-0.0, 0.725, -0.6068]
-    - [0.6, 0.725, -0.6068]
     lunghezza: 5.5371
     larghezza: 2.4
     altezza: 2.0045
@@ -390,6 +385,11 @@ veicoli:
     - [1.05, 0.3398, 1.5932, true]
     - [-1.05, 0.3398, -1.7068, false]
     - [1.05, 0.3398, -1.7068, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
+    - [-0.6, 0.725, -0.6068]
+    - [-0.0, 0.725, -0.6068]
+    - [0.6, 0.725, -0.6068]
   s_limousine:
     nome: Limousine
     categoria: lusso
@@ -407,14 +407,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 1.0181]
-    passeggeri:
-    - [0.6, 0.725, 1.0181]
-    - [-0.6, 0.725, -0.0819]
-    - [-0.0, 0.725, -0.0819]
-    - [0.6, 0.725, -0.0819]
-    - [-0.6, 0.725, -1.1819]
-    - [-0.0, 0.725, -1.1819]
-    - [0.6, 0.725, -1.1819]
     lunghezza: 6.5283
     larghezza: 2.4
     altezza: 2.0045
@@ -423,6 +415,14 @@ veicoli:
     - [1.05, 0.3398, 2.1181, true]
     - [-1.05, 0.3398, -2.1319, false]
     - [1.05, 0.3398, -2.1319, false]
+    passeggeri:
+    - [0.6, 0.725, 1.0181]
+    - [-0.6, 0.725, -0.0819]
+    - [-0.0, 0.725, -0.0819]
+    - [0.6, 0.725, -0.0819]
+    - [-0.6, 0.725, -1.1819]
+    - [-0.0, 0.725, -1.1819]
+    - [0.6, 0.725, -1.1819]
   s_lowrider:
     nome: Lowrider
     categoria: lusso
@@ -440,8 +440,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, -0.1411]
-    passeggeri:
-    - [0.6, 0.725, -0.1411]
     lunghezza: 5.8095
     larghezza: 2.4
     altezza: 2.0113
@@ -450,6 +448,8 @@ veicoli:
     - [1.05, 0.3398, 1.4589, true]
     - [-1.05, 0.3398, -1.8411, false]
     - [1.05, 0.3398, -1.8411, false]
+    passeggeri:
+    - [0.6, 0.725, -0.1411]
   s_depoca:
     nome: Auto d'epoca
     categoria: lusso
@@ -467,11 +467,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.0659]
-    passeggeri:
-    - [0.6, 0.725, 0.0659]
-    - [-0.6, 0.725, -1.0341]
-    - [-0.0, 0.725, -1.0341]
-    - [0.6, 0.725, -1.0341]
     lunghezza: 5.0244
     larghezza: 2.4
     altezza: 2.0045
@@ -480,6 +475,11 @@ veicoli:
     - [1.05, 0.3398, 1.5659, true]
     - [-1.2, 0.3398, -1.7341, false]
     - [1.2, 0.3398, -1.7341, false]
+    passeggeri:
+    - [0.6, 0.725, 0.0659]
+    - [-0.6, 0.725, -1.0341]
+    - [-0.0, 0.725, -1.0341]
+    - [0.6, 0.725, -1.0341]
   s_furgone:
     nome: Furgone
     categoria: lavoro
@@ -497,8 +497,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.7495]
-    passeggeri:
-    - [0.6, 0.725, 0.7495]
     lunghezza: 5.9814
     larghezza: 2.4
     altezza: 2.249
@@ -507,6 +505,8 @@ veicoli:
     - [1.05, 0.3398, 1.8495, true]
     - [-1.05, 0.3398, -1.4505, false]
     - [1.05, 0.3398, -1.4505, false]
+    passeggeri:
+    - [0.6, 0.725, 0.7495]
   s_taxi:
     nome: Taxi
     categoria: lavoro
@@ -524,11 +524,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.5444]
-    passeggeri:
-    - [0.6, 0.725, 0.5444]
-    - [-0.6, 0.725, -0.5556]
-    - [-0.0, 0.725, -0.5556]
-    - [0.6, 0.725, -0.5556]
     lunghezza: 5.5029
     larghezza: 2.4
     altezza: 2.0147
@@ -537,6 +532,11 @@ veicoli:
     - [1.05, 0.3398, 1.6444, true]
     - [-1.05, 0.3398, -1.6556, false]
     - [1.05, 0.3398, -1.6556, false]
+    passeggeri:
+    - [0.6, 0.725, 0.5444]
+    - [-0.6, 0.725, -0.5556]
+    - [-0.0, 0.725, -0.5556]
+    - [0.6, 0.725, -0.5556]
   s_postale:
     nome: Furgone postale
     categoria: lavoro
@@ -554,8 +554,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.4932]
-    passeggeri:
-    - [0.6, 0.725, 0.4932]
     lunghezza: 5.5371
     larghezza: 2.4
     altezza: 2.0986
@@ -564,6 +562,8 @@ veicoli:
     - [1.05, 0.3398, 1.5932, true]
     - [-1.05, 0.3398, -1.7068, false]
     - [1.05, 0.3398, -1.7068, false]
+    passeggeri:
+    - [0.6, 0.725, 0.4932]
   s_camion:
     nome: Camion
     categoria: lavoro
@@ -581,8 +581,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.975, 0.7324]
-    passeggeri:
-    - [0.6, 0.975, 0.7324]
     lunghezza: 5.8789
     larghezza: 2.4
     altezza: 2.5566
@@ -591,6 +589,8 @@ veicoli:
     - [1.05, 0.3398, 1.8324, true]
     - [-1.05, 0.3398, -1.4676, false]
     - [1.05, 0.3398, -1.4676, false]
+    passeggeri:
+    - [0.6, 0.975, 0.7324]
   s_autobus:
     nome: Autobus
     categoria: lavoro
@@ -608,6 +608,14 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 2.0215]
+    lunghezza: 6.2891
+    larghezza: 2.4
+    altezza: 2.0891
+    ruote:
+    - [-1.05, 0.3398, 2.0215, true]
+    - [1.05, 0.3398, 2.0215, true]
+    - [-1.05, 0.3398, -1.6285, false]
+    - [1.05, 0.3398, -1.6285, false]
     passeggeri:
     - [-0.6, 0.725, 0.9215]
     - [-0.6, 0.725, -0.1785]
@@ -617,14 +625,6 @@ veicoli:
     - [-0.6, 0.725, -2.3785]
     - [-0.0, 0.725, -2.3785]
     - [0.6, 0.725, -2.3785]
-    lunghezza: 6.2891
-    larghezza: 2.4
-    altezza: 2.0891
-    ruote:
-    - [-1.05, 0.3398, 2.0215, true]
-    - [1.05, 0.3398, 2.0215, true]
-    - [-1.05, 0.3398, -1.6285, false]
-    - [1.05, 0.3398, -1.6285, false]
   s_rifiuti:
     nome: Camion dei rifiuti
     categoria: lavoro
@@ -642,8 +642,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 1.5923]
-    passeggeri:
-    - [0.6, 0.725, 1.5923]
     lunghezza: 5.3721
     larghezza: 2.4
     altezza: 2.2208
@@ -654,6 +652,8 @@ veicoli:
     - [0.9, 0.3398, -0.9577, false]
     - [-0.9, 0.3398, -1.7577, false]
     - [0.9, 0.3398, -1.7577, false]
+    passeggeri:
+    - [0.6, 0.725, 1.5923]
   s_cisterna:
     nome: Autocisterna
     categoria: lavoro
@@ -671,8 +671,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 2.0825]
-    passeggeri:
-    - [0.6, 0.725, 2.0825]
     lunghezza: 6.0498
     larghezza: 2.4
     altezza: 2.4199
@@ -681,6 +679,8 @@ veicoli:
     - [1.1, 0.3398, 1.8825, true]
     - [-0.5, 0.3398, -1.4175, false]
     - [0.6, 0.3398, -1.4175, false]
+    passeggeri:
+    - [0.6, 0.725, 2.0825]
   s_bisarca:
     nome: Carro attrezzi
     categoria: lavoro
@@ -698,8 +698,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 2.0437]
-    passeggeri:
-    - [0.6, 0.725, 2.0437]
     lunghezza: 6.1284
     larghezza: 2.4
     altezza: 2.0045
@@ -708,6 +706,8 @@ veicoli:
     - [1.05, 0.3398, 1.9437, true]
     - [-0.9, 0.3398, -1.3563, false]
     - [0.9, 0.3398, -1.3563, false]
+    passeggeri:
+    - [0.6, 0.725, 2.0437]
   s_ambulanza:
     nome: Ambulanza
     categoria: soccorso
@@ -725,8 +725,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 0.5786]
-    passeggeri:
-    - [0.6, 0.725, 0.5786]
     lunghezza: 5.9131
     larghezza: 2.4
     altezza: 2.3497
@@ -735,6 +733,10 @@ veicoli:
     - [1.05, 0.3398, 1.6786, true]
     - [-1.05, 0.3398, -1.6214, false]
     - [1.05, 0.3398, -1.6214, false]
+    passeggeri:
+    - [0.6, 0.725, 0.5786]
+    - [-0.6, 0.725, -0.7214]
+    - [0.6, 0.725, -0.7214]
   s_autopompa:
     nome: Autopompa
     categoria: soccorso
@@ -752,8 +754,6 @@ veicoli:
     pivot: 1.3262
     raggio-ruota: 0.3398
     sedile: [-0.6, 0.725, 1.7871]
-    passeggeri:
-    - [0.6, 0.725, 1.7871]
     lunghezza: 5.9473
     larghezza: 2.4
     altezza: 2.8301
@@ -764,6 +764,8 @@ veicoli:
     - [1.05, 0.3398, -0.7129, false]
     - [-1.05, 0.3398, -1.5129, false]
     - [1.05, 0.3398, -1.5129, false]
+    passeggeri:
+    - [0.6, 0.725, 1.7871]
   s_chopper:
     nome: Chopper
     categoria: moto
@@ -781,7 +783,6 @@ veicoli:
     pivot: 1.1414
     raggio-ruota: 0.45
     sedile: [0.0, 0.62, -0.2]
-    passeggeri: []
     lunghezza: 3.3787
     larghezza: 1.2
     altezza: 2.0203
@@ -791,6 +792,8 @@ veicoli:
     ruote-nel-modello: true
     sterzanti:
     - [0.0, -0.7965, 1.2437]
+    passeggeri:
+    - [0.0, 0.62, -0.7]
   s_moto_consegne:
     nome: Moto da consegne
     categoria: moto
@@ -808,7 +811,6 @@ veicoli:
     pivot: 1.1707
     raggio-ruota: 0.45
     sedile: [0.0, 0.66, -0.2]
-    passeggeri: []
     lunghezza: 3.0539
     larghezza: 1.2
     altezza: 1.6925
@@ -818,6 +820,8 @@ veicoli:
     ruote-nel-modello: true
     sterzanti:
     - [0.0, -0.7993, 1.1917]
+    passeggeri:
+    - [0.0, 0.66, -0.7]
   s_scooter:
     nome: Scooter
     categoria: moto
@@ -835,7 +839,6 @@ veicoli:
     pivot: 1.0809
     raggio-ruota: 0.45
     sedile: [0.0, 0.58, -0.2]
-    passeggeri: []
     lunghezza: 2.7973
     larghezza: 1.2
     altezza: 1.4525
@@ -845,6 +848,8 @@ veicoli:
     ruote-nel-modello: true
     sterzanti:
     - [0.0, -0.7753, 1.1436]
+    passeggeri:
+    - [0.0, 0.58, -0.7]
   s_quad:
     nome: Quad
     categoria: moto
@@ -862,7 +867,6 @@ veicoli:
     pivot: 0.8223
     raggio-ruota: 0.378
     sedile: [0.0, 0.72, -0.2]
-    passeggeri: []
     lunghezza: 2.2233
     larghezza: 1.8
     altezza: 1.2682
@@ -875,6 +879,8 @@ veicoli:
     sterzanti:
     - [-0.5172, -0.5273, 0.4688]
     - [0.5172, -0.5273, 0.4688]
+    passeggeri:
+    - [0.0, 0.72, -0.75]
   s_bici:
     nome: Bicicletta
     categoria: bici
@@ -921,11 +927,6 @@ veicoli:
     pivot: -0.0146
     raggio-ruota: 0.3
     sedile: [-0.4, 0.85, 0.1588]
-    passeggeri:
-    - [0.4, 0.85, 0.1588]
-    - [-0.4, 0.85, -0.7787]
-    - [0.4, 0.85, -0.7787]
-    - [0.0, 0.85, -1.7162]
     lunghezza: 6.0
     larghezza: 2.4
     altezza: 2.5994
@@ -938,6 +939,11 @@ veicoli:
     modo: barca
     eliche: []
     sterzanti: []
+    passeggeri:
+    - [0.4, 0.85, 0.1588]
+    - [-0.4, 0.85, -0.7787]
+    - [0.4, 0.85, -0.7787]
+    - [0.0, 0.85, -1.7162]
   s_elicottero:
     nome: Elicottero
     categoria: aerei
@@ -955,10 +961,6 @@ veicoli:
     pivot: 1.4189
     raggio-ruota: 0.3
     sedile: [0.3, 0.55, 2.1477]
-    passeggeri:
-    - [-0.3, 0.55, 2.1477]
-    - [0.3, 0.55, 1.054]
-    - [-0.3, 0.55, 1.054]
     lunghezza: 6.0
     larghezza: 2.2
     altezza: 3.7943
@@ -973,6 +975,10 @@ veicoli:
     - [-0.0034, 1.4379, 1.3997, y]
     - [-0.2466, 0.4432, -3.101, x]
     sterzanti: []
+    passeggeri:
+    - [-0.3, 0.55, 2.1477]
+    - [0.3, 0.55, 1.054]
+    - [-0.3, 0.55, 1.054]
   s_aereo_verde:
     nome: Aereo biplano
     categoria: aerei
@@ -1021,8 +1027,6 @@ veicoli:
     pivot: 2.2263
     raggio-ruota: 0.3
     sedile: [0.0, 0.95, 0.1562]
-    passeggeri:
-    - [0.0, 0.95, -1.4062]
     lunghezza: 6.0
     larghezza: 2.2
     altezza: 3.8174
@@ -1036,6 +1040,8 @@ veicoli:
     eliche:
     - [0.0, -0.6289, 3.5039, z]
     sterzanti: []
+    passeggeri:
+    - [0.0, 0.95, -1.4062]
   k_bc_car:
     nome: Citycar BC
     categoria: comuni
@@ -1053,8 +1059,6 @@ veicoli:
     pivot: 0.9013
     raggio-ruota: 0.45
     sedile: [-0.5, 0.25, -0.6]
-    passeggeri:
-    - [0.5, 0.25, -0.6]
     lunghezza: 5.8112
     larghezza: 2.6
     altezza: 1.7813
@@ -1067,6 +1071,8 @@ veicoli:
     sterzanti:
     - [1.0622, -0.3901, 1.7998]
     - [-1.0622, -0.3901, 1.7998]
+    passeggeri:
+    - [0.5, 0.25, -0.6]
   k_golf_cart:
     nome: Golf cart
     categoria: comuni
@@ -1084,7 +1090,6 @@ veicoli:
     pivot: 1.375
     raggio-ruota: 0.45
     sedile: [0.0, 0.6, -0.1]
-    passeggeri: []
     lunghezza: 3.5
     larghezza: 2.4062
     altezza: 2.6875
@@ -1097,6 +1102,8 @@ veicoli:
     sterzanti:
     - [0.9684, -1.0312, 1.2188]
     - [-0.9684, -1.0312, 1.2188]
+    passeggeri:
+    - [0.7, 0.6, -0.1]
   k_jeep:
     nome: Jeep scoperta
     categoria: comuni
@@ -1114,10 +1121,6 @@ veicoli:
     pivot: 1.7344
     raggio-ruota: 0.45
     sedile: [-0.6, 1.5, 0.3]
-    passeggeri:
-    - [0.6, 1.5, 0.3]
-    - [-0.5, 1.5, -0.5]
-    - [0.5, 1.5, -0.5]
     lunghezza: 5.5619
     larghezza: 2.6
     altezza: 3.4688
@@ -1130,6 +1133,10 @@ veicoli:
     sterzanti:
     - [1.0, -1.1094, 1.3448]
     - [-1.0, -1.1094, 1.4073]
+    passeggeri:
+    - [0.6, 1.5, 0.3]
+    - [-0.5, 1.5, -0.5]
+    - [0.5, 1.5, -0.5]
   k_car_ff40:
     nome: NF40
     categoria: sportivi
@@ -1147,8 +1154,6 @@ veicoli:
     pivot: 0.9244
     raggio-ruota: 0.45
     sedile: [-0.55, 0.3, -0.45]
-    passeggeri:
-    - [0.55, 0.3, -0.45]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 1.8274
@@ -1161,6 +1166,8 @@ veicoli:
     sterzanti:
     - [1.0622, -0.4131, 1.7067]
     - [-1.0622, -0.4131, 1.7067]
+    passeggeri:
+    - [0.55, 0.3, -0.45]
   k_f1_car:
     nome: Formula 1
     categoria: sportivi
@@ -1208,8 +1215,6 @@ veicoli:
     pivot: 0.9088
     raggio-ruota: 0.45
     sedile: [-0.45, 0.3, -0.6]
-    passeggeri:
-    - [0.45, 0.3, -0.6]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 1.7962
@@ -1222,6 +1227,8 @@ veicoli:
     sterzanti:
     - [1.0622, -0.3975, 1.499]
     - [-1.0622, -0.3975, 1.499]
+    passeggeri:
+    - [0.45, 0.3, -0.6]
   k_lf_car:
     nome: Supercar LF
     categoria: lusso
@@ -1239,8 +1246,6 @@ veicoli:
     pivot: 0.9013
     raggio-ruota: 0.45
     sedile: [-0.45, 0.3, -0.6]
-    passeggeri:
-    - [0.45, 0.3, -0.6]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 1.7812
@@ -1253,6 +1258,8 @@ veicoli:
     sterzanti:
     - [1.0622, -0.3901, 1.44]
     - [-1.0622, -0.3901, 1.44]
+    passeggeri:
+    - [0.45, 0.3, -0.6]
   k_las_car:
     nome: Hypercar LAS
     categoria: lusso
@@ -1270,8 +1277,6 @@ veicoli:
     pivot: 0.868
     raggio-ruota: 0.45
     sedile: [-0.6, 0.25, -0.5]
-    passeggeri:
-    - [0.45, 0.25, -0.5]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 1.7209
@@ -1284,6 +1289,8 @@ veicoli:
     sterzanti:
     - [1.0625, -0.3568, 1.4193]
     - [-1.0625, -0.3568, 1.4193]
+    passeggeri:
+    - [0.45, 0.25, -0.5]
   k_mlp_car:
     nome: Supercar MLP
     categoria: sportivi
@@ -1301,8 +1308,6 @@ veicoli:
     pivot: 0.898
     raggio-ruota: 0.45
     sedile: [-0.65, 0.25, -0.6]
-    passeggeri:
-    - [0.65, 0.25, -0.6]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 1.785
@@ -1315,6 +1320,8 @@ veicoli:
     sterzanti:
     - [1.0625, -0.3867, 1.5798]
     - [-1.0625, -0.3867, 1.5798]
+    passeggeri:
+    - [0.65, 0.25, -0.6]
   k_pgt3_car:
     nome: GT3
     categoria: sportivi
@@ -1332,8 +1339,6 @@ veicoli:
     pivot: 0.9458
     raggio-ruota: 0.45
     sedile: [-0.55, 0.3, -0.5]
-    passeggeri:
-    - [0.45, 0.3, -0.5]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 1.8702
@@ -1346,6 +1351,8 @@ veicoli:
     sterzanti:
     - [1.0622, -0.4345, 1.6029]
     - [-1.0622, -0.4345, 1.6029]
+    passeggeri:
+    - [0.45, 0.3, -0.5]
   k_ps_car:
     nome: Coupe' PS
     categoria: sportivi
@@ -1363,8 +1370,6 @@ veicoli:
     pivot: 0.9071
     raggio-ruota: 0.45
     sedile: [-0.5, 0.3, -0.5]
-    passeggeri:
-    - [0.5, 0.3, -0.5]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 1.8011
@@ -1377,6 +1382,8 @@ veicoli:
     sterzanti:
     - [1.0625, -0.3958, 1.6245]
     - [-1.0625, -0.3958, 1.6245]
+    passeggeri:
+    - [0.5, 0.3, -0.5]
   k_police_car:
     nome: Auto della polizia
     categoria: polizia
@@ -1394,8 +1401,6 @@ veicoli:
     pivot: 1.0732
     raggio-ruota: 0.45
     sedile: [-0.5, 0.4, -0.45]
-    passeggeri:
-    - [0.5, 0.4, -0.5]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 2.125
@@ -1408,6 +1413,10 @@ veicoli:
     sterzanti:
     - [1.0622, -0.5619, 1.606]
     - [-1.0622, -0.5619, 1.606]
+    passeggeri:
+    - [0.5, 0.4, -0.5]
+    - [-0.5, 0.4, -1.55]
+    - [0.5, 0.4, -1.55]
   k_ambulance:
     nome: Ambulanza City
     categoria: soccorso
@@ -1425,8 +1434,6 @@ veicoli:
     pivot: 1.6808
     raggio-ruota: 0.45
     sedile: [-0.6, 1.1, 1.3]
-    passeggeri:
-    - [0.6, 1.1, 1.3]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 3.3616
@@ -1439,6 +1446,10 @@ veicoli:
     sterzanti:
     - [1.125, -1.0283, 2.3439]
     - [-1.125, -1.0283, 2.3439]
+    passeggeri:
+    - [0.6, 1.1, 1.3]
+    - [-0.6, 1.1, 0.0]
+    - [0.6, 1.1, 0.0]
   k_firetruck:
     nome: Camion dei pompieri
     categoria: soccorso
@@ -1456,8 +1467,6 @@ veicoli:
     pivot: 2.232
     raggio-ruota: 0.45
     sedile: [-0.8, 1.6, -0.1]
-    passeggeri:
-    - [0.8, 1.5, -0.1]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.464
@@ -1470,6 +1479,8 @@ veicoli:
     sterzanti:
     - [1.375, -1.5714, 3.2217]
     - [-1.375, -1.5714, 3.2217]
+    passeggeri:
+    - [0.8, 1.5, -0.1]
   k_bus:
     nome: Autobus City
     categoria: lavoro
@@ -1487,6 +1498,18 @@ veicoli:
     pivot: 2.1527
     raggio-ruota: 0.45
     sedile: [-0.9, 1.2, -0.4]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 4.3053
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    sterzanti:
+    - [1.125, -1.4939, 3.5939]
+    - [-1.125, -1.4939, 3.5939]
     passeggeri:
     - [-0.8, 1.2, -2.1]
     - [0.8, 1.2, -2.1]
@@ -1500,18 +1523,6 @@ veicoli:
     - [0.8, 1.2, -8.4]
     - [-0.8, 1.2, -10.0]
     - [0.8, 1.2, -10.0]
-    lunghezza: 6.0
-    larghezza: 2.6
-    altezza: 4.3053
-    ruote:
-    - [-1.2, 0.45, 2.4, true]
-    - [1.2, 0.45, 2.4, true]
-    - [-1.2, 0.45, -2.4, false]
-    - [1.2, 0.45, -2.4, false]
-    ruote-nel-modello: true
-    sterzanti:
-    - [1.125, -1.4939, 3.5939]
-    - [-1.125, -1.4939, 3.5939]
   k_truck:
     nome: Camion City
     categoria: lavoro
@@ -1529,8 +1540,6 @@ veicoli:
     pivot: 1.813
     raggio-ruota: 0.45
     sedile: [-0.5, 1.4, 1.6]
-    passeggeri:
-    - [0.57, 1.4, 1.6]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 3.6261
@@ -1543,6 +1552,8 @@ veicoli:
     sterzanti:
     - [1.3438, -1.0705, 2.3482]
     - [-1.3438, -1.0705, 2.3482]
+    passeggeri:
+    - [0.57, 1.4, 1.6]
   k_garbage_truck:
     nome: Camion rifiuti City
     categoria: lavoro
@@ -1560,8 +1571,6 @@ veicoli:
     pivot: 2.31
     raggio-ruota: 0.45
     sedile: [-0.85, 1.7, 0.0]
-    passeggeri:
-    - [0.75, 1.6, 0.0]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.62
@@ -1574,6 +1583,8 @@ veicoli:
     sterzanti:
     - [1.5, -1.6494, 3.5631]
     - [-1.5, -1.6494, 3.5631]
+    passeggeri:
+    - [0.75, 1.6, 0.0]
   k_electric_tow_truck:
     nome: Carro attrezzi elettrico
     categoria: lavoro
@@ -1621,8 +1632,6 @@ veicoli:
     pivot: 1.2608
     raggio-ruota: 0.45
     sedile: [-0.6, 0.6, 0.0]
-    passeggeri:
-    - [0.6, 0.6, 0.0]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 2.5215
@@ -1635,6 +1644,8 @@ veicoli:
     sterzanti:
     - [0.9688, -0.6494, 0.6181]
     - [-0.9688, -0.6494, 0.6181]
+    passeggeri:
+    - [0.6, 0.6, 0.0]
   k_forklift:
     nome: Muletto
     categoria: lavoro
@@ -1739,8 +1750,6 @@ veicoli:
     pivot: 0.8247
     raggio-ruota: 0.3564
     sedile: [0.0, 0.7, 0.0]
-    passeggeri:
-    - [0.0, 0.7, -0.55]
     lunghezza: 2.7414
     larghezza: 1.0536
     altezza: 1.6493
@@ -1750,6 +1759,8 @@ veicoli:
     ruote-nel-modello: true
     sterzanti:
     - [-0.0, -0.3289, 0.875]
+    passeggeri:
+    - [0.0, 0.7, -0.55]
   k_motosport:
     nome: Moto sportiva
     categoria: moto
@@ -1767,7 +1778,6 @@ veicoli:
     pivot: 0.9172
     raggio-ruota: 0.4005
     sedile: [0.0, 0.7, -0.45]
-    passeggeri: []
     lunghezza: 3.0811
     larghezza: 1.1786
     altezza: 1.8344
@@ -1777,6 +1787,8 @@ veicoli:
     ruote-nel-modello: true
     sterzanti:
     - [-0.0, -0.4277, 1.051]
+    passeggeri:
+    - [0.0, 0.7, -0.95]
   k_quadbike:
     nome: Quad City
     categoria: moto
@@ -1794,7 +1806,6 @@ veicoli:
     pivot: 0.7769
     raggio-ruota: 0.2641
     sedile: [0.0, 0.7, -0.1]
-    passeggeri: []
     lunghezza: 2.0316
     larghezza: 1.3125
     altezza: 1.5538
@@ -1807,6 +1818,8 @@ veicoli:
     sterzanti:
     - [0.5312, -0.4644, 0.5467]
     - [-0.5312, -0.4644, 0.5467]
+    passeggeri:
+    - [0.0, 0.7, -0.6]
   k_hoverboard:
     nome: Hoverboard
     categoria: moto
@@ -1849,8 +1862,6 @@ veicoli:
     pivot: 0.5016
     raggio-ruota: 0.4202
     sedile: [0.0, 0.4, -0.2]
-    passeggeri:
-    - [0.0, 0.25, -0.9]
     lunghezza: 3.232
     larghezza: 1.1
     altezza: 1.0031
@@ -1861,6 +1872,8 @@ veicoli:
     - [0.44, 0.4202, -1.1958, false]
     ruote-nel-modello: true
     modo: barca
+    passeggeri:
+    - [0.0, 0.25, -0.9]
   k_speedboat:
     nome: Motoscafo City
     categoria: nautica
@@ -1878,8 +1891,6 @@ veicoli:
     pivot: 2.2812
     raggio-ruota: 0.45
     sedile: [-0.4, 1.1, -0.8]
-    passeggeri:
-    - [0.5, 1.1, -0.8]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.5625
@@ -1890,6 +1901,8 @@ veicoli:
     - [1.175, 0.45, -2.4, false]
     ruote-nel-modello: true
     modo: barca
+    passeggeri:
+    - [0.5, 1.1, -0.8]
   k_sea_rescue_speedboat:
     nome: Motovedetta di soccorso
     categoria: soccorso
@@ -1907,8 +1920,6 @@ veicoli:
     pivot: 2.2812
     raggio-ruota: 0.45
     sedile: [-0.4, 1.1, -0.8]
-    passeggeri:
-    - [0.5, 1.1, -0.8]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.5625
@@ -1919,6 +1930,8 @@ veicoli:
     - [1.175, 0.45, -2.4, false]
     ruote-nel-modello: true
     modo: barca
+    passeggeri:
+    - [0.5, 1.1, -0.8]
   k_luxury_boat:
     nome: Yacht
     categoria: nautica
@@ -1936,11 +1949,6 @@ veicoli:
     pivot: 1.2169
     raggio-ruota: 0.45
     sedile: [0.5, 0.6, -0.5]
-    passeggeri:
-    - [-0.5, 0.6, -0.5]
-    - [-0.6, 0.6, -2.2]
-    - [0.6, 0.6, -2.2]
-    - [0.0, 0.6, -3.7]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 2.2825
@@ -1951,6 +1959,11 @@ veicoli:
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
     modo: barca
+    passeggeri:
+    - [-0.5, 0.6, -0.5]
+    - [-0.6, 0.6, -2.2]
+    - [0.6, 0.6, -2.2]
+    - [0.0, 0.6, -3.7]
   k_nice_black_boat:
     nome: Yacht nero
     categoria: nautica
@@ -1968,10 +1981,6 @@ veicoli:
     pivot: 3.1219
     raggio-ruota: 0.45
     sedile: [0.0, 1.8, -1.0]
-    passeggeri:
-    - [-0.6, 1.8, -2.5]
-    - [0.6, 1.8, -2.5]
-    - [0.0, 1.8, -3.7]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 6.2438
@@ -1982,6 +1991,10 @@ veicoli:
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
     modo: barca
+    passeggeri:
+    - [-0.6, 1.8, -2.5]
+    - [0.6, 1.8, -2.5]
+    - [0.0, 1.8, -3.7]
   k_sailboat:
     nome: Barca a vela
     categoria: nautica
@@ -1999,8 +2012,6 @@ veicoli:
     pivot: 6.1188
     raggio-ruota: 0.45
     sedile: [-0.1, 1.1, -1.4]
-    passeggeri:
-    - [-0.1, 1.3, 5.7]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 12.2375
@@ -2011,6 +2022,8 @@ veicoli:
     - [1.2, 0.45, -2.4, false]
     ruote-nel-modello: true
     modo: barca
+    passeggeri:
+    - [-0.1, 1.3, 5.7]
   k_submarine:
     nome: Sottomarino
     categoria: nautica
@@ -2028,8 +2041,6 @@ veicoli:
     pivot: 1.6138
     raggio-ruota: 0.45
     sedile: [-0.45, 1.2, 0.9]
-    passeggeri:
-    - [0.45, 1.2, 0.9]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 3.1656
@@ -2042,6 +2053,8 @@ veicoli:
     modo: barca
     eliche:
     - [-0.0, 0.4487, -3.7413, y]
+    passeggeri:
+    - [0.45, 1.2, 0.9]
   k_plane:
     nome: Aereo a elica
     categoria: aerei
@@ -2145,6 +2158,19 @@ veicoli:
     pivot: 3.1348
     raggio-ruota: 0.45
     sedile: [-0.75, 1.3, -0.4]
+    lunghezza: 6.0
+    larghezza: 2.6
+    altezza: 6.2696
+    ruote:
+    - [-1.2, 0.45, 2.4, true]
+    - [1.2, 0.45, 2.4, true]
+    - [-1.2, 0.45, -2.4, false]
+    - [1.2, 0.45, -2.4, false]
+    ruote-nel-modello: true
+    modo: aereo
+    eliche:
+    - [2.8438, -2.3976, 4.2946, y]
+    - [-2.8438, -2.3976, 4.2946, x]
     passeggeri:
     - [0.75, 1.3, -0.4]
     - [0.7, 1.1, -4.1]
@@ -2159,19 +2185,6 @@ veicoli:
     - [-0.7, 1.1, -8.0]
     - [-0.7, 1.1, -9.2]
     - [-0.7, 1.1, -10.5]
-    lunghezza: 6.0
-    larghezza: 2.6
-    altezza: 6.2696
-    ruote:
-    - [-1.2, 0.45, 2.4, true]
-    - [1.2, 0.45, 2.4, true]
-    - [-1.2, 0.45, -2.4, false]
-    - [1.2, 0.45, -2.4, false]
-    ruote-nel-modello: true
-    modo: aereo
-    eliche:
-    - [2.8438, -2.3976, 4.2946, y]
-    - [-2.8438, -2.3976, 4.2946, x]
   k_helicopter15:
     nome: Elicottero City
     categoria: aerei
@@ -2189,10 +2202,6 @@ veicoli:
     pivot: 2.1626
     raggio-ruota: 0.45
     sedile: [0.5, 1.0, -0.2]
-    passeggeri:
-    - [-0.5, 1.0, -0.2]
-    - [-0.5, 1.0, -1.7]
-    - [0.5, 1.0, -1.7]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.3125
@@ -2206,6 +2215,10 @@ veicoli:
     eliche:
     - [-0.0, 1.2124, 2.0895, y]
     - [-0.0, 0.1186, -4.5667, x]
+    passeggeri:
+    - [-0.5, 1.0, -0.2]
+    - [-0.5, 1.0, -1.7]
+    - [0.5, 1.0, -1.7]
   k_m_helicopter:
     nome: Elicottero militare
     categoria: aerei
@@ -2223,8 +2236,6 @@ veicoli:
     pivot: 2.3501
     raggio-ruota: 0.45
     sedile: [0.5, 1.0, -0.6]
-    passeggeri:
-    - [-0.5, 1.0, -0.6]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.6875
@@ -2238,6 +2249,8 @@ veicoli:
     eliche:
     - [-0.0, 1.0249, 1.7083, y]
     - [0.3125, 1.5561, -4.3854, x]
+    passeggeri:
+    - [-0.5, 1.0, -0.6]
   k_m_helicopter2:
     nome: Elicottero d'assalto
     categoria: aerei
@@ -2255,8 +2268,6 @@ veicoli:
     pivot: 2.125
     raggio-ruota: 0.45
     sedile: [-0.55, 0.8, -0.4]
-    passeggeri:
-    - [0.45, 0.8, -0.4]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.25
@@ -2270,6 +2281,8 @@ veicoli:
     eliche:
     - [-0.0, 1.3125, 2.9688, y]
     - [-0.0, 1.9375, -2.9688, x]
+    passeggeri:
+    - [0.45, 0.8, -0.4]
   k_m_helicopter3:
     nome: Elicottero da trasporto
     categoria: aerei
@@ -2287,8 +2300,6 @@ veicoli:
     pivot: 2.095
     raggio-ruota: 0.45
     sedile: [-0.55, 0.8, -0.4]
-    passeggeri:
-    - [0.45, 0.8, -0.4]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.19
@@ -2302,6 +2313,8 @@ veicoli:
     eliche:
     - [5.75, -0.095, 1.2315, y]
     - [-5.75, -0.22, 1.2315, x]
+    passeggeri:
+    - [0.45, 0.8, -0.4]
   k_police_helicopter:
     nome: Elicottero polizia
     categoria: polizia
@@ -2319,8 +2332,6 @@ veicoli:
     pivot: 2.3501
     raggio-ruota: 0.45
     sedile: [0.5, 1.0, -0.6]
-    passeggeri:
-    - [-0.5, 1.0, -0.6]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.6875
@@ -2334,6 +2345,8 @@ veicoli:
     eliche:
     - [-0.0, 1.0249, 1.7083, y]
     - [0.3125, 1.5561, -4.3854, x]
+    passeggeri:
+    - [-0.5, 1.0, -0.6]
   k_fire_helicopter:
     nome: Elicottero pompieri
     categoria: soccorso
@@ -2351,8 +2364,6 @@ veicoli:
     pivot: 2.3501
     raggio-ruota: 0.45
     sedile: [0.5, 1.0, -0.6]
-    passeggeri:
-    - [-0.5, 1.0, -0.6]
     lunghezza: 6.0
     larghezza: 2.6
     altezza: 4.6875
@@ -2366,3 +2377,5 @@ veicoli:
     eliche:
     - [-0.0, 1.0249, 1.7083, y]
     - [0.3125, 1.5561, -4.3854, x]
+    passeggeri:
+    - [-0.5, 1.0, -0.6]

@@ -23,6 +23,10 @@ veicoli:
       - [0.9125, 0.4688, 1.6875, true]
       - [-0.9125, 0.4688, -1.5625, false]
       - [0.9125, 0.4688, -1.5625, false]
+    passeggeri:
+    - [0.4062, 0.375, -0.1875]
+    - [-0.4062, 0.375, -1.0375]
+    - [0.4062, 0.375, -1.0375]
   polizia_panda:
     nome: "Polizia Fiat Panda"
     categoria: polizia
@@ -46,6 +50,10 @@ veicoli:
       - [0.8438, 0.4375, 1.3125, true]
       - [-0.8438, 0.4375, -1.2500, false]
       - [0.8438, 0.4375, -1.2500, false]
+    passeggeri:
+    - [0.4062, 0.7125, 0.0]
+    - [-0.4062, 0.7125, -0.8]
+    - [0.4062, 0.7125, -0.8]
   polizia_jeep:
     nome: "Polizia Jeep Renegade"
     categoria: polizia
@@ -69,6 +77,10 @@ veicoli:
       - [0.8625, 0.5000, 1.4375, true]
       - [-0.8625, 0.5000, -1.3750, false]
       - [0.8625, 0.5000, -1.3750, false]
+    passeggeri:
+    - [0.4062, 0.7, -0.0625]
+    - [-0.4062, 0.7, -1.0125]
+    - [0.4062, 0.7, -1.0125]
   carabinieri_alfa:
     nome: "Carabinieri Alfa Giulia"
     categoria: carabinieri
@@ -92,6 +104,10 @@ veicoli:
       - [0.9125, 0.4688, 1.6875, true]
       - [-0.9125, 0.4688, -1.5625, false]
       - [0.9125, 0.4688, -1.5625, false]
+    passeggeri:
+    - [0.4062, 0.375, -0.1875]
+    - [-0.4062, 0.375, -1.0375]
+    - [0.4062, 0.375, -1.0375]
   carabinieri_panda:
     nome: "Carabinieri Fiat Panda"
     categoria: carabinieri
@@ -115,6 +131,10 @@ veicoli:
       - [0.8438, 0.4375, 1.3125, true]
       - [-0.8438, 0.4375, -1.2500, false]
       - [0.8438, 0.4375, -1.2500, false]
+    passeggeri:
+    - [0.4062, 0.7125, 0.0]
+    - [-0.4062, 0.7125, -0.8]
+    - [0.4062, 0.7125, -0.8]
   carabinieri_jeep:
     nome: "Carabinieri Jeep Renegade"
     categoria: carabinieri
@@ -138,6 +158,10 @@ veicoli:
       - [0.8625, 0.5000, 1.4375, true]
       - [-0.8625, 0.5000, -1.3750, false]
       - [0.8625, 0.5000, -1.3750, false]
+    passeggeri:
+    - [0.4062, 0.7, -0.0625]
+    - [-0.4062, 0.7, -1.0125]
+    - [0.4062, 0.7, -1.0125]
   finanza_alfa:
     nome: "Finanza Alfa Giulia"
     categoria: finanza
@@ -161,6 +185,10 @@ veicoli:
       - [0.9125, 0.4688, 1.6875, true]
       - [-0.9125, 0.4688, -1.5625, false]
       - [0.9125, 0.4688, -1.5625, false]
+    passeggeri:
+    - [0.4062, 0.375, -0.1875]
+    - [-0.4062, 0.375, -1.0375]
+    - [0.4062, 0.375, -1.0375]
   finanza_panda:
     nome: "Finanza Fiat Panda"
     categoria: finanza
@@ -184,6 +212,10 @@ veicoli:
       - [0.8438, 0.4375, 1.3125, true]
       - [-0.8438, 0.4375, -1.2500, false]
       - [0.8438, 0.4375, -1.2500, false]
+    passeggeri:
+    - [0.4062, 0.7125, 0.0]
+    - [-0.4062, 0.7125, -0.8]
+    - [0.4062, 0.7125, -0.8]
   finanza_jeep:
     nome: "Finanza Jeep Renegade"
     categoria: finanza
@@ -207,6 +239,10 @@ veicoli:
       - [0.8625, 0.5000, 1.4375, true]
       - [-0.8625, 0.5000, -1.3750, false]
       - [0.8625, 0.5000, -1.3750, false]
+    passeggeri:
+    - [0.4062, 0.7, -0.0625]
+    - [-0.4062, 0.7, -1.0125]
+    - [0.4062, 0.7, -1.0125]
   militare_jeep:
     nome: "Jeep Wrangler Esercito"
     categoria: militari
@@ -230,6 +266,10 @@ veicoli:
       - [0.7375, 0.5875, 1.5000, true]
       - [-0.7375, 0.5875, -1.3750, false]
       - [0.7375, 0.5875, -1.3750, false]
+    passeggeri:
+    - [0.4062, 0.825, -0.0625]
+    - [-0.4062, 0.825, -1.0125]
+    - [0.4062, 0.825, -1.0125]
   militare_defender:
     nome: "Land Rover Defender Esercito"
     categoria: militari
@@ -253,6 +293,12 @@ veicoli:
       - [0.8187, 0.5875, 1.6875, true]
       - [-0.8187, 0.5875, -1.6250, false]
       - [0.8187, 0.5875, -1.6250, false]
+    passeggeri:
+    - [0.4062, 0.9625, 0.125]
+    - [-0.4062, 0.9625, -0.875]
+    - [0.4062, 0.9625, -0.875]
+    - [-0.4062, 0.9625, -1.875]
+    - [0.4062, 0.9625, -1.875]
   scooter:
     nome: "Scooter"
     categoria: noleggio
@@ -278,3 +324,5 @@ veicoli:
     ruote:
       - [0.0000, 0.3200, 0.7200, true]
       - [0.0000, 0.3200, -0.6200, false]
+    passeggeri:
+    - [0.0, 0.84, -1.0]
