@@ -5,4 +5,4 @@ api-version: "1.21.11"
 author: "@Adryh01"
 depend: [SciroccaBase, SciroccaTutorial]
 commands:
-  hotel: { description: "/hotel reception|stanza|libera|togli|lista", permission: scirocca.admin }
+  hotel: { description: "/hotel reception|insegna|stanza|appartamento|libera|togli|lista", permission: scirocca.admin }

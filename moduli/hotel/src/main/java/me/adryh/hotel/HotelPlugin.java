@@ -52,10 +52,19 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.ArrayList;
+import java.time.format.DateTimeFormatter;
+import java.time.ZoneId;
+import java.time.Instant;
+import org.bukkit.entity.ItemDisplay;
+import me.adryh.base.Scelte;
 
-/** Hotel: la reception (NPC) affitta una stanza libera; ogni porta ha la sua scritta fissa - @Adryh01 */
+/**
+ * Hotel: la reception (NPC) affitta le stanze a ore; gli appartamenti si prendono dalla loro porta per
+ * qualche giorno. Ogni porta ha la sua scritta fissa e l'insegna dice dov'e' l'hotel - @Adryh01
+ */
 public final class HotelPlugin extends JavaPlugin implements Listener {
-    private static final String RECEPTION = "reception";
+    private static final String RECEPTION = "reception", INSEGNA = "insegna";
 
     private BasePlugin base;
     private TutorialPlugin tutorial;
@@ -67,6 +76,8 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         getConfig().addDefault("prezzo-ora", 40);
+        getConfig().addDefault("appartamento.prezzo", 250);
+        getConfig().addDefault("appartamento.giorni", 5);
         getConfig().options().copyDefaults(true);
         saveConfig();
         base = BasePlugin.get();
@@ -87,7 +98,20 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
     private List<String> stanze() {
         ConfigurationSection s = dati.getConfigurationSection("stanze");
         if (s == null) return List.of();
-        return s.getKeys(false).stream().sorted(Comparator.comparingInt(Integer::parseInt)).toList();
+        return s.getKeys(false).stream().sorted(Comparator.comparing((String k) -> appartamento(k))
+                .thenComparingInt(k -> Integer.parseInt(appartamento(k) ? k.substring(1) : k))).toList();
+    }
+
+    private static boolean appartamento(String n) {
+        return n.startsWith("a");
+    }
+
+    private static String nome(String n) {
+        return appartamento(n) ? "appartamento " + n.substring(1) : "stanza " + n;
+    }
+
+    private int giorni() {
+        return Math.max(1, getConfig().getInt("appartamento.giorni"));
     }
 
     private ConfigurationSection stanza(String n) {
@@ -114,6 +138,7 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
             });
             return List.of(npc, t);
         }
+        if (INSEGNA.equals(s.getString("tipo"))) return insegna(l);
         String n = s.getString("stanza");
         Component testo = scritta(n);
         return List.of(l.getWorld().spawn(l, TextDisplay.class, d -> {
@@ -127,18 +152,61 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         }));
     }
 
+    /** La grande scritta "qui c'e' l'hotel": si legge da tutte e due le parti, con la chiave sopra. */
+    private List<Entity> insegna(Location l) {
+        Component testo = Component.text(" HOTEL ", Testo.ORO).decorate(TextDecoration.BOLD)
+                .append(Component.newline()).append(Testo.t(" scirocca ", NamedTextColor.WHITE))
+                .append(Component.newline()).append(Testo.t(" stanze e appartamenti ", Testo.AZZURRO))
+                .append(Component.newline()).append(Testo.t(" ▼ l'hotel e' qui ▼ ", Testo.VERDE));
+        List<Entity> out = new ArrayList<>();
+        for (float giro : new float[]{0, 180}) {
+            Location faccia = l.clone();
+            faccia.setYaw(l.getYaw() + giro);
+            out.add(l.getWorld().spawn(faccia, TextDisplay.class, d -> {
+                d.text(testo);
+                d.setBillboard(Display.Billboard.FIXED);
+                d.setBrightness(new Display.Brightness(15, 15));
+                d.setShadowed(true);
+                d.setDefaultBackground(false);
+                d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+                d.setViewRange(2f);
+                d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(2.4f, 2.4f, 2.4f), new Quaternionf()));
+            }));
+        }
+        out.add(l.getWorld().spawn(l.clone().add(0, 3.2, 0), ItemDisplay.class, d -> {
+            d.setItemStack(Oggetti.icona("chiave_hotel", null));
+            d.setBrightness(new Display.Brightness(15, 15));
+            d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(1.4f, 1.4f, 1.4f), new Quaternionf()));
+        }));
+        return out;
+    }
+
     private Component scritta(String n) {
         ConfigurationSection s = stanza(n);
-        Component titolo = Component.text(" " + Testo.sc("stanza") + " " + n + " ", Testo.ORO).decorate(TextDecoration.BOLD);
+        Component titolo = Component.text(" " + Testo.sc(nome(n)) + " ", Testo.ORO).decorate(TextDecoration.BOLD);
         if (s == null) return titolo;
-        Component sotto = s.getString("ospite") == null
-                ? Testo.t(" libera - " + (int) prezzo(n) + " € l'ora ", Testo.VERDE)
-                : Testo.t(" occupata da " + s.getString("nome") + " ", Testo.ROSSO);
+        Component sotto;
+        if (s.getString("ospite") == null) {
+            sotto = appartamento(n)
+                    ? Testo.t(" libero - " + (int) prezzo(n) + " € per " + giorni() + " giorni ", Testo.VERDE)
+                            .append(Component.newline()).append(Testo.t(" clicca la porta ", NamedTextColor.WHITE))
+                    : Testo.t(" libera - " + (int) prezzo(n) + " € l'ora ", Testo.VERDE);
+        } else if (appartamento(n)) {
+            sotto = Testo.t(" di " + s.getString("nome") + " ", Testo.ROSSO).append(Component.newline())
+                    .append(Testo.t(" scade il " + data(s.getLong("scade")) + " ", NamedTextColor.WHITE));
+        } else {
+            sotto = Testo.t(" occupata da " + s.getString("nome") + " ", Testo.ROSSO);
+        }
         return titolo.append(Component.newline()).append(sotto);
     }
 
+    private static String data(long quando) {
+        return DateTimeFormatter.ofPattern("dd/MM HH:mm").format(Instant.ofEpochMilli(quando).atZone(ZoneId.of("Europe/Rome")));
+    }
+
+    /** Euro l'ora per le stanze, euro per tutto il periodo per gli appartamenti. */
     private double prezzo(String n) {
-        return stanza(n).getDouble("prezzo", getConfig().getDouble("prezzo-ora"));
+        return stanza(n).getDouble("prezzo", getConfig().getDouble(appartamento(n) ? "appartamento.prezzo" : "prezzo-ora"));
     }
 
     private String punto(String n) {
@@ -169,9 +237,10 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         return null;
     }
 
-    private String sua(UUID chi) {
+    /** La stanza (o l'appartamento) di quel giocatore. */
+    private String sua(UUID chi, boolean app) {
         for (String n : stanze()) {
-            if (chi.toString().equals(stanza(n).getString("ospite"))) return n;
+            if (appartamento(n) == app && chi.toString().equals(stanza(n).getString("ospite"))) return n;
         }
         return null;
     }
@@ -182,34 +251,46 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] a) {
         if (!(sender instanceof Player p)) return true;
         String sub = a.length > 0 ? a[0].toLowerCase() : "";
-        String n = a.length > 1 && a[1].matches("\\d{1,4}") ? String.valueOf(Integer.parseInt(a[1])) : null;
+        // "3" e' la stanza 3, "a3" l'appartamento 3
+        String n = null;
+        if (a.length > 1 && a[1].matches("[aA]?\\d{1,4}")) {
+            boolean app = sub.equals("appartamento") || a[1].toLowerCase().startsWith("a");
+            n = (app ? "a" : "") + Integer.parseInt(a[1].replaceAll("\\D", ""));
+        }
         if (sub.equals("reception")) {
             Location l = p.getLocation();
             l.setYaw(Math.round((l.getYaw() + 180f) / 45f) * 45f);
             punti.nuovo(RECEPTION, l, Map.of());
             dillo(p, "reception piazzata", true);
-        } else if (sub.equals("stanza") && n != null) {
+        } else if ((sub.equals("stanza") || sub.equals("appartamento")) && n != null) {
             registra(p, n, a.length > 2 && a[2].matches("\\d{1,5}") ? Integer.parseInt(a[2]) : 0);
         } else if (sub.equals("libera") && n != null && stanza(n) != null) {
             libera(n, "la tua stanza e' stata liberata dallo staff");
-            dillo(p, "stanza " + n + " libera", true);
+            dillo(p, nome(n) + ": liberato", true);
         } else if (sub.equals("togli") && n != null && stanza(n) != null) {
             String id = punto(n);
             if (id != null) punti.togli(id);
             dati.set("stanze." + n, null);
             salva();
-            dillo(p, "stanza " + n + " rimossa", true);
-        } else if (sub.equals("togli") && a.length == 2 && a[1].equals(RECEPTION)) {
-            String id = punti.vicino(p.getLocation(), 4, RECEPTION::equals);
+            dillo(p, nome(n) + ": rimosso", true);
+        } else if (sub.equals("insegna")) {
+            Location l = p.getLocation().add(0, 3, 0);
+            l.setYaw(Math.round((l.getYaw() + 180f) / 45f) * 45f);
+            l.setPitch(0);
+            punti.nuovo(INSEGNA, l, Map.of());
+            dillo(p, "insegna dell'hotel piazzata", true);
+        } else if (sub.equals("togli") && a.length == 2 && (a[1].equals(RECEPTION) || a[1].equals(INSEGNA))) {
+            String id = punti.vicino(p.getLocation(), 8, a[1]::equals);
             if (id != null) punti.togli(id);
-            dillo(p, id == null ? "nessuna reception vicina" : "reception rimossa", id != null);
+            dillo(p, id == null ? "niente da togliere qui vicino" : a[1] + " rimossa", id != null);
         } else if (sub.equals("lista")) {
             StringBuilder out = new StringBuilder("stanze: ");
             for (String k : stanze()) out.append(k).append(stanza(k).getString("ospite") == null ? " (libera) " : " (" + stanza(k).getString("nome") + ") ");
             dillo(p, out.toString(), true);
         } else {
-            p.sendMessage(Testo.msg("/hotel reception | stanza <numero> [euro l'ora] (guardando la porta)", Testo.GRIGIO));
-            p.sendMessage(Testo.msg("/hotel libera <numero> | togli <numero|reception> | lista", Testo.GRIGIO));
+            p.sendMessage(Testo.msg("/hotel reception | insegna | stanza <numero> [euro l'ora]", Testo.GRIGIO));
+            p.sendMessage(Testo.msg("/hotel appartamento <numero> [euro] (guardando la porta)", Testo.GRIGIO));
+            p.sendMessage(Testo.msg("/hotel libera <numero|a1> | togli <numero|a1|reception|insegna> | lista", Testo.GRIGIO));
         }
         return true;
     }
@@ -245,7 +326,7 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         Location l = b.getLocation().add(0.5 + f.getModX() * 0.55, 2.1, 0.5 + f.getModZ() * 0.55);
         l.setYaw((float) Math.toDegrees(Math.atan2(-f.getModX(), f.getModZ())));
         punti.nuovo("porta", l, Map.of("stanza", n));
-        dillo(p, "stanza " + n + " pronta", true);
+        dillo(p, nome(n) + ": pronto", true);
     }
 
     // ------------------------------------------------------------------ reception
@@ -258,19 +339,19 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         Player p = e.getPlayer();
         if (e.getHand() != EquipmentSlot.HAND || Stati.legato(p) || tutorial.parlando(p)
                 || !RECEPTION.equals(punti.dati(id).getString("tipo"))) return;
-        String mia = sua(p.getUniqueId());
+        String mia = sua(p.getUniqueId(), false);
         List<String> righe = mia == null ? List.of("Benvenuto in hotel!", "Le serve una stanza?")
                 : List.of("Bentornato! La sua stanza e' la " + mia + ".", "Posso fare qualcosa?");
         tutorial.dialogo(p, "reception", righe, true, si -> {
             if (!si) return;
-            if (sua(p.getUniqueId()) == null) durate(p, false);
+            if (sua(p.getUniqueId(), false) == null) durate(p, false);
             else mia(p);
         });
     }
 
     private void durate(Player p, boolean prolunga) {
-        String mia = sua(p.getUniqueId());
-        String n = prolunga ? mia : stanze().stream().filter(k -> stanza(k).getString("ospite") == null).findFirst().orElse(null);
+        String mia = sua(p.getUniqueId(), false);
+        String n = prolunga ? mia : stanze().stream().filter(k -> !appartamento(k) && stanza(k).getString("ospite") == null).findFirst().orElse(null);
         if (n == null) {
             dillo(p, "mi dispiace, l'hotel e' pieno", false);
             return;
@@ -294,7 +375,7 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         ConfigurationSection s = stanza(n);
         String me = p.getUniqueId().toString();
         boolean miaGia = s != null && me.equals(s.getString("ospite"));
-        if (s == null || (prolunga ? !miaGia : s.getString("ospite") != null || sua(p.getUniqueId()) != null)) {
+        if (s == null || (prolunga ? !miaGia : s.getString("ospite") != null || sua(p.getUniqueId(), false) != null)) {
             dillo(p, "la stanza non e' piu' disponibile, riprova", false);
             return;
         }
@@ -306,6 +387,7 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         s.set("ospite", me);
         s.set("nome", p.getName());
         s.set("scade", da + ore * 3_600_000L);
+        if (!prolunga) s.set("codice", UUID.randomUUID().toString().substring(0, 8));
         s.set("avvisato", null);
         salva();
         aggiorna(n);
@@ -319,19 +401,64 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         return i == null || !i.hasItemMeta() ? null : i.getItemMeta().getPersistentDataContainer().get(chiaveStanza, PersistentDataType.STRING);
     }
 
+    private String codice(String n) {
+        return n + ":" + stanza(n).getString("codice", "");
+    }
+
     private void daiChiave(Player p, String n) {
+        String codice = codice(n);
         for (ItemStack i : p.getInventory().getContents()) {
-            if (n.equals(chiaveDi(i))) return;
+            if (codice.equals(chiaveDi(i))) return;
         }
-        ItemStack i = Oggetti.icona("chiave_hotel", Testo.t("chiave stanza " + n, Testo.ORO), Testo.t("hotel scirocca", Testo.GRIGIO));
+        ItemStack i = Oggetti.icona("chiave_hotel", Testo.t("chiave " + nome(n), Testo.ORO), Testo.t("hotel scirocca", Testo.GRIGIO));
         ItemMeta m = i.getItemMeta();
-        m.getPersistentDataContainer().set(chiaveStanza, PersistentDataType.STRING, n);
+        m.getPersistentDataContainer().set(chiaveStanza, PersistentDataType.STRING, codice);
         i.setItemMeta(m);
         p.getInventory().addItem(i).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
     }
 
+    // ------------------------------------------------------------------ appartamenti
+
+    /** Dalla porta: affitto (o rinnovo) per tutto il periodo. */
+    private void offri(Player p, String n) {
+        boolean rinnovo = p.getUniqueId().toString().equals(stanza(n).getString("ospite"));
+        double costo = prezzo(n);
+        Scelte.conferma(p, rinnovo ? "rinnova" : "affitta", "chiave_hotel", Testo.t(nome(n), Testo.ORO),
+                List.of(Testo.n(Testo.euro(costo), Testo.VERDE), Testo.t("per " + giorni() + " giorni, poi scade", Testo.GRIGIO)),
+                rinnovo ? "rinnova" : "affitta", () -> affittaAppartamento(p, n, costo, rinnovo));
+    }
+
+    private void affittaAppartamento(Player p, String n, double costo, boolean rinnovo) {
+        ConfigurationSection s = stanza(n);
+        String me = p.getUniqueId().toString();
+        if (s == null || (rinnovo ? !me.equals(s.getString("ospite")) : s.getString("ospite") != null)) {
+            dillo(p, "l'appartamento non e' piu' disponibile", false);
+            return;
+        }
+        if (!rinnovo && sua(p.getUniqueId(), true) != null) {
+            dillo(p, "hai gia' un appartamento", false);
+            return;
+        }
+        if (!base.banca().preleva(p.getUniqueId(), costo)) {
+            dillo(p, "non hai abbastanza soldi in banca", false);
+            return;
+        }
+        long da = rinnovo ? Math.max(System.currentTimeMillis(), s.getLong("scade")) : System.currentTimeMillis();
+        s.set("ospite", me);
+        s.set("nome", p.getName());
+        s.set("scade", da + giorni() * 86_400_000L);
+        s.set("avvisato", null);
+        if (!rinnovo) s.set("codice", UUID.randomUUID().toString().substring(0, 8));
+        salva();
+        aggiorna(n);
+        base.fatture().scontrinoDiretto(p, "Hotel Scirocca", nome(n) + " (" + giorni() + " giorni)", costo, List.of());
+        if (!rinnovo) daiChiave(p, n);
+        dillo(p, nome(n) + " tuo fino al " + data(s.getLong("scade")), true);
+        p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 1f, 1.2f);
+    }
+
     private void mia(Player p) {
-        String n = sua(p.getUniqueId());
+        String n = sua(p.getUniqueId(), false);
         if (n == null) return;
         long minuti = Math.max(0, (stanza(n).getLong("scade") - System.currentTimeMillis()) / 60_000);
         Menu m = new Menu("hotel_mia", "stanza " + n);
@@ -368,7 +495,8 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         if (p == null) return;
         dillo(p, avviso, true);
         for (ItemStack i : p.getInventory().getContents()) {
-            if (n.equals(chiaveDi(i))) i.setAmount(0);
+            String chiave = chiaveDi(i);
+            if (chiave != null && chiave.startsWith(n + ":")) i.setAmount(0);
         }
     }
 
@@ -380,13 +508,14 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
             if (ospite == null) continue;
             long resta = s.getLong("scade") - ora;
             if (resta <= 0) {
-                libera(n, "il soggiorno nella stanza " + n + " e' finito");
-            } else if (resta < 5 * 60_000 && !s.getBoolean("avvisato")) {
+                libera(n, "affitto scaduto: " + nome(n));
+            } else if (resta < (appartamento(n) ? 86_400_000L : 5 * 60_000L) && !s.getBoolean("avvisato")) {
                 Player p = getServer().getPlayer(UUID.fromString(ospite));
                 if (p == null) continue;
                 s.set("avvisato", true);
                 salva();
-                dillo(p, "la stanza " + n + " scade tra 5 minuti", false);
+                dillo(p, appartamento(n) ? nome(n) + " scade domani: rinnovalo dalla porta (accovacciato + destro)"
+                        : nome(n) + " scade tra 5 minuti", false);
             }
         }
     }
@@ -414,13 +543,23 @@ public final class HotelPlugin extends JavaPlugin implements Listener {
         double lato = (p.getLocation().getX() - (sotto.getX() + 0.5)) * s.getInt("nx")
                 + (p.getLocation().getZ() - (sotto.getZ() + 0.5)) * s.getInt("nz");
         boolean puo = !Stati.legato(p) && (p.getUniqueId().toString().equals(s.getString("ospite"))
-                || s.getString("ospite") != null && n.equals(chiaveDi(p.getInventory().getItemInMainHand()))
+                || s.getString("ospite") != null && codice(n).equals(chiaveDi(p.getInventory().getItemInMainHand()))
                 || lato < 0 || base.staff(p) && p.isSneaking());
+        // appartamento: da fuori, se e' libero si affitta; il padrone accovacciato lo rinnova
+        if (appartamento(n) && lato >= 0 && !Stati.legato(p)) {
+            boolean libero = s.getString("ospite") == null;
+            boolean mio = p.getUniqueId().toString().equals(s.getString("ospite"));
+            if (libero && !(base.staff(p) && p.isSneaking()) || mio && p.isSneaking()) {
+                e.setCancelled(true);
+                if (e.getHand() == EquipmentSlot.HAND) offri(p, n);
+                return;
+            }
+        }
         if (!puo) {
             e.setUseInteractedBlock(Event.Result.DENY);
             e.setUseItemInHand(Event.Result.DENY);
             if (e.getHand() == EquipmentSlot.HAND) {
-                p.sendActionBar(Testo.t(s.getString("ospite") == null ? "chiusa: chiedi alla reception" : "stanza occupata", Testo.ROSSO));
+                p.sendActionBar(Testo.t(s.getString("ospite") == null ? "chiusa: chiedi alla reception" : "occupata", Testo.ROSSO));
                 p.playSound(b.getLocation(), Sound.BLOCK_CHEST_LOCKED, 1f, 1f);
             }
             return;
