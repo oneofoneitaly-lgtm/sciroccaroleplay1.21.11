@@ -61,21 +61,23 @@ final class Riquadro {
         TextComponent.Builder out = Component.text().shadowColor(ShadowColor.none());
         Penna penna = new Penna(out);
         int tacche = (int) Math.ceil(Math.max(0, Math.min(1, parte)) * 10);
-        riquadro(penna, 0, 0, new Scritta("IN PRIGIONE", ROSSO));
-        riquadro(penna, 1, 1, new Scritta("=".repeat(tacche), tacche <= 2 ? GIALLO : ROSSO),
-                new Scritta("=".repeat(10 - tacche), SPENTO), new Scritta(" " + tempo, BIANCO));
-        riquadro(penna, 2, 2, new Scritta("MOTIVO ", GRIGIO), new Scritta(scrivibile(motivo), BIANCO));
-        riquadro(penna, 3, 3, new Scritta("AGENTE ", GRIGIO), new Scritta(scrivibile(agente), AZZURRO));
+        Scritta[][] righe = {
+                {new Scritta("IN PRIGIONE", ROSSO)},
+                {new Scritta("=".repeat(tacche), tacche <= 2 ? GIALLO : ROSSO),
+                        new Scritta("=".repeat(10 - tacche), SPENTO), new Scritta(" " + tempo, BIANCO)},
+                {new Scritta("MOTIVO ", GRIGIO), new Scritta(scrivibile(motivo), BIANCO)},
+                {new Scritta("AGENTE ", GRIGIO), new Scritta(scrivibile(agente), AZZURRO)}};
+        int largo = 0;                       // tutti i riquadri lunghi quanto il piu' lungo
+        for (Scritta[] riga : righe) largo = Math.max(largo, contenuto(riga));
+        for (int i = 0; i < righe.length; i++) riquadro(penna, i, i, largo, righe[i]);
         penna.vai(0, 3);                     // larghezza totale zero: il centro resta al centro
         penna.scrivi();
         return out.build();
     }
 
     /** bordo, icona, spazio, testo, bordo: allineato col bordo destro. */
-    private void riquadro(Penna penna, int riga, int icona, Scritta... scritte) {
-        int testo = -1;
-        for (Scritta s : scritte) testo += lunghezza(s.testo());
-        int lungo = 22 + testo, x = -lungo;
+    private void riquadro(Penna penna, int riga, int icona, int largo, Scritta... scritte) {
+        int lungo = 22 + largo, x = -lungo;
         penna.vai(x, riga);
         penna.sfondo('\uE100', 3, riga);
         for (int resto = lungo - 6, k = 7; k >= 0; k--) {
@@ -91,6 +93,12 @@ final class Riquadro {
         for (Scritta s : scritte) {
             for (char c : s.testo().toCharArray()) penna.metti(c, larghezze.getOrDefault(c, 0), riga, s.tinta());
         }
+    }
+
+    private int contenuto(Scritta[] scritte) {
+        int n = -1;
+        for (Scritta s : scritte) n += lunghezza(s.testo());
+        return n;
     }
 
     private int lunghezza(String t) {

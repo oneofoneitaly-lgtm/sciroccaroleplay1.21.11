@@ -66,10 +66,10 @@ def genera():
     open(os.path.join(RISORSE, "prigione.yml"), "w", encoding="utf-8").write("\n".join(yml) + "\n")
 
 
-def disegna(img, destra, y, icona, scritte):
+def disegna(img, destra, y, icona, scritte, largo=None):
     """un riquadro in pixel GUI col bordo destro in `destra` (per le anteprime)."""
     testo = "".join(t for t, _ in scritte)
-    lung = 22 + sum(larghezza(c) for c in testo) - 1
+    lung = 22 + (largo or sum(larghezza(c) for c in testo) - 1)
     x = destra - lung
     strato = Image.new("RGBA", img.size, (0, 0, 0, 0))
     strato.paste(hud._capo(False), (x, y))
