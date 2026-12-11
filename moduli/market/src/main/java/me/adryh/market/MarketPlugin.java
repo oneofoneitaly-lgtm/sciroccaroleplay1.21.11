@@ -201,7 +201,7 @@ public final class MarketPlugin extends JavaPlugin implements Listener {
         altro.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, (int) (LEGATO_MASSIMO / 50), 3, false, false, true));
         altro.closeInventory();
         altro.sendMessage(Testo.msg("sei legato: serve qualcuno con coltello o pinze", Testo.ROSSO));
-        chi.getWorld().playSound(altro.getLocation(), Sound.ENTITY_LEASH_KNOT_PLACE, 1f, 1f);
+        chi.getWorld().playSound(altro.getLocation(), Sound.ITEM_LEAD_TIED, 1f, 1f);
     }
 
     private void sciogli(UUID id) {
@@ -210,7 +210,7 @@ public final class MarketPlugin extends JavaPlugin implements Listener {
         Player p = getServer().getPlayer(id);
         if (p != null) {
             p.removePotionEffect(PotionEffectType.SLOWNESS);
-            p.getWorld().playSound(p.getLocation(), Sound.ENTITY_LEASH_KNOT_BREAK, 1f, 1f);
+            p.getWorld().playSound(p.getLocation(), Sound.ITEM_LEAD_UNTIED, 1f, 1f);
         }
     }
 
