@@ -47,6 +47,11 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
     public void onEnable() {
         saveDefaultConfig();
         aggiungiLavoriNuovi();
+        // il 118 ora si chiama Ospedale anche nei config gia' creati
+        if ("Soccorso 118".equals(getConfig().getString("lavori.ambulanza.nome"))) {
+            getConfig().set("lavori.ambulanza.nome", "Ospedale");
+            saveConfig();
+        }
         base = BasePlugin.get();
         archivio = new File(getDataFolder(), "impieghi.yml");
         YamlConfiguration y = YamlConfiguration.loadConfiguration(archivio);

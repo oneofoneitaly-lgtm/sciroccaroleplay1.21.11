@@ -41,11 +41,11 @@ ICONE = [
 
 # targhette: id -> (scritta, colore). Gli id sono quelli dei lavori; le prime sono dello staff (permesso).
 TARGHETTE = [
-    ("staff4", "4STAFF", (200, 40, 48)), ("staff3", "3STAFF", (232, 108, 32)), ("staff2", "2STAFF", (52, 168, 90)),
-    ("staff1", "1STAFF", (40, 170, 190)), ("vip", "VIP", (150, 70, 200)),
+    ("staff4", "4STAFF", (200, 40, 48)), ("staff3", "3STAFF", (232, 108, 32)), ("staff2", "2STAFF", (36, 168, 232)),
+    ("staff1", "1STAFF", (52, 168, 90)), ("vip", "VIP", (150, 70, 200)),
     ("presidente", "PRESIDENTE", (214, 160, 20)), ("segretario", "MUNICIPIO", (24, 160, 200)),
-    ("carabinieri", "CARABINIERI", (34, 48, 120)), ("polizia", "POLIZIA", (44, 92, 214)),
-    ("finanza", "FINANZA", (214, 184, 20)), ("militare", "ESERCITO", (92, 112, 44)), ("ambulanza", "118", (214, 58, 58)),
+    ("carabinieri", "CARABINIERI", (196, 32, 40)), ("polizia", "POLIZIA", (44, 92, 214)),
+    ("finanza", "FINANZA", (214, 184, 20)), ("militare", "ESERCITO", (92, 112, 44)), ("ambulanza", "OSPEDALE", (214, 58, 58)),
     ("banca", "BANCA", (50, 150, 220)), ("meccanico", "MECCANICO", (34, 36, 44)), ("concessionario", "CONCESSIONARIA", (96, 102, 118)),
     ("iliad", "ILIAD", (170, 24, 48)), ("ristorante", "RISTORANTE", (150, 66, 52)), ("trattoria", "TRATTORIA", (210, 122, 30)),
     ("taxi", "TAXI", (222, 176, 24)), ("benzinaio", "BENZINAIO", (34, 148, 76)), ("cittadino", "CITTADINO", (108, 112, 124)),
@@ -93,6 +93,17 @@ def targhetta(scritta, colore):
         img.alpha_composite(_arte(g, ombra), (x + 1, 1))   # le lettere partono dalla riga 2: qui y = 3
         img.alpha_composite(_arte(g), (x, 0))
         x += larghezza(c)
+    return img
+
+
+def etichetta(ident, scritta, colore):
+    """la targhetta di un grado; per lo staff il numero sta in un riquadrino grigio di fianco."""
+    if not ident.startswith("staff"):
+        return targhetta(scritta, colore)
+    numero, nome = targhetta(scritta[0], (92, 96, 108)), targhetta(scritta[1:], colore)
+    img = Image.new("RGBA", (numero.width + 1 + nome.width, 9), (0, 0, 0, 0))
+    img.alpha_composite(numero, (0, 0))
+    img.alpha_composite(nome, (numero.width + 1, 0))
     return img
 
 
@@ -363,7 +374,7 @@ def genera():
     # Il testo della boss bar sta a y=3; lo shader porta in fondo le scritte con colore speciale.
     for nome, base in (("barra", 7), ("soldi", -12), ("lavoro", -12)):
         _font(nome, [(c, img, file, base - scost, img.height) for c, img, file, scost in _pezzi()])
-    _font("tag", [(chr(0xE300 + i), targhetta(t, col), f"tag/{n}", 8, 9) for i, (n, t, col) in enumerate(TARGHETTE)])
+    _font("tag", [(chr(0xE300 + i), etichetta(n, t, col), f"tag/{n}", 8, 9) for i, (n, t, col) in enumerate(TARGHETTE)])
 
     # logo della lista TAB: quattro pezzi da 28x32 a schermo (texture a 6x, nitida anche in grande)
     logo = Image.open(os.path.join(ROOT, "tools", "logo_scirocca.png")).convert("RGBA")

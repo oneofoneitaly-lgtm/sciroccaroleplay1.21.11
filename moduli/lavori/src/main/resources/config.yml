@@ -46,7 +46,7 @@ lavori:
     libero: false
     gradi: ["Soldato", "Caporale", "Sergente", "Tenente", "Generale"]
   ambulanza:
-    nome: "Soccorso 118"
+    nome: "Ospedale"
     descrizione: "Soccorso, visite e trasporto"
     stipendio: 320
     libero: false
