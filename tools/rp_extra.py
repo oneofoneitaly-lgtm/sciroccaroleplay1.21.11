@@ -128,7 +128,7 @@ def genera():
         sp.scrivi(f"{sp.RP}/textures/item/{nome}.png", m.tex)
         modello = {"textures": {"t": f"rp:item/{nome}", "particle": f"rp:item/{nome}"}, "elements": m.elementi}
         if not colpo:
-            modello["display"] = {**sp.DISPLAY, "gui": {"rotation": [16, -24, 0], "scale": [1.15] * 3}}
+            modello["display"] = {**sp.DISPLAY, "gui": {"rotation": [16, -24, 0], "scale": [1.0 if nome == "passamontagna" else 1.15] * 3}}
         sp.scrivi(f"{sp.RP}/models/item/{nome}.json", modello)
         sp.definizione(nome)
     for nome, img in (("giubbotto", pelle_giubbotto()), ("passamontagna", pelle_passamontagna())):
