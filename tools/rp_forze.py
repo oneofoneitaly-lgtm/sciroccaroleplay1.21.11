@@ -323,3 +323,6 @@ def genera():
             "type": "minecraft:condition", "property": "minecraft:using_item",
             "on_false": {"type": "minecraft:model", "model": f"rp:item/{nome}"},
             "on_true": {"type": "minecraft:model", "model": f"rp:item/{nome}_su"}}, "oversized_in_gui": True})
+
+    import rp_med
+    rp_med.genera()

@@ -366,6 +366,7 @@ public final class DocumentiPlugin extends JavaPlugin implements Listener, Anagr
 
     @EventHandler
     public void onUsa(PlayerInteractEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)
                 || !Documento.uno(Oggetti.tipo(e.getItem())) || e.getPlayer().isSneaking()) {
             return;

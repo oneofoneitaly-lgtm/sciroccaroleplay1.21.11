@@ -162,11 +162,13 @@ final class Mappa implements Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     public void onScambia(PlayerSwapHandItemsEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (mappa(e.getMainHandItem()) || mappa(e.getOffHandItem())) e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOW)
     public void onCornice(PlayerInteractEntityEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if ((e.getRightClicked() instanceof ItemFrame || e.getRightClicked() instanceof ArmorStand)
                 && mappa(e.getPlayer().getInventory().getItem(e.getHand()))) e.setCancelled(true);
     }
@@ -184,6 +186,7 @@ final class Mappa implements Listener {
 
     @EventHandler
     public void onUsa(PlayerInteractEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (!mappa(e.getItem())) return;
         e.setCancelled(true);

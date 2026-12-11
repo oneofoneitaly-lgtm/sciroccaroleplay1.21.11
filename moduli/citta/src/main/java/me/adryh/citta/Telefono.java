@@ -133,6 +133,7 @@ final class Telefono implements Listener {
 
     @EventHandler
     public void onUsa(PlayerInteractEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         ItemStack i = e.getItem();
         boolean sim = "sim".equals(Oggetti.tipo(i));

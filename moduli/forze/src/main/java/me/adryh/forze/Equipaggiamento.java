@@ -59,4 +59,9 @@ final class Equipaggiamento {
         return crea(Material.SHIELD, "scudo_nero", "scudo_nero", "scudo nero",
                 "tieni premuto il destro per ripararti.");
     }
+
+    static ItemStack verbale() {
+        return crea(Material.PAPER, "verbale", "verbale", "verbale d'arresto",
+                "tasto destro su un ammanettato:", "scegli reato e pena, va in cella.");
+    }
 }

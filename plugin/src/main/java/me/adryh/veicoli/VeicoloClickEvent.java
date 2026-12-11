@@ -10,7 +10,7 @@ import org.jetbrains.annotations.NotNull;
 public final class VeicoloClickEvent extends PlayerEvent implements Cancellable {
     private static final HandlerList HANDLERS = new HandlerList();
     private final Veicolo veicolo;
-    private boolean annullato;
+    private boolean annullato, soloPasseggero;
 
     VeicoloClickEvent(Player p, Veicolo veicolo) {
         super(p);
@@ -19,6 +19,15 @@ public final class VeicoloClickEvent extends PlayerEvent implements Cancellable 
 
     public Veicolo veicolo() {
         return veicolo;
+    }
+
+    /** Chi lo chiama (ammanettato) puo' salire ma non guidare. */
+    public void soloPasseggero() {
+        soloPasseggero = true;
+    }
+
+    public boolean isSoloPasseggero() {
+        return soloPasseggero;
     }
 
     @Override

@@ -20,7 +20,7 @@ enum Farmaco {
     ANTIBIOTICO("antibiotico", "per le infezioni."),
     BENDA("benda", "ferma il sangue di una ferita."),
     GESSO("gesso e stecche", "per un osso rotto."),
-    TERMOMETRO("termometro", "tasto destro su una persona per visitarla.");
+    TERMOMETRO("termometro", "tasto destro su una persona: misura la febbre.");
 
     final String nome, uso;
 

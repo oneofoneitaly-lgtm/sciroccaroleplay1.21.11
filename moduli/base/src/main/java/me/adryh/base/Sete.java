@@ -167,6 +167,7 @@ public final class Sete implements Listener {
     /** Fontanella: a mani vuote e accovacciati, destro su un calderone pieno d'acqua. */
     @EventHandler
     public void onFontanella(PlayerInteractEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         Block b = e.getClickedBlock();
         Player p = e.getPlayer();
         if (!attiva() || e.getAction() != Action.RIGHT_CLICK_BLOCK || e.getHand() != EquipmentSlot.HAND || b == null

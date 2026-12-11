@@ -355,6 +355,10 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         VeicoloClickEvent evento = new VeicoloClickEvent(p, v);
         getServer().getPluginManager().callEvent(evento);
         if (evento.isCancelled()) return;
+        if (evento.isSoloPasseggero()) {
+            if (!v.saliDietro(p)) p.sendActionBar(Component.text(Veicolo.piccolo("non ci sono posti dietro."), NamedTextColor.RED));
+            return;
+        }
         boolean guida = !getConfig().getBoolean("solo-proprietario", true) || puoUsare(p, v);
         if (guida && v.guidatore() == null) {
             v.sali(p);

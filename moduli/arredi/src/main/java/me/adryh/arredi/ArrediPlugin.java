@@ -173,6 +173,7 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onPiazza(PlayerInteractEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (e.getHand() != EquipmentSlot.HAND || e.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         ItemStack inMano = e.getItem();
         if (inMano == null || !inMano.hasItemMeta()) return;
@@ -301,6 +302,7 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onColpisceBlocco(PlayerInteractEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (e.getAction() != Action.LEFT_CLICK_BLOCK || e.getClickedBlock().getType() != Material.BARRIER) return;
         ItemDisplay d = padrone(e.getClickedBlock());
         if (d == null) return;
@@ -334,6 +336,7 @@ public final class ArrediPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onSiede(PlayerInteractEntityEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (e.getHand() != EquipmentSlot.HAND || !(e.getRightClicked() instanceof Interaction i)) return;
         Integer h = i.getPersistentDataContainer().get(chiaveSeduta, PersistentDataType.INTEGER);
         if (h == null) return;

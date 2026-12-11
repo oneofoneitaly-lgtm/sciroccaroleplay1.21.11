@@ -23,6 +23,8 @@
         <module>moduli/citta</module>
         <module>moduli/forze</module>
         <module>moduli/salute</module>
+        <module>moduli/carceri</module>
+        <module>moduli/giustizia</module>
     </modules>
     <properties>
         <maven.compiler.release>21</maven.compiler.release>

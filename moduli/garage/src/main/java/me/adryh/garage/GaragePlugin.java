@@ -215,6 +215,7 @@ public final class GaragePlugin extends JavaPlugin implements Listener {
 
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onClick(VeicoloClickEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         Player p = e.getPlayer();
         Veicolo v = e.veicolo();
         boolean mio = v.proprietario().equals(p.getUniqueId());

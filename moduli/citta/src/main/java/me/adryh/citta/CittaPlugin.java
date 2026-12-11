@@ -291,6 +291,7 @@ public final class CittaPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onClick(PlayerInteractEntityEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         String id = e.getRightClicked().getPersistentDataContainer().get(chiavePunto, PersistentDataType.STRING);
         if (id == null) return;
         e.setCancelled(true);

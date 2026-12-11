@@ -49,6 +49,7 @@ final class Rapina implements Listener {
 
     @EventHandler(priority = EventPriority.LOW)
     public void onClick(PlayerInteractEntityEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         Entity bersaglio = e.getRightClicked();
         if (!bersaglio.getPersistentDataContainer().getKeys().contains(atm)) return;
         Player p = e.getPlayer();

@@ -84,6 +84,7 @@ final class Cassa implements Listener {
 
     @EventHandler
     public void onUsa(PlayerInteractEntityEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (!(e.getRightClicked() instanceof Interaction i)
                 || !i.getPersistentDataContainer().has(CHIAVE, PersistentDataType.STRING)) return;
         e.setCancelled(true);

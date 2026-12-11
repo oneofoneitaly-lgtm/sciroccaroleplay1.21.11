@@ -5,6 +5,8 @@ import me.adryh.base.Menu;
 import me.adryh.base.Occupazioni;
 import me.adryh.base.Oggetti;
 import me.adryh.base.Percorso;
+import me.adryh.base.Prigioni;
+import me.adryh.base.Stati;
 import me.adryh.base.Testo;
 import me.adryh.base.Vestiti;
 import me.adryh.veicoli.VeicoloClickEvent;
@@ -46,6 +48,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
@@ -108,6 +111,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, this::tick, 1L, 1L);
         getServer().getOnlinePlayers().forEach(this::ripristina);
+        bloccaArmi();
     }
 
     @Override
@@ -253,8 +257,11 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
             a.manette = null;
             preso.getPersistentDataContainer().set(chiaveManette, PersistentDataType.BYTE, (byte) 1);
             rallenta(preso, chiaveManette, -0.55);
+            preso.leaveVehicle();
             liberaMano(preso);
             preso.closeInventory();
+            preso.clearActiveItem();
+            Stati.lega(preso.getUniqueId(), true);
             mettiPolsi(preso);
             visuale(preso);
             preso.getWorld().playSound(preso.getLocation(), Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 1f, 1.6f);
@@ -388,6 +395,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
 
     private void libera(Player p) {
         p.getPersistentDataContainer().remove(chiaveManette);
+        Stati.lega(p.getUniqueId(), taserato(p));
         scioglie(p, chiaveManette);
         togli(polsi.remove(p.getUniqueId()));
         scorte.remove(p.getUniqueId());
@@ -411,20 +419,32 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         p.sendEquipmentChange(p, EquipmentSlot.OFF_HAND, new ItemStack(Material.AIR));
     }
 
-    /** Toglie dalle mani quello che teneva (arma, telefono). */
+    /** Toglie dalle mani quello che teneva (arma, telefono): resta in mano una casella vuota. */
     private static void liberaMano(Player p) {
+        var inv = p.getInventory();
         for (int i = 8; i >= 0; i--) {
-            ItemStack s = p.getInventory().getItem(i);
-            if (s == null || s.getType().isAir()) {
-                p.getInventory().setHeldItemSlot(i);
+            if (vuoto(inv.getItem(i))) {
+                inv.setHeldItemSlot(i);
                 return;
             }
         }
-        p.getInventory().setHeldItemSlot(8);
+        for (int i = 9; i < 36; i++) {          // barra piena: sposta l'ultimo oggetto nello zaino
+            if (vuoto(inv.getItem(i))) {
+                inv.setItem(i, inv.getItem(8));
+                inv.setItem(8, null);
+                break;
+            }
+        }
+        inv.setHeldItemSlot(8);
+    }
+
+    private static boolean vuoto(ItemStack s) {
+        return s == null || s.getType().isAir();
     }
 
     private void ripristina(Player p) {
         if (!ammanettato(p)) return;
+        Stati.lega(p.getUniqueId(), true);
         rallenta(p, chiaveManette, -0.55);
         liberaMano(p);
         mettiPolsi(p);
@@ -463,7 +483,12 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         if (sua != null) annulla(sua, "e' stato taserato");
         preso.leaveVehicle();
         preso.closeInventory();
-        rallenta(preso, chiaveFermo, -0.95);
+        preso.clearActiveItem();                                     // giu' lo scudo
+        preso.setCooldown(Material.SHIELD, durata);
+        preso.setSprinting(false);
+        preso.setVelocity(new Vector(0, Math.min(0, preso.getVelocity().getY()), 0));
+        Stati.lega(preso.getUniqueId(), true);
+        rallenta(preso, chiaveFermo, -1);
         preso.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, durata, 0, false, false, false));
         preso.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, durata + 20, 0, false, false, false));
         preso.addPotionEffect(new PotionEffect(PotionEffectType.NAUSEA, durata + 40, 0, false, false, false));
@@ -486,7 +511,10 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
             var e = i.next();
             Player p = getServer().getPlayer(e.getKey());
             if (p == null || ora >= e.getValue()) {
-                if (p != null) scioglie(p, chiaveFermo);
+                if (p != null) {
+                    scioglie(p, chiaveFermo);
+                    Stati.lega(p.getUniqueId(), ammanettato(p));
+                }
                 i.remove();
             } else if (ora % 4 == 0) {
                 p.getWorld().spawnParticle(Particle.ELECTRIC_SPARK, p.getLocation().add(0, 1, 0), 6, .3, .5, .3, 0.05);
@@ -524,6 +552,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
                 i.remove();
                 continue;
             }
+            if (preso.isInsideVehicle() || taserato(preso)) continue;
             double d = preso.getLocation().distance(agente.getLocation());
             if (d > 8) preso.teleport(agente.getLocation());
             else if (d > 2) {
@@ -553,7 +582,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         }
         if (e.getHand() != EquipmentSlot.HAND || Percorso.in(p.getUniqueId())) return;
         String tipo = Oggetti.tipo(p.getInventory().getItemInMainHand());
-        if (tipo == null || !(tipo.equals("manette") || tipo.equals("paletta") || tipo.equals("taser"))) return;
+        if (tipo == null || !(tipo.equals("manette") || tipo.equals("paletta") || tipo.equals("taser") || tipo.equals("verbale"))) return;
         if (!(e.getRightClicked() instanceof Player altro) || altro.hasMetadata("NPC")) return;
         e.setCancelled(true);
         if (!agente(p)) {
@@ -564,6 +593,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         switch (tipo) {
             case "manette" -> inizia(ammanettato(altro) ? Tipo.SMANETTA : Tipo.MANETTE, p, altro);
             case "paletta" -> inizia(Tipo.CONTROLLO, p, altro);
+            case "verbale" -> verbale(p, altro);
             default -> spara(p);
         }
     }
@@ -572,7 +602,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
     public void onUsa(PlayerInteractEvent e) {
         Player p = e.getPlayer();
         if (bloccato(p)) {
-            e.setCancelled(true);
+            if (e.getAction() != Action.PHYSICAL) e.setCancelled(true);
             return;
         }
         if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
@@ -622,7 +652,48 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
     @EventHandler public void onScambia(PlayerSwapHandItemsEvent e) { ferma(e.getPlayer(), e); }
     @EventHandler public void onSlot(PlayerItemHeldEvent e) { ferma(e.getPlayer(), e); }
     @EventHandler public void onMangia(PlayerItemConsumeEvent e) { ferma(e.getPlayer(), e); }
-    @EventHandler public void onVeicolo(VeicoloClickEvent e) { ferma(e.getPlayer(), e); }
+
+    /** Ammanettato: puo' salire (dietro). Taserato: niente. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onVeicolo(VeicoloClickEvent e) {
+        if (taserato(e.getPlayer())) e.setCancelled(true);
+        else if (ammanettato(e.getPlayer())) e.soloPasseggero();
+    }
+
+    /** Taserato: fermo sul posto (puo' solo cadere e guardarsi attorno). */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onMuove(PlayerMoveEvent e) {
+        if (!taserato(e.getPlayer()) || e.getPlayer().isInsideVehicle()) return;
+        Location da = e.getFrom(), a = e.getTo();
+        if (da.getX() == a.getX() && da.getZ() == a.getZ() && a.getY() <= da.getY()) return;
+        Location fermo = da.clone();
+        fermo.setY(Math.min(da.getY(), a.getY()));
+        fermo.setYaw(a.getYaw());
+        fermo.setPitch(a.getPitch());
+        e.setTo(fermo);
+    }
+
+    /** Sicurezza in piu': se ha WeaponMechanics, un'arma non spara proprio. */
+    @SuppressWarnings("unchecked")
+    private void bloccaArmi() {
+        if (getServer().getPluginManager().getPlugin("WeaponMechanics") == null) return;
+        try {
+            var classe = (Class<? extends org.bukkit.event.Event>) Class.forName(
+                    "me.deecaad.weaponmechanics.weapon.weaponevents.WeaponPreShootEvent", true,
+                    getServer().getPluginManager().getPlugin("WeaponMechanics").getClass().getClassLoader());
+            var chi = classe.getMethod("getShooter");
+            getServer().getPluginManager().registerEvent(classe, this, EventPriority.LOWEST, (l, ev) -> {
+                try {
+                    if (ev instanceof Cancellable c && chi.invoke(ev) instanceof Player p && bloccato(p)) c.setCancelled(true);
+                } catch (ReflectiveOperationException ignored) {
+                    // evento diverso da quello atteso: basta la mano vuota
+                }
+            }, this);
+        } catch (ReflectiveOperationException e) {
+            getLogger().info("WeaponMechanics: blocco extra non disponibile (resta la mano vuota)");
+        }
+    }
+
     @EventHandler public void onApre(InventoryOpenEvent e) { if (e.getPlayer() instanceof Player p) ferma(p, e); }
     @EventHandler public void onClic(InventoryClickEvent e) { if (e.getWhoClicked() instanceof Player p) ferma(p, e); }
     @EventHandler public void onRaccoglie(EntityPickupItemEvent e) { if (e.getEntity() instanceof Player p) ferma(p, e); }
@@ -648,6 +719,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         UUID chi = e.getPlayer().getUniqueId();
         togli(polsi.remove(chi));
         if (taserati.remove(chi) != null) scioglie(e.getPlayer(), chiaveFermo);
+        Stati.lega(chi, false);
         scorte.remove(chi);
         scorte.values().removeIf(chi::equals);
     }
@@ -657,6 +729,64 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         Player p = e.getPlayer();
         if (ammanettato(p)) libera(p);
         if (taserati.remove(p.getUniqueId()) != null) scioglie(p, chiaveFermo);
+        Stati.lega(p.getUniqueId(), false);
+    }
+
+    // ------------------------------------------------------------------ arresto
+
+    private static final int[] PENE = {5, 10, 20, 30, 60};
+    private static final String[] REATI = {"furto", "aggressione", "rapina", "omicidio", "resistenza a pubblico ufficiale",
+            "porto d'armi abusivo", "guida pericolosa"};
+
+    private boolean arrestabile(Player agente, Player preso) {
+        String no = !ammanettato(preso) ? "prima devi ammanettarlo"
+                : !agente.getWorld().equals(preso.getWorld()) || agente.getLocation().distance(preso.getLocation()) > 6 ? "e' troppo lontano"
+                : null;
+        if (no != null) agente.sendMessage(Testo.msg(no, Testo.ROSSO));
+        return no == null;
+    }
+
+    private void verbale(Player agente, Player preso) {
+        if (!arrestabile(agente, preso)) return;
+        Menu m = new Menu("elenco28", "verbale: il reato");
+        List<Integer> posti = m.zona("elenco");
+        for (int i = 0; i < REATI.length; i++) {
+            String reato = REATI[i];
+            m.metti(posti.get(7 + i), Oggetti.icona("btn_info", Testo.t(reato, NamedTextColor.WHITE)), c -> pene(agente, preso, reato));
+        }
+        m.metti(m.casella("chiudi"), Oggetti.icona("btn_x", Testo.t("chiudi", Testo.ROSSO)), c -> agente.closeInventory());
+        m.apri(agente);
+    }
+
+    private void pene(Player agente, Player preso, String reato) {
+        Menu m = new Menu("elenco28", "verbale: la pena");
+        List<Integer> posti = m.zona("elenco");
+        for (int i = 0; i < PENE.length; i++) {
+            int minuti = PENE[i];
+            m.metti(posti.get(8 + i), Oggetti.icona("btn_info", Testo.t(minuti + " minuti", Testo.ORO)), c -> {
+                agente.closeInventory();
+                arresta(agente, preso, minuti, reato);
+            });
+        }
+        m.metti(m.casella("chiudi"), Oggetti.icona("btn_x", Testo.t("chiudi", Testo.ROSSO)), c -> agente.closeInventory());
+        m.apri(agente);
+    }
+
+    private void arresta(Player agente, Player preso, int minuti, String motivo) {
+        if (!preso.isOnline() || !agente(agente) || !arrestabile(agente, preso)) return;
+        Prigioni carceri = getServer().getServicesManager().load(Prigioni.class);
+        if (carceri == null) {
+            agente.sendMessage(Testo.msg("il plugin delle carceri non c'e'", Testo.ROSSO));
+            return;
+        }
+        preso.leaveVehicle();
+        if (!carceri.arresta(nome(agente), preso, minuti, motivo)) {
+            agente.sendMessage(Testo.msg("non ci sono celle: un admin deve usare /cella crea", Testo.ROSSO));
+            return;
+        }
+        libera(preso);
+        dice(preso, agente, "ti ha arrestato", Testo.ROSSO);
+        dice(agente, preso, "e' in cella", Testo.VERDE);
     }
 
     // ------------------------------------------------------------------ comandi
@@ -667,7 +797,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         String corpo = corpo(p);
         ItemStack[] roba = {Equipaggiamento.manette(), Equipaggiamento.paletta(), Equipaggiamento.manganello(),
                 Equipaggiamento.taser(), Equipaggiamento.scudo(corpo),
-                Equipaggiamento.scudoNero(), Vestiti.giubbotto()};
+                Equipaggiamento.scudoNero(), Vestiti.giubbotto(), Equipaggiamento.verbale()};
         for (int i = 0; i < roba.length; i++) {
             ItemStack cosa = roba[i];
             m.metti(posti.get(7 + i), cosa, c -> {
@@ -694,6 +824,20 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
                 libera(t);
                 s.sendMessage(Testo.msg(t.getName() + " non ha piu' le manette", Testo.VERDE));
             }
+            return true;
+        }
+        if (cmd.getName().equals("arresta")) {
+            if (!(s instanceof Player p)) return true;
+            Player t = a.length >= 2 ? getServer().getPlayerExact(a[0]) : null;
+            int minuti = 0;
+            try {
+                if (a.length >= 2) minuti = Integer.parseInt(a[1]);
+            } catch (NumberFormatException ignored) {
+                // resta 0: si mostra l'uso
+            }
+            if (!agente(p) || bloccato(p)) p.sendMessage(Testo.msg("solo le forze dell'ordine in servizio", Testo.ROSSO));
+            else if (t == null || t == p || minuti < 1 || minuti > 120) p.sendMessage(Testo.msg("/arresta <giocatore> <minuti 1-120> [motivo]", Testo.GRIGIO));
+            else arresta(p, t, minuti, a.length > 2 ? String.join(" ", java.util.Arrays.copyOfRange(a, 2, a.length)) : "reato");
             return true;
         }
         if (s instanceof Player p) {

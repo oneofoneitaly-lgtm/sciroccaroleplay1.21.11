@@ -7,6 +7,7 @@ description: Malattie, sintomi, farmaci e farmacia
 depend: [SciroccaBase, SciroccaTutorial]
 softdepend: [SciroccaLavori]
 commands:
+  medico: { description: La borsa degli attrezzi del medico }
   salute: { description: Come stai }
   farmacia: { description: Magazzino della farmacia; staff - piazza o rimuovi il bancone }
   malattia: { description: "Staff: /malattia dai|cura <giocatore> [malattia]", permission: scirocca.admin }

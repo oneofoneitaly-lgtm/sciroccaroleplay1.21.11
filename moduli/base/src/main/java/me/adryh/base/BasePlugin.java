@@ -180,6 +180,7 @@ public final class BasePlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onUsa(PlayerInteractEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)) {
             return;
         }

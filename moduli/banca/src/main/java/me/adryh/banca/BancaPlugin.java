@@ -201,6 +201,7 @@ public final class BancaPlugin extends JavaPlugin implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onAtm(PlayerInteractEntityEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (!(e.getRightClicked() instanceof Interaction i)
                 || !i.getPersistentDataContainer().has(chiaveAtm, PersistentDataType.STRING)) return;
         e.setCancelled(true);

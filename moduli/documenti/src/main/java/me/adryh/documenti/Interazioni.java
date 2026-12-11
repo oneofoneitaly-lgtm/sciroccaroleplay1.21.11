@@ -94,6 +94,7 @@ final class Interazioni implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onGiocatore(PlayerInteractEntityEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (!(e.getRightClicked() instanceof Player altro) || e.getHand() != EquipmentSlot.HAND
                 || me.adryh.base.Percorso.in(e.getPlayer().getUniqueId()) || me.adryh.base.Percorso.in(altro.getUniqueId())) return;
         Player p = e.getPlayer();
@@ -460,6 +461,7 @@ final class Interazioni implements Listener {
 
     @EventHandler
     public void onScambiaMani(PlayerSwapHandItemsEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         blocca(e.getPlayer(), e);
     }
 

@@ -1,0 +1,12 @@
+name: SciroccaGiustizia
+version: 1.0.0
+main: me.adryh.giustizia.GiustiziaPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Giudici e avvocati - sentenze, multe, fedina penale
+depend: [SciroccaBase]
+softdepend: [SciroccaLavori, SciroccaCarceri, SciroccaDocumenti]
+commands:
+  tribunale: { description: Prendi gli attrezzi di giudice o avvocato }
+  fedina: { description: La tua fedina penale }
+  istanza: { description: "Avvocato: chiedi ai giudici uno sconto di pena: /istanza <detenuto>" }

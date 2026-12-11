@@ -139,6 +139,12 @@ lavori:
     stipendio: 260
     libero: false
     gradi: ["Commesso", "Farmacista", "Direttore"]
+  giudice:
+    nome: "Tribunale"
+    descrizione: "Processi, sentenze e multe"
+    stipendio: 360
+    libero: false
+    gradi: ["Giudice di pace", "Giudice", "Presidente del tribunale"]
   avvocato:
     nome: "Studio legale"
     descrizione: "Difese, contratti e consulenze"

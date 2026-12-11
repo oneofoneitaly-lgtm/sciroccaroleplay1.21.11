@@ -64,6 +64,8 @@ public final class SalutePlugin extends JavaPlugin implements Listener {
     private File archivio;
     private YamlConfiguration banconi;
     private int secondi;
+    private Sangue sangue;
+    private Medico medico;
 
     @Override
     public void onEnable() {
@@ -77,6 +79,8 @@ public final class SalutePlugin extends JavaPlugin implements Listener {
         archivio = new File(getDataFolder(), "farmacie.yml");
         banconi = YamlConfiguration.loadConfiguration(archivio);
         getServer().getPluginManager().registerEvents(this, this);
+        sangue = new Sangue(this);
+        medico = new Medico(this, this::male);
         getServer().getScheduler().runTaskTimer(this, this::ogniSecondo, 20L, 20L);
     }
 
@@ -84,6 +88,7 @@ public final class SalutePlugin extends JavaPlugin implements Listener {
     public void onDisable() {
         vive.forEach(Entity::remove);
         vive.clear();
+        if (sangue != null) sangue.spegni();
     }
 
     // ------------------------------------------------------------------ stato del malato
@@ -262,11 +267,7 @@ public final class SalutePlugin extends JavaPlugin implements Listener {
     private void usa(Player chi, Player su, Farmaco f) {
         if (!nuovoClic(chi)) return;
         if (f == Farmaco.TERMOMETRO) {
-            Malattia m = male(su);
-            chi.sendMessage(Testo.prefisso().append(Testo.t("visita di ", Testo.GRIGIO)).append(Testo.n(su.getName(), NamedTextColor.WHITE)));
-            if (m == null) chi.sendMessage(Testo.msg("temperatura 36.5: sta bene", Testo.VERDE));
-            else chi.sendMessage(Testo.msg("ha " + m.nome + " da " + minuti(su) + " min. serve: " + m.cura.nome, Testo.ORO));
-            chi.playSound(chi.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1f, 1.6f);
+            medico.termometro(chi, su);
             return;
         }
         Malattia m = male(su);
@@ -287,6 +288,7 @@ public final class SalutePlugin extends JavaPlugin implements Listener {
     @EventHandler(priority = EventPriority.LOW)
     public void onUsa(PlayerInteractEvent e) {
         if (e.getHand() != EquipmentSlot.HAND || (e.getAction() != Action.RIGHT_CLICK_AIR && e.getAction() != Action.RIGHT_CLICK_BLOCK)) return;
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         Farmaco f = Farmaco.di(Oggetti.tipo(e.getItem()));
         if (f == null || e.useItemInHand() == org.bukkit.event.Event.Result.DENY) return;
         e.setCancelled(true);
@@ -399,6 +401,11 @@ public final class SalutePlugin extends JavaPlugin implements Listener {
             return true;
         }
         if (!(s instanceof Player p)) return true;
+        if (cmd.getName().equals("medico")) {
+            if (medico.medico(p) && !me.adryh.base.Stati.legato(p)) medico.borsa(p);
+            else p.sendMessage(Testo.msg("solo i medici in servizio", Testo.ROSSO));
+            return true;
+        }
         if (cmd.getName().equals("salute")) {
             Malattia m = male(p);
             if (m == null) p.sendMessage(Testo.msg("stai benissimo", Testo.VERDE));

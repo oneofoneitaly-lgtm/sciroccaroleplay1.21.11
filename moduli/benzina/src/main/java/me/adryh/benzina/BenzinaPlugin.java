@@ -150,6 +150,7 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onPompa(PlayerInteractEntityEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if (!(e.getRightClicked() instanceof Interaction i)
                 || !i.getPersistentDataContainer().has(chiave, PersistentDataType.STRING)) return;
         e.setCancelled(true);
@@ -172,6 +173,7 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onVeicolo(VeicoloClickEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         Player p = e.getPlayer();
         if (!"pistola".equals(Oggetti.tipo(p.getInventory().getItemInMainHand()))) return;
         e.setCancelled(true);
@@ -282,6 +284,7 @@ public final class BenzinaPlugin extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onScambia(PlayerSwapHandItemsEvent e) {
+        if (me.adryh.base.Stati.legato(e.getPlayer())) return;
         if ("pistola".equals(Oggetti.tipo(e.getOffHandItem()))) e.setCancelled(true);
     }
 

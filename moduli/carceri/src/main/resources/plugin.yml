@@ -1,0 +1,12 @@
+name: SciroccaCarceri
+version: 1.0.0
+main: me.adryh.carceri.CarceriPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Celle, arresti, pene a tempo e uscita dal carcere
+depend: [SciroccaBase]
+softdepend: [SciroccaLavori]
+commands:
+  cella: { description: "/cella crea [numero] [raggio] | rimuovi <numero> | lista | vai <numero> | uscita", permission: scirocca.admin }
+  pena: { description: Quanto manca alla tua scarcerazione }
+  scarcera: { description: "Fai uscire un detenuto: /scarcera <giocatore>" }
