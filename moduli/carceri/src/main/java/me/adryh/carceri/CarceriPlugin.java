@@ -4,6 +4,7 @@ import me.adryh.base.Occupazioni;
 import me.adryh.base.Prigioni;
 import me.adryh.base.Testo;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.command.Command;
@@ -19,12 +20,14 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
@@ -42,12 +45,15 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
     private final Random caso = new Random();
     private File archivio;
     private YamlConfiguration dati;
+    private Riquadro riquadro;
+    private final java.util.Map<UUID, Long> entrati = new java.util.HashMap<>();
     private int secondi;
 
     @Override
     public void onEnable() {
         archivio = new File(getDataFolder(), "carceri.yml");
         dati = YamlConfiguration.loadConfiguration(archivio);
+        riquadro = new Riquadro(this);
         getServer().getServicesManager().register(Prigioni.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getScheduler().runTaskTimer(this, this::tick, 10L, 10L);
@@ -55,6 +61,7 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
 
     @Override
     public void onDisable() {
+        getServer().getOnlinePlayers().forEach(riquadro::togli);
         salva();
     }
 
@@ -118,6 +125,7 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
         dati.set(chiave + ".nome", preso.getName());
         dati.set(chiave + ".cella", cella);
         dati.set(chiave + ".resta", minuti * 60);
+        dati.set(chiave + ".totale", minuti * 60);
         dati.set(chiave + ".motivo", motivo);
         dati.set(chiave + ".agente", chiArresta);
         salva();
@@ -137,6 +145,10 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
         p.leaveVehicle();
         p.teleport(uscita != null ? uscita : p.getWorld().getSpawnLocation());
         p.playSound(p.getLocation(), Sound.BLOCK_IRON_DOOR_OPEN, 1f, 1f);
+        riquadro.togli(p);
+        p.showTitle(Title.title(Testo.t("sei stato scarcerato", Testo.VERDE),
+                Testo.t("attento: se sbagli ancora torni in cella", Testo.ORO),
+                Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(5), Duration.ofSeconds(1))));
         p.sendMessage(Testo.msg("sei libero", Testo.VERDE));
     }
 
@@ -157,9 +169,19 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
             int resta = Math.min(MASSIMO * 60, dati.getInt(chiave + ".resta"));
             if (secondi % 2 == 0) dati.set(chiave + ".resta", --resta);
             if (resta <= 0) scarcera(p);
-            else if (secondi % 4 == 0) p.sendActionBar(Testo.t("esci tra " + tempo(resta), Testo.ORO));
+            // appena entrato si aspetta la HUD: il riquadro deve stare nella boss bar dopo la sua
+            else if (System.currentTimeMillis() - entrati.getOrDefault(p.getUniqueId(), 0L) > 5000) {
+                riquadro.mostra(p, tempo(resta), resta / (double) Math.max(1, dati.getInt(chiave + ".totale", MASSIMO * 60)),
+                        dati.getString(chiave + ".motivo", "reato"), dati.getString(chiave + ".agente", "-"));
+            }
         }
         if (secondi % 60 == 0) salva();
+    }
+
+    @EventHandler
+    public void onEsce(PlayerQuitEvent e) {
+        riquadro.togli(e.getPlayer());
+        entrati.remove(e.getPlayer().getUniqueId());
     }
 
     private static String tempo(int s) {
@@ -195,6 +217,7 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
     @EventHandler
     public void onEntra(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        entrati.put(p.getUniqueId(), System.currentTimeMillis());
         if (detenuto(p.getUniqueId())) p.sendMessage(Testo.msg("sei ancora in carcere", Testo.ROSSO));
     }
 

@@ -161,7 +161,15 @@ def shader():
         color.rgb = VEICOLI_TINTE[code.b];
     }
 
-    sphericalVertexDistance""" % (len(TINTE), W + 6, SU, len(TINTE))
+
+    // Riquadro della prigione (253, 251, n): nella seconda boss bar, portato a destra a meta' schermo.
+    if (ProjMat[2][3] == 0.0 && code.r == 253 && code.g == 251 && code.b < %d) {
+        gl_Position.x += 1.0 - 6.0 * abs(ProjMat[0][0]);
+        gl_Position.y -= 1.0 - 76.0 * abs(ProjMat[1][1]);
+        color.rgb = VEICOLI_TINTE[code.b];
+    }
+
+    sphericalVertexDistance""" % (len(TINTE), W + 6, SU, len(TINTE), len(TINTE))
     assert "\n    sphericalVertexDistance" in base
     return base.replace("\n    sphericalVertexDistance", ramo, 1)
 

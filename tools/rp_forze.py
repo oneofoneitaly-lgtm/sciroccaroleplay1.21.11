@@ -326,3 +326,5 @@ def genera():
 
     import rp_med
     rp_med.genera()
+    import rp_prigione
+    rp_prigione.genera()
