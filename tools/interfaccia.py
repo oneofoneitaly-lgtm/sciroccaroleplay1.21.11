@@ -101,9 +101,13 @@ def etichetta(ident, scritta, colore):
     if not ident.startswith("staff"):
         return targhetta(scritta, colore)
     numero, nome = targhetta(scritta[0], (92, 96, 108)), targhetta(scritta[1:], colore)
-    img = Image.new("RGBA", (numero.width + 1 + nome.width, 9), (0, 0, 0, 0))
+    # un pezzo unico: dove si toccano niente fessura, niente angoli tondi e niente bordo scuro
+    for y in range(9):
+        numero.putpixel((numero.width - 1, y), numero.getpixel((1, y)))
+        nome.putpixel((0, y), nome.getpixel((1, y)))
+    img = Image.new("RGBA", (numero.width + nome.width, 9), (0, 0, 0, 0))
     img.alpha_composite(numero, (0, 0))
-    img.alpha_composite(nome, (numero.width + 1, 0))
+    img.alpha_composite(nome, (numero.width, 0))
     return img
 
 
