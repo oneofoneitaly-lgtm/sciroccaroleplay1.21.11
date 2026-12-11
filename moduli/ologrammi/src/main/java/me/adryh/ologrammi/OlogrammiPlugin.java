@@ -34,7 +34,9 @@ import java.util.Map;
  * ologrammi.yml; le entita' non vengono scritte nel mondo e si ricreano quando il chunk e' caricato.
  */
 public final class OlogrammiPlugin extends JavaPlugin {
-    private static final String PANNELLO = "benvenuto";
+    private static final String PRIMO = "benvenuto";
+    private static final String TESTO_PRIMO =
+            "BENVENUTO SU SCIROCCA|Prosegui dritto per il noleggio|⬆ ⬆ ⬆|Buon divertimento in citta'!";
     private File file;
     private YamlConfiguration dati;
     private final Map<String, List<TextDisplay>> vivi = new HashMap<>();
@@ -73,10 +75,7 @@ public final class OlogrammiPlugin extends JavaPlugin {
         Location dove = s.getLocation("dove");
         if (dove == null || dove.getWorld() == null
                 || !dove.getWorld().isChunkLoaded(dove.getBlockX() >> 4, dove.getBlockZ() >> 4)) return;
-        boolean pannello = s.getBoolean("pannello");
-        Component testo = pannello
-                ? Component.text("", NamedTextColor.WHITE).font(Key.key("rp", "ologramma"))
-                : componi(s.getString("testo", nome));
+        Component testo = componi(s.getString("testo", nome));
         float grande = (float) s.getDouble("grandezza", 1);
         List<TextDisplay> l = new ArrayList<>();
         // due facce schiena contro schiena: si legge da davanti e da dietro
@@ -90,9 +89,9 @@ public final class OlogrammiPlugin extends JavaPlugin {
                 d.setBillboard(Display.Billboard.FIXED);
                 d.setLineWidth(1000);
                 d.setBrightness(new Display.Brightness(15, 15));
-                d.setShadowed(!pannello);
+                d.setShadowed(true);
                 d.setDefaultBackground(false);
-                d.setBackgroundColor(pannello ? Color.fromARGB(0, 0, 0, 0) : Color.fromARGB(190, 8, 30, 62));
+                d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));        // solo le scritte
                 d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
                         new Vector3f(grande, grande, grande), new Quaternionf()));
             }));
@@ -139,10 +138,10 @@ public final class OlogrammiPlugin extends JavaPlugin {
         boolean esiste = !nome.isEmpty() && dati.isConfigurationSection(nome);
 
         if (azione.equals("benvenuto")) {
-            dati.set(PANNELLO + ".dove", davanti(p, 0.6));
-            dati.set(PANNELLO + ".pannello", true);
+            dati.set(PRIMO + ".dove", davanti(p, 1.2));
+            if (!dati.isSet(PRIMO + ".testo")) dati.set(PRIMO + ".testo", TESTO_PRIMO);
             salva();
-            mostra(PANNELLO);
+            mostra(PRIMO);
             dillo(p, "ologramma di benvenuto piazzato");
         } else if (azione.equals("crea") && !nome.isEmpty() && !testo.isEmpty() && !esiste) {
             dati.set(nome + ".dove", davanti(p, 1.2));
@@ -150,13 +149,13 @@ public final class OlogrammiPlugin extends JavaPlugin {
             salva();
             mostra(nome);
             dillo(p, "ologramma " + nome + " creato");
-        } else if (azione.equals("testo") && esiste && !testo.isEmpty() && !dati.getBoolean(nome + ".pannello")) {
+        } else if (azione.equals("testo") && esiste && !testo.isEmpty()) {
             dati.set(nome + ".testo", testo);
             salva();
             mostra(nome);
             dillo(p, "testo cambiato");
         } else if (azione.equals("sposta") && esiste) {
-            dati.set(nome + ".dove", davanti(p, dati.getBoolean(nome + ".pannello") ? 0.6 : 1.2));
+            dati.set(nome + ".dove", davanti(p, 1.2));
             salva();
             mostra(nome);
             dillo(p, "spostato qui");
