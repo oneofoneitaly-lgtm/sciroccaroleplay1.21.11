@@ -8,6 +8,7 @@ public final class Fisica {
     public double pitch, roll;     // radianti: pitch+ = muso su, roll+ = lato destro giu'
     public double spin;            // rotazione ruote (radianti)
     public double speed;           // velocita' longitudinale
+    public double salita;          // velocita' verticale (aerei ed elicotteri)
     public boolean drifting, burnout;
     /** 1 = gomme e freni nuovi; si abbassano con l'usura. */
     public double aderenza = 1, frenata = 1;
@@ -118,6 +119,61 @@ public final class Fisica {
 
         // limite di rotazione per tick, altrimenti le ruote sembrano girare al contrario
         spin += burnout ? 0.36 : clamp(speed / wheelRadius, -0.36, 0.36);
+    }
+
+    // ------------------------------------------------------------------ acqua e aria
+
+    /** Barca: spinta lenta, scivola in curva, sterza solo se si muove. */
+    public void tickBarca(boolean w, boolean s, boolean a, boolean d) {
+        if (w) speed = Math.min(maxSpeed, speed + accel);
+        else if (s) speed = Math.max(-maxSpeed * 0.25, speed - accel * 1.2);
+        else speed *= 0.975;
+        double input = (d ? 1 : 0) - (a ? 1 : 0);
+        steer += clamp(input * 30 - steer, -4, 4);
+        yaw += steer / 30 * 3.0 * clamp(speed / 0.25, -1, 1);
+        segui(0.12);
+        assetto(speed / maxSpeed * 0.07, input * speed / maxSpeed * 0.12);
+    }
+
+    /** Elicottero: W/S avanti e indietro, A/D gira sul posto, su/giu' cambiano quota. */
+    public void tickElicottero(boolean w, boolean s, boolean a, boolean d, boolean su, boolean giu) {
+        double meta = w ? maxSpeed : s ? -maxSpeed * 0.35 : 0;
+        speed += clamp(meta - speed, -accel * 1.4, accel);
+        double input = (d ? 1 : 0) - (a ? 1 : 0);
+        steer += clamp(input * 30 - steer, -5, 5);
+        yaw += steer / 30 * 3.5;
+        salita += clamp((su ? 0.35 : giu ? -0.3 : 0) - salita, -0.035, 0.035);
+        segui(0.2);
+        assetto(-speed / maxSpeed * 0.17, input * 0.12);
+    }
+
+    /** Aereo: si decolla solo con abbastanza velocita'; sotto lo stallo perde quota. */
+    public void tickAereo(boolean w, boolean s, boolean a, boolean d, boolean su, boolean giu, boolean inAria) {
+        double decollo = maxSpeed * 0.45;
+        if (w) speed = Math.min(maxSpeed, speed + accel);
+        else if (s) speed = Math.max(0, speed - accel * 1.6);
+        else speed = inAria ? Math.max(0, speed - 0.0015) : speed * 0.985;
+        double input = (d ? 1 : 0) - (a ? 1 : 0);
+        steer += clamp(input * 30 - steer, -4, 4);
+        yaw += steer / 30 * (inAria ? 2.2 : 2.5 * clamp(speed / 0.3, 0, 1));
+        double meta = 0;
+        if (su && speed >= decollo) meta = 0.32;
+        else if (inAria) meta = speed < decollo ? -0.2 : giu ? -0.3 : 0;
+        salita += clamp(meta - salita, -0.03, 0.03);
+        segui(1);
+        assetto(inAria ? salita * 0.9 : 0, inAria ? input * 0.4 : 0);
+    }
+
+    private void segui(double presa) {
+        double r = Math.toRadians(yaw);
+        vx += (-Math.sin(r) * speed - vx) * presa;
+        vz += (Math.cos(r) * speed - vz) * presa;
+        drifting = burnout = false;
+    }
+
+    private void assetto(double p, double r) {
+        pitch += (p - pitch) * 0.15;
+        roll += (r - roll) * 0.15;
     }
 
     private double lateral(double r) {

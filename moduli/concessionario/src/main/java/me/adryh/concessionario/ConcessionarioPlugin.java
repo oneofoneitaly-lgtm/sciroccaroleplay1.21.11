@@ -32,6 +32,14 @@ public final class ConcessionarioPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        // config vecchio: aggiunge una volta bici, barche e aerei alle categorie in vendita
+        if (!getConfig().contains("mezzi-nuovi", true)) {
+            List<String> categorie = new java.util.ArrayList<>(getConfig().getStringList("categorie"));
+            for (String c : List.of("bici", "nautica", "aerei")) if (!categorie.contains(c)) categorie.add(c);
+            getConfig().set("categorie", categorie);
+            getConfig().set("mezzi-nuovi", true);
+            saveConfig();
+        }
         veicoli = (VeicoliPlugin) getServer().getPluginManager().getPlugin("Veicoli");
         base = BasePlugin.get();
         base.registraPos(LAVORO, this::vendi);

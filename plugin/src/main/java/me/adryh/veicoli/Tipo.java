@@ -9,7 +9,23 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
                    double scatto, boolean sirena, double sterzo, double pivot, double raggioRuota, double[] sedile,
                    double lunghezza, double larghezza, List<Ruota> ruote, List<double[]> passeggeri,
                    String suono, String colore, int marce,
-                   double scala, double avanti, boolean ruoteNelModello) {
+                   double scala, double avanti, boolean ruoteNelModello,
+                   String modo, List<Elica> eliche) {
+
+    /** x, y, z = dal centro della scocca (blocchi), asse = x, y o z. */
+    public record Elica(double x, double y, double z, String asse) {}
+
+    boolean vola() {
+        return modo.equals("aereo") || modo.equals("elicottero");
+    }
+
+    boolean barca() {
+        return modo.equals("barca");
+    }
+
+    boolean bici() {
+        return modo.equals("bici");
+    }
 
     /** u = destra, y = alto, f = avanti, in blocchi dal centro dell'auto a terra. */
     public record Ruota(double u, double y, double f, boolean anteriore) {}
@@ -34,6 +50,11 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
         double scatto = mie == null ? c.getDouble("scatto") : mie.getDouble("scatto", c.getDouble("scatto"));
         kmh = Math.max(10, Math.min(KMH_LIMITE, kmh));
         scatto = Math.max(1, scatto);
+        List<Elica> eliche = new ArrayList<>();
+        for (Object o : c.getList("eliche", List.of())) {
+            List<?> l = (List<?>) o;
+            eliche.add(new Elica(num(l, 0), num(l, 1), num(l, 2), (String) l.get(3)));
+        }
         return new Tipo(id, c.getString("nome"), c.getString("categoria"), c.getDouble("prezzo"),
                 c.getBoolean("moto"), kmh, scatto, c.getBoolean("sirena"),
                 c.getDouble("sterzo"), c.getDouble("pivot"), c.getDouble("raggio-ruota"),
@@ -41,11 +62,17 @@ public record Tipo(String id, String nome, String categoria, double prezzo, bool
                 c.getDouble("larghezza"), List.copyOf(ruote), List.copyOf(passeggeri),
                 c.getString("suono", id), c.getString("colore", ""),
                 Math.max(1, Math.min(6, c.getInt("marce", 6))),
-                c.getDouble("scala", 2), c.getDouble("avanti", 0), c.getBoolean("ruote-nel-modello"));
+                c.getDouble("scala", 2), c.getDouble("avanti", 0), c.getBoolean("ruote-nel-modello"),
+                c.getString("modo", "terra"), List.copyOf(eliche));
     }
 
     private static double num(List<?> l, int i) {
         return ((Number) l.get(i)).doubleValue();
+    }
+
+    /** Altezza da controllare sopra il mezzo quando sale. */
+    double altezzaTetto() {
+        return modo.equals("elicottero") ? 3.2 : 2.6;
     }
 
     /** true se il meccanico puo' riverniciarlo (le livree ufficiali no). */

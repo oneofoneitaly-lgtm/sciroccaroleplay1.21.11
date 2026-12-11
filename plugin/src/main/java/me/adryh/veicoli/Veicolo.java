@@ -49,6 +49,9 @@ public final class Veicolo {
     private boolean sirena, tastoSirena;
     private int lampo;
     private final List<ItemDisplay> ruote = new ArrayList<>();
+    private final List<ItemDisplay> eliche = new ArrayList<>();
+    private double giroElica;
+    private boolean aTerra = true;
     private Interaction cliccabile;
     private final ArmorStand[] posti;
     private double vy, pendenza;
@@ -154,6 +157,7 @@ public final class Veicolo {
             for (int i = 0; i < tipo.ruote().size(); i++) ruote.add(display(l, "ruota_" + tipo.id()));
             if (tipo.moto()) forcella = display(l, "forcella_" + tipo.id());
         }
+        for (int i = 0; i < tipo.eliche().size(); i++) eliche.add(display(l, "elica_" + tipo.id() + "_" + i));
         if (tipo.sirena()) barra = display(l, "sirena_" + tipo.id() + "_off");
         creaCliccabile();
         aggiornaModelli();
@@ -321,7 +325,14 @@ public final class Veicolo {
         // con i posti dietro il punto cliccabile resta, cosi' gli altri possono salire
         if (cliccabile != null && posti.length == 0) cliccabile.remove();
         base.addPassenger(p);
-        p.sendMessage(Component.text("WASD guida - SPAZIO sgomma - SHIFT scendi"
+        String comandi = switch (tipo.modo()) {
+            case "aereo" -> "W motore - S frena - A/D gira - SPAZIO sali (a tutta velocita') - CTRL scendi";
+            case "elicottero" -> "W/S avanti e indietro - A/D gira - SPAZIO sali - CTRL scendi";
+            case "barca" -> "WASD naviga";
+            case "bici" -> "W pedala - S frena - A/D gira";
+            default -> "WASD guida - SPAZIO sgomma";
+        };
+        p.sendMessage(Component.text(comandi + " - SHIFT scendi"
                 + (tipo.sirena() ? " - CTRL sirena" : ""), NamedTextColor.GOLD));
     }
 
@@ -336,6 +347,8 @@ public final class Veicolo {
         for (Entity e : new Entity[]{base, corpo, forcella, barra, cliccabile}) if (e != null) e.remove();
         ruote.forEach(Entity::remove);
         ruote.clear();
+        eliche.forEach(Entity::remove);
+        eliche.clear();
         base = null;
         corpo = null;
         forcella = null;
@@ -366,7 +379,7 @@ public final class Veicolo {
         if (premuto && !tastoSirena && tipo.sirena()) commutaSirena();
         tastoSirena = premuto;
         boolean fermo = p == null && Math.abs(fisica.speed) < 0.005 && Math.abs(fisica.pitch) < 0.002
-                && Math.abs(fisica.roll) < 0.002 && Math.abs(vy) < 0.001;
+                && Math.abs(fisica.roll) < 0.002 && Math.abs(vy) < 0.001 && aTerra;
         if (fermo && eta % 20 != 0) {
             base.setVelocity(new Vector());
             for (ArmorStand a : posti) if (a != null) a.setVelocity(new Vector());
@@ -376,7 +389,12 @@ public final class Veicolo {
         Input in = p != null ? p.getCurrentInput() : null;
         double prevYaw = fisica.yaw;
         boolean avanti = in != null && in.isForward(), indietro = in != null && in.isBackward();
-        boolean acceso = salute > 0 && batteria > 3 && (benzina > 0 || !plugin.getConfig().getBoolean("carburante", true));
+        boolean acceso = tipo.bici() ? salute > 0
+                : salute > 0 && batteria > 3 && (benzina > 0 || !plugin.getConfig().getBoolean("carburante", true));
+        if (tipo.vola() || tipo.barca()) {
+            tickMezzo(p, in, acceso, prevYaw);
+            return;
+        }
         fisica.aderenza = 0.55 + 0.45 * gomme / 100;
         fisica.frenata = 0.45 + 0.55 * freni / 100;
         if (!acceso) {                       // motore spento: si puo' solo frenare
@@ -386,39 +404,10 @@ public final class Veicolo {
         fisica.tick(avanti, indietro,
                 in != null && in.isLeft(), in != null && in.isRight(), acceso && in != null && in.isJump());
         guasti();
-        if (p != null && acceso) consuma(avanti || indietro);
-        if (p != null) usura(indietro);
+        if (p != null && acceso && !tipo.bici()) consuma(avanti || indietro);
+        if (p != null && !tipo.bici()) usura(indietro);
 
-        World w = world();
-        if (w.getBlockAt((int) Math.floor(x), (int) Math.floor(y + 0.4), (int) Math.floor(z)).isLiquid()) {
-            fisica.vx *= 0.85;
-            fisica.vz *= 0.85;
-        }
-
-        // ad alta velocita' si avanza a passi corti, cosi' non si attraversano i muri
-        int passi = Math.max(1, (int) Math.ceil(Math.hypot(fisica.vx, fisica.vz) / 0.45));
-        double yawNuovo = fisica.yaw;
-        double yawPrima = prevYaw;
-        if (cadendo()) gravita();
-        for (int i = 1; i <= passi; i++) {
-            double yawPasso = prevYaw + (yawNuovo - prevYaw) * i / passi;
-            double nx = x + fisica.vx / passi, nz = z + fisica.vz / passi;
-            if (urti(nx, nz, yawPasso) > urti(x, z, yawPrima)) {
-                double forza = Math.abs(fisica.speed);
-                fisica.yaw = yawPrima;
-                fisica.stop(0.2);
-                if (forza > 0.25) {
-                    w.playSound(base.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.35f, 0.6f);
-                    danno((forza - 0.2) * 18);
-                    gomme = limita(gomme - forza * 2);
-                }
-                break;
-            }
-            x = nx;
-            z = nz;
-            yawPrima = yawPasso;
-            scalaGradino(passi);
-        }
+        avanza(prevYaw);
         altezza();
 
         segui(base, posizioneBase(x, y, z, fisica.yaw));
@@ -426,8 +415,111 @@ public final class Veicolo {
 
         aggiornaModelli();
         effetti();
-        motore.tick(corpo, p, avanti || indietro, acceso, eta);
-        if (p != null && eta % 2 == 0) plugin.hud().mostra(p, this, motore);
+        if (!tipo.bici()) {
+            motore.tick(corpo, p, avanti || indietro, acceso, eta);
+            if (p != null && eta % 2 == 0) plugin.hud().mostra(p, this, motore);
+        } else if (p != null && eta % 4 == 0) {
+            p.sendActionBar(Component.text(Math.round(Math.abs(fisica.speed) / Fisica.KMH) + " km/h", NamedTextColor.WHITE));
+        }
+    }
+
+    /** Barche, aerei ed elicotteri: la quota la decidono l'acqua o chi pilota. */
+    private void tickMezzo(Player p, Input in, boolean acceso, double prevYaw) {
+        boolean w = in != null && acceso && in.isForward(), s = in != null && in.isBackward();
+        boolean a = in != null && in.isLeft(), d = in != null && in.isRight();
+        boolean su = in != null && acceso && in.isJump(), giu = in != null && in.isSprint();
+        guasti();
+        if (tipo.barca()) {
+            fisica.tickBarca(w, s && acceso, a, d);
+        } else if (p == null && !aTerra) {            // senza pilota scende piano da solo
+            fisica.tickAereo(false, false, false, false, false, true, true);
+            fisica.salita = -0.18;
+        } else if (tipo.modo().equals("aereo")) {
+            fisica.tickAereo(w, s, a, d, su, giu, !aTerra);
+        } else {
+            fisica.tickElicottero(w, s && acceso, a, d, su, giu || !acceso);
+        }
+        if (p != null && acceso) {
+            consuma(w || su);
+            batteria = limita(batteria - 0.00018);
+        }
+        pendenza = 0;
+        avanza(prevYaw);
+        if (tipo.barca()) galleggia();
+        else quota();
+        giroElica += p != null && acceso ? 0.9 : aTerra ? 0 : 0.5;
+
+        segui(base, posizioneBase(x, y, z, fisica.yaw));
+        muoviPosti();
+        aggiornaModelli();
+        motore.tick(corpo, p, tipo.vola() ? p != null : w || s, acceso, eta);
+        if (p != null && eta % 4 == 0) {
+            String testo = Math.round(Math.abs(fisica.speed) / Fisica.KMH) + " km/h";
+            if (tipo.vola()) testo += "  quota " + Math.round(y - Math.max(suoloSotto(), world().getSeaLevel()));
+            else if (Double.isNaN(acqua(x, z))) testo = "Metti la barca in acqua";
+            testo += "  serbatoio " + Math.round(benzina) + "%";
+            p.sendActionBar(Component.text(testo, NamedTextColor.WHITE));
+        }
+    }
+
+    boolean inVolo() {
+        return tipo.vola() && !aTerra;
+    }
+
+    private double suoloSotto() {
+        return world().getHighestBlockYAt((int) Math.floor(x), (int) Math.floor(z)) + 1;
+    }
+
+    /** Altezza del pelo dell'acqua sotto un punto, NaN se non c'e' acqua. */
+    private double acqua(double px, double pz) {
+        World w = world();
+        int bx = (int) Math.floor(px), bz = (int) Math.floor(pz);
+        if (!w.isChunkLoaded(bx >> 4, bz >> 4)) return Double.NaN;
+        for (int by = (int) Math.floor(y) + 1; by >= (int) Math.floor(y) - 4; by--) {
+            Block b = w.getBlockAt(bx, by, bz);
+            if (b.getType() == Material.WATER) return by + 0.875;
+            if (b.getType().isSolid()) return Double.NaN;
+        }
+        return Double.NaN;
+    }
+
+    private void galleggia() {
+        double pelo = acqua(x, z);
+        if (Double.isNaN(pelo)) {
+            fisica.vx *= 0.6;
+            fisica.vz *= 0.6;
+            fisica.speed *= 0.6;
+            if (cadendo()) gravita();
+            else vy = 0;
+            aTerra = vy == 0;
+        } else {
+            double meta = pelo - 0.55;
+            vy = 0;
+            y += Fisica.clamp(meta - y, -0.35, 0.25);
+            aTerra = Math.abs(meta - y) < 0.01;
+        }
+    }
+
+    private void quota() {
+        double pelo = acqua(x, z), suolo = terreno()[0];
+        double fondo = Double.isNaN(pelo) ? suolo : Math.max(suolo, pelo);
+        double ny = y + fisica.salita;
+        if (fisica.salita <= 0 && ny <= fondo + 0.001) {
+            if (fisica.salita < -0.28) danno(6);
+            y = fondo;
+            fisica.salita = 0;
+            aTerra = true;
+            return;
+        }
+        if (fisica.salita > 0) {
+            Block sopra = world().getBlockAt((int) Math.floor(x), (int) Math.floor(ny + tipo.altezzaTetto()), (int) Math.floor(z));
+            if (!sopra.isPassable() || ny > 310) {
+                fisica.salita = 0;
+                return;
+            }
+        }
+        y = ny;
+        aTerra = y <= fondo + 0.05;
     }
 
     // ------------------------------------------------------------------ guasti e benzina
@@ -481,6 +573,47 @@ public final class Veicolo {
         benzina = Math.max(0, benzina - passo);
         Player p = guidatore();
         if (p != null && benzina == 0 && prima > 0) p.sendMessage(Component.text("Sei rimasto senza benzina!", NamedTextColor.RED));
+    }
+
+    private void avanza(double prevYaw) {
+        World w = world();
+        boolean terrestre = !tipo.vola() && !tipo.barca();
+        if (terrestre && w.getBlockAt((int) Math.floor(x), (int) Math.floor(y + 0.4), (int) Math.floor(z)).isLiquid()) {
+            fisica.vx *= 0.85;
+            fisica.vz *= 0.85;
+        }
+
+        // ad alta velocita' si avanza a passi corti, cosi' non si attraversano i muri
+        int passi = Math.max(1, (int) Math.ceil(Math.hypot(fisica.vx, fisica.vz) / 0.45));
+        double yawNuovo = fisica.yaw;
+        double yawPrima = prevYaw;
+        if (terrestre && cadendo()) gravita();
+        for (int i = 1; i <= passi; i++) {
+            double yawPasso = prevYaw + (yawNuovo - prevYaw) * i / passi;
+            double nx = x + fisica.vx / passi, nz = z + fisica.vz / passi;
+            if (urti(nx, nz, yawPasso) > urti(x, z, yawPrima) || aRiva(nx, nz, yawPasso)) {
+                double forza = Math.abs(fisica.speed);
+                fisica.yaw = yawPrima;
+                fisica.stop(0.2);
+                if (forza > 0.25) {
+                    w.playSound(base.getLocation(), Sound.BLOCK_ANVIL_LAND, 0.35f, 0.6f);
+                    danno((forza - 0.2) * 18);
+                    gomme = limita(gomme - forza * 2);
+                }
+                break;
+            }
+            x = nx;
+            z = nz;
+            yawPrima = yawPasso;
+            if (!tipo.barca()) scalaGradino(passi);
+        }
+    }
+
+    /** La barca non esce dall'acqua: si ferma quando la prua arriverebbe sulla riva. */
+    private boolean aRiva(double nx, double nz, double yaw) {
+        if (!tipo.barca() || Double.isNaN(acqua(x, z))) return false;
+        double[] o = ruotaYaw(0, Math.copySign(tipo.lunghezza() / 2, fisica.speed), yaw);
+        return Double.isNaN(acqua(nx + o[0], nz + o[1])) && !Double.isNaN(acqua(x + o[0], z + o[1]));
     }
 
     /** Terreno sotto il centro dell'auto e sotto le ruote: {altezza, davanti, dietro}. */
@@ -599,6 +732,20 @@ public final class Veicolo {
             if (tipo.moto()) q.rotateZ(roll);
             q.rotateX(spin);
             imposta(ruote.get(i), pos.sub(sedile), q, scala);
+        }
+
+        for (int i = 0; i < eliche.size(); i++) {
+            Tipo.Elica e = tipo.eliche().get(i);
+            Vector3f pos = scocca.transform(new Vector3f((float) e.x(), (float) e.y(), (float) e.z()))
+                    .add(soloYaw.transform(new Vector3f(0, pivot, (float) tipo.avanti())));
+            Quaternionf q = new Quaternionf(scocca);
+            float giro = (float) giroElica;
+            switch (e.asse()) {
+                case "x" -> q.rotateX(giro);
+                case "y" -> q.rotateY(giro);
+                default -> q.rotateZ(giro);
+            }
+            imposta(eliche.get(i), pos.sub(sedile), q, scala);
         }
 
         if (forcella != null) {

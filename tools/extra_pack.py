@@ -60,6 +60,17 @@ MOTO = {
     "scooter": ("scooter", "Scooter", "moto", 4, 100, 9.0, "yz125", True, .58),
     "quad": ("quad", "Quad", "moto", 9, 110, 7.0, "crf450", False, .72),
 }
+# aerei, elicottero, barca, bici: modello intero. posti = [lato (destra +), altezza, z nel modello]
+# id: (file, nome, categoria, prezzo, km/h, 0-100, suono, modo, posti)
+MEZZI = {
+    "bici": ("bike", "Bicicletta", "bici", 0.8, 35, 4.0, "panda", "bici", [(0, .85, 14)]),
+    "barca": ("boat", "Motoscafo", "nautica", 90, 70, 8.0, "ram", "barca",
+              [(-.4, .85, 7), (.4, .85, 7), (-.4, .85, 13), (.4, .85, 13), (0, .85, 19)]),
+    "elicottero": ("helicopter", "Elicottero", "aerei", 450, 100, 8.0, "sprinter", "elicottero",
+                   [(.3, .55, -6), (-.3, .55, -6), (.3, .55, 1), (-.3, .55, 1)]),
+    "aereo_verde": ("plane_1", "Aereo biplano", "aerei", 250, 120, 9.0, "ford", "aereo", [(0, .95, 13)]),
+    "aereo_blu": ("plane_2", "Aereo biposto", "aerei", 320, 130, 9.0, "ford", "aereo", [(0, .95, 7), (0, .95, 17)]),
+}
 SIRENE = {                      # lampeggianti: [(x0, y0, z0, x1, y1, z1)] sinistra e destra, nel modello
     "ambulanza": ((2.5, 12.4, -4.5, 6.5, 13.8, -2.5), (9.5, 12.4, -4.5, 13.5, 13.8, -2.5)),
     "autopompa": ((.3, 12.4, -7.4, 2.7, 14.8, -5.0), (13.3, 12.4, -7.4, 15.7, 14.8, -5.0)),
@@ -241,7 +252,58 @@ def veicoli(cartella):
             ruote=[[u, r(raggio), r(k * f), k > 0] for k in (1, -1) for u in lati], **{"ruote-nel-modello": True})
         converti(interi, j, ident)
         icone(ident, quadrati(interi, j, s, (0, pivot, avanti)))
+    for vid, (file, nome, categoria, prezzo, kmh, scatto, suono, modo, posti) in MEZZI.items():
+        ident = "s_" + vid
+        j = interi.modello(file)
+        # la scala dell'elicottero nel pack e' schiacciata ([4,1,1]): si usa 4 su tutti gli assi
+        s = .625 * j["display"]["head"]["scale"][0] / 16
+        lo, hi = limiti(j)
+        pivot, avanti = (8 - lo[1]) * s, ((lo[2] + hi[2]) / 2 - 8) * s
+        j, eliche, pale = smonta(j)
+        lungo, raggio = (hi[2] - lo[2]) * s, .3
+        sedile = [[r(u), r(y), r(avanti - (z - 8) * s)] for u, y, z in posti]
+        f = min(lungo / 2 - raggio, 1.6)
+        lati = (0.0,) if modo == "bici" else (-.8, .8)
+        converti(interi, j, ident)
+        quads = quadrati(interi, j, s, (0, pivot, avanti))
+        voci = []
+        for i, (pala, (c, asse)) in enumerate(zip(pale, eliche)):
+            converti(interi, pala, f"elica_{ident}_{i}")
+            x, y, z = (c[0] - 8) * s, (c[1] - 8) * s, -(c[2] - 8) * s
+            voci.append([r(x), r(y), r(z), asse])
+            quads += quadrati(interi, pala, s, (-x, pivot + y, avanti + z))
+        catalogo[ident] = scheda(
+            nome, categoria, prezzo, kmh, scatto, suono, moto=modo == "bici", scala=r(s * 16), avanti=r(avanti),
+            pivot=r(pivot), **{"raggio-ruota": raggio}, sedile=sedile[0], passeggeri=sedile[1:],
+            lunghezza=r(min(lungo, 6.0)), larghezza={"bici": .9, "barca": 2.4}.get(modo, 2.2),
+            altezza=r((hi[1] - lo[1]) * s), ruote=[[u, raggio, r(k * f), k > 0] for k in (1, -1) for u in lati],
+            **{"ruote-nel-modello": True}, modo=modo, eliche=voci)
+        icone(ident, quads)
     return catalogo
+
+
+def smonta(j):
+    """toglie le eliche dalla scocca: ognuna diventa un modello centrato sul suo perno, cosi' puo' girare."""
+    from render import Rx, Ry, Rz
+    chiavi = {"#" + k for k, v in j["textures"].items() if "propeller" in v and k != "particle"}
+    corpo, eliche, pale = [], [], []
+    for e in j["elements"]:
+        if not all(f["texture"] in chiavi for f in e["faces"].values()):
+            corpo.append(e)
+            continue
+        c = (np.array(e["from"], float) + np.array(e["to"], float)) / 2
+        rot = e.get("rotation")
+        if rot and "axis" in rot:
+            o = np.array(rot["origin"], float)
+            c = {"x": Rx, "y": Ry, "z": Rz}[rot["axis"]](np.radians(rot["angle"])) @ (c - o) + o
+        d = c - 8
+        pala = dict(e, **{k: [r(a - b) for a, b in zip(e[k], d)] for k in ("from", "to")})
+        if rot:
+            pala["rotation"] = dict(rot, origin=[r(a - b) for a, b in zip(rot["origin"], d)])
+        sottile = int(np.argmin(np.abs(np.array(e["to"], float) - np.array(e["from"], float))))
+        eliche.append(([float(v) for v in c], "xyz"[sottile]))
+        pale.append({"textures": j["textures"], "elements": [pala], "display": j["display"]})
+    return dict(j, elements=corpo), eliche, pale
 
 
 def parti(testo):

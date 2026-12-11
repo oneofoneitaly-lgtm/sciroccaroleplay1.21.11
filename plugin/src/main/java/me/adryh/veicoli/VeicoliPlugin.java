@@ -370,6 +370,9 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         if (v == null) return;
         // il lato da cui scendere: guida a sinistra, passeggeri dal lato del loro sedile
         double lato = v.latoDi(e.getDismounted());
+        if (v.inVolo()) {        // paracadute: chi scende in volo plana
+            p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOW_FALLING, 600, 0));
+        }
         getServer().getScheduler().runTask(this, () -> {
             v.liberaPosti();
             v.creaCliccabile();

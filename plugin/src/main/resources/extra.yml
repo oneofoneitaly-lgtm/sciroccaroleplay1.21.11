@@ -866,3 +866,158 @@ veicoli:
     - [-0.55, 0.378, -0.7337, false]
     - [0.55, 0.378, -0.7337, false]
     ruote-nel-modello: true
+  s_bici:
+    nome: Bicicletta
+    categoria: bici
+    prezzo: 0.8
+    moto: true
+    velocita: 35
+    scatto: 4.0
+    sirena: false
+    suono: panda
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 1.0
+    avanti: 0.0781
+    pivot: 0.7857
+    raggio-ruota: 0.3
+    sedile: [0.0, 0.85, -0.2969]
+    passeggeri: []
+    lunghezza: 2.4419
+    larghezza: 0.9
+    altezza: 1.5769
+    ruote:
+    - [0.0, 0.3, 0.921, true]
+    - [0.0, 0.3, -0.921, false]
+    ruote-nel-modello: true
+    modo: bici
+    eliche: []
+  s_barca:
+    nome: Motoscafo
+    categoria: nautica
+    prezzo: 90
+    moto: false
+    velocita: 70
+    scatto: 8.0
+    sirena: false
+    suono: ram
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.5
+    avanti: 0.0026
+    pivot: -0.0146
+    raggio-ruota: 0.3
+    sedile: [-0.4, 0.85, 0.1588]
+    passeggeri:
+    - [0.4, 0.85, 0.1588]
+    - [-0.4, 0.85, -0.7787]
+    - [0.4, 0.85, -0.7787]
+    - [0.0, 0.85, -1.7162]
+    lunghezza: 6.0
+    larghezza: 2.4
+    altezza: 2.5994
+    ruote:
+    - [-0.8, 0.3, 1.6, true]
+    - [0.8, 0.3, 1.6, true]
+    - [-0.8, 0.3, -1.6, false]
+    - [0.8, 0.3, -1.6, false]
+    ruote-nel-modello: true
+    modo: barca
+    eliche: []
+  s_elicottero:
+    nome: Elicottero
+    categoria: aerei
+    prezzo: 450
+    moto: false
+    velocita: 100
+    scatto: 8.0
+    sirena: false
+    suono: sprinter
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.5
+    avanti: -0.0398
+    pivot: 1.4189
+    raggio-ruota: 0.3
+    sedile: [0.3, 0.55, 2.1477]
+    passeggeri:
+    - [-0.3, 0.55, 2.1477]
+    - [0.3, 0.55, 1.054]
+    - [-0.3, 0.55, 1.054]
+    lunghezza: 6.0
+    larghezza: 2.2
+    altezza: 3.7943
+    ruote:
+    - [-0.8, 0.3, 1.6, true]
+    - [0.8, 0.3, 1.6, true]
+    - [-0.8, 0.3, -1.6, false]
+    - [0.8, 0.3, -1.6, false]
+    ruote-nel-modello: true
+    modo: elicottero
+    eliche:
+    - [-0.0034, 1.4379, 1.3997, y]
+    - [-0.2466, 0.4432, -3.101, x]
+  s_aereo_verde:
+    nome: Aereo biplano
+    categoria: aerei
+    prezzo: 250
+    moto: false
+    velocita: 120
+    scatto: 9.0
+    sirena: false
+    suono: ford
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.5
+    avanti: 0.0
+    pivot: 2.2263
+    raggio-ruota: 0.3
+    sedile: [0.0, 0.95, -0.7812]
+    passeggeri: []
+    lunghezza: 6.0
+    larghezza: 2.2
+    altezza: 3.8174
+    ruote:
+    - [-0.8, 0.3, 1.6, true]
+    - [0.8, 0.3, 1.6, true]
+    - [-0.8, 0.3, -1.6, false]
+    - [0.8, 0.3, -1.6, false]
+    ruote-nel-modello: true
+    modo: aereo
+    eliche:
+    - [0.0, -0.6289, 3.5039, z]
+  s_aereo_blu:
+    nome: Aereo biposto
+    categoria: aerei
+    prezzo: 320
+    moto: false
+    velocita: 130
+    scatto: 9.0
+    sirena: false
+    suono: ford
+    marce: 6
+    colore: ''
+    sterzo: 32
+    scala: 2.5
+    avanti: 0.0
+    pivot: 2.2263
+    raggio-ruota: 0.3
+    sedile: [0.0, 0.95, 0.1562]
+    passeggeri:
+    - [0.0, 0.95, -1.4062]
+    lunghezza: 6.0
+    larghezza: 2.2
+    altezza: 3.8174
+    ruote:
+    - [-0.8, 0.3, 1.6, true]
+    - [0.8, 0.3, 1.6, true]
+    - [-0.8, 0.3, -1.6, false]
+    - [0.8, 0.3, -1.6, false]
+    ruote-nel-modello: true
+    modo: aereo
+    eliche:
+    - [0.0, -0.6289, 3.5039, z]
