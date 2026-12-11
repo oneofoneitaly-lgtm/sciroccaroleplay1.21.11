@@ -22,13 +22,14 @@ final class Motore {
     private static final int DURATA_MARCIA = 30;
 
     private final Veicolo v;
-    /** Quanti campioni di giri ha ogni motore (giri0 = minimo) e il rapporto fra uno e il successivo. */
+    /** Livelli di giri (giri0 = minimo), tono fra uno e il successivo e secondi fra un campione e l'altro. */
     private static final int LIVELLI = 8;
-    private static final double RAPPORTO = 1.27;
+    private static final double RAPPORTO = 1.2;
+    private static final double PASSO = 0.30;
 
     private int prossimo, prossimaSgommata;
     private double suonati;        // giri "sentiti" 0..1: inseguono quelli veri senza salti
-    private double gasMotore;      // 0..1, quanto e' aperto il gas
+    private double ultimi;         // giri dell'ultimo campione suonato
     private final Set<UUID> vicini = new HashSet<>();
     private final Map<UUID, Integer> ultimoPassaggio = new HashMap<>();
 
@@ -55,14 +56,14 @@ final class Motore {
         double vel = Math.abs(v.fisica.speed);
         double max = v.tipo.kmh() * Fisica.KMH;
         cambio(vel, max, gas);
-        // il gas si apre in un paio di secondi, i giri non saltano mai: salgono e scendono a rampa
-        gasMotore = Fisica.clamp(gasMotore + (gas ? 0.035 : -0.07), 0, 1);
-        double meta = gas ? Math.min(giri, 0.2 + 0.8 * gasMotore) : giri * 0.75;
-        if (v.fisica.burnout) meta = 0.95 * gasMotore;
-        suonati += Fisica.clamp(meta - suonati, -0.04, 0.022);
+        // il suono segue la velocita' e basta: sale liscio dal minimo al tiro pieno, senza stacchi di marcia
+        double meta = max > 0 ? Math.min(1, vel / max) : 0;
+        if (gas) meta = 0.08 + 0.92 * meta;
+        if (v.fisica.burnout) meta = 0.85;
+        suonati += Fisica.clamp(meta - suonati, -0.025, 0.015);
         if (v.tipo.suono().equals("muto")) return;      // la bicicletta non ha motore
         if (guidatore != null && acceso) loop(sorgente, eta);
-        else suonati = gasMotore = 0;
+        else suonati = ultimi = 0;
         if (vel / Fisica.KMH > 35) passaggio(sorgente, vel, max, eta);
         else vicini.clear();
     }
@@ -100,9 +101,11 @@ final class Motore {
         double punto = suonati * (LIVELLI - 1);
         int livello = (int) Math.round(punto);
         double tono = Math.pow(RAPPORTO, punto - livello);
-        double forte = 0.18 + 0.17 * suonati + 0.07 * gasMotore;
-        suona(sorgente, "giri" + livello, (float) forte * volume, (float) tono);
-        prossimo = eta + Math.max(2, (int) Math.round((0.55 - 0.15) / tono * 20));
+        // in salita o in discesa il campione fa scivolare il tono, cosi' non si sentono gradini
+        String verso = suonati - ultimi > 0.012 ? "su" : ultimi - suonati > 0.012 ? "giu" : "";
+        ultimi = suonati;
+        suona(sorgente, "giri" + livello + verso, (float) (0.22 + 0.2 * suonati) * volume, (float) tono);
+        prossimo = eta + Math.max(2, (int) Math.round(PASSO / tono * 20));
     }
 
     private void suona(Entity sorgente, String tipo, float volume, float tono) {
