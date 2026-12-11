@@ -156,8 +156,8 @@ final class Scena {
         }
         Location s = dati.punto("scanner");
         if (s != null) {
-            Location su = s.clone().add(0, 1.0, 0);
-            garantisci("scanner", su, () -> display("scanner", su, "scanner_fermo", 1f, d -> {}));
+            Location su = s.clone().add(0, 1.5, 0);
+            garantisci("scanner", su, () -> display("scanner", su, "scanner_fermo", 2f, d -> {}));
         }
         Location p = dati.punto("porta");
         if (p != null) {

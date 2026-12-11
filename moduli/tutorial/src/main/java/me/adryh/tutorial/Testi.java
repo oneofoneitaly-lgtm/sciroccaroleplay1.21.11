@@ -8,15 +8,18 @@ import org.bukkit.configuration.file.YamlConfiguration;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Le schermate dei dialoghi e degli obiettivi, gia' disegnate nel resource pack (dialoghi.yml). */
 final class Testi {
     /** testo[0] normale oppure con SI acceso, testo[1] con NO acceso. */
     record Pagina(boolean scelta, List<String> testo) {}
 
-    private static final Key DIALOGO = Key.key("rp", "dialogo"), OBIETTIVO = Key.key("rp", "obiettivo");
+    private static final Key DIALOGO = Key.key("rp", "dialogo"), OBIETTIVO = Key.key("rp", "obiettivo"),
+            GUIDA = Key.key("rp", "guida");
     private final YamlConfiguration y;
 
     Testi(TutorialPlugin plugin) {
@@ -44,6 +47,36 @@ final class Testi {
             out.add(new Pagina(Boolean.TRUE.equals(m.get("scelta")), testo));
         }
         return out;
+    }
+
+    private static String spazio(int n) {
+        StringBuilder out = new StringBuilder();
+        for (int k = 0; k < 8; k++) if ((Math.abs(n) >> k & 1) != 0) out.append((char) ((n >= 0 ? 0xF800 : 0xF810) + k));
+        return out.toString();
+    }
+
+    /** "Dove andare": riquadro come quelli della HUD con la freccia di direzione e la scritta. */
+    Component guida(int direzione, String testo) {
+        StringBuilder piano = new StringBuilder();
+        int largo = 0;
+        for (char c : Normalizer.normalize(testo.toUpperCase(Locale.ITALIAN), Normalizer.Form.NFD).toCharArray()) {
+            int w = y.getInt("guida." + (int) c, 0);
+            if (w == 0) continue;
+            piano.append(c);
+            largo += c == ' ' ? 4 : w + 1;
+        }
+        int lungo = 3 + 11 + 4 + largo + 3;
+        StringBuilder out = new StringBuilder().append('\uE100').append('\uF810');   // il gioco aggiunge 1 pixel
+        for (int resto = lungo - 6, k = 7; k >= 0; k--) {
+            while (resto >= 1 << k) {
+                out.append((char) (0xE110 + k)).append('\uF810');
+                resto -= 1 << k;
+            }
+        }
+        out.append('\uE101').append('\uF810').append(spazio(3 - lungo))
+                .append((char) (0xE120 + direzione)).append(spazio(18 - 3 - 12))
+                .append(piano).append(spazio(lungo - 18 - largo));
+        return Component.text(out.toString()).font(GUIDA).color(NamedTextColor.WHITE).shadowColor(ShadowColor.none());
     }
 
     static Component dialogo(String glifi) {

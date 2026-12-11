@@ -384,23 +384,58 @@ SKIN = {
 }
 
 
-# ====================================================================== DIALOGHI (immagini per il font)
-SC = 2                      # pixel della texture per pixel della GUI
-BOX_W, BOX_H, ASCENT = 320, 76, 72
+# ====================================================================== DIALOGHI E OBIETTIVI
+# stessa HUD del server: riquadri scuri con gli angoli a gradini, scritte in pixel, 1 pixel = 1 pixel della GUI
+BOX_W, BOX_H, ASCENT = 252, 66, 62
+ACCENTI = {"À": "A", "È": "E", "É": "E", "Ì": "I", "Ò": "O", "Ù": "U"}
 
 
-def _testa(img_skin):
-    """viso 8x8 piu' il secondo strato."""
-    t = img_skin.crop((8, 8, 16, 16))
-    t.alpha_composite(img_skin.crop((40, 8, 48, 16)))
-    return t
+def _lettere():
+    from pompa import FONT
+    from interfaccia import LETTERE
+    out = {c: g for c, g in LETTERE.items()}
+    out.update(FONT)
+    return out
 
 
-def _a_capo(d, testo, f, largo):
+def _largo(testo, k=1):
+    f = _lettere()
+    return sum((4 if c == " " else len(f[ACCENTI.get(c, c)].split("|")[0]) + 1) for c in testo) * k - k
+
+
+def _scrivi(d, x, y, testo, colore, k=1):
+    f = _lettere()
+    for c in testo:
+        if c == " ":
+            x += 4 * k
+            continue
+        righe = f[ACCENTI.get(c, c)].split("|")
+        for dx, dy, col in ((k, k, (0, 0, 0, 170)), (0, 0, colore)):          # ombra come nel gioco
+            for j, r in enumerate(righe):
+                for i, b in enumerate(r):
+                    if b == "#":
+                        d.rectangle([x + i * k + dx, y + j * k + dy, x + i * k + k - 1 + dx, y + j * k + k - 1 + dy], fill=col)
+        if c in ACCENTI:                                                       # accento sopra la maiuscola
+            basso, cima = (2, 3) if c == "É" else (2, 1)      # acuto sale a destra, grave sale a sinistra
+            d.rectangle([x + basso * k, y - 2 * k, x + (basso + 1) * k - 1, y - k - 1], fill=colore)
+            d.rectangle([x + cima * k, y - 3 * k, x + (cima + 1) * k - 1, y - 2 * k - 1], fill=colore)
+        x += (len(righe[0]) + 1) * k
+
+
+def _lastra(img, x0, y0, w, h):
+    from hud import RIQUADRO
+    d = ImageDraw.Draw(img)
+    for i, r in enumerate((2, 1, 0)):
+        d.rectangle([x0 + i, y0 + r, x0 + i, y0 + h - 1 - r], fill=RIQUADRO)
+        d.rectangle([x0 + w - 1 - i, y0 + r, x0 + w - 1 - i, y0 + h - 1 - r], fill=RIQUADRO)
+    d.rectangle([x0 + 3, y0, x0 + w - 4, y0 + h - 1], fill=RIQUADRO)
+
+
+def _a_capo(testo, largo):
     righe, riga = [], ""
     for parola in testo.split():
         prova = (riga + " " + parola).strip()
-        if d.textlength(prova, font=f) <= largo:
+        if _largo(prova) <= largo:
             riga = prova
         else:
             righe.append(riga)
@@ -409,92 +444,73 @@ def _a_capo(d, testo, f, largo):
     return righe
 
 
-def pagina(chi, testo, skins, scelta=None):
-    """scelta: None (avanti con il clic), 0 (SI acceso) o 1 (NO acceso)."""
-    k = SC * 2                                       # si disegna al doppio e si rimpicciolisce
-    w, h = BOX_W * k, BOX_H * k
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+def pagina(chi, testo, scelta=False):
+    """il riquadro del dialogo: in alto a sinistra solo il nome."""
+    img = Image.new("RGBA", (BOX_W, BOX_H), (0, 0, 0, 0))
+    _lastra(img, 0, 0, BOX_W, BOX_H)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=9 * k, fill=(12, 15, 26, 236), outline=(92, 170, 255, 255),
-                        width=int(1.2 * k))
-    sx = 96 * k
-    d.rounded_rectangle([3 * k, 3 * k, sx, h - 3 * k], radius=7 * k, fill=(26, 40, 76, 255))
-    # ritratto
-    lato = 32 * k
-    x0, y0 = (sx + 3 * k - lato) // 2, 7 * k
-    d.rounded_rectangle([x0 - 2 * k, y0 - 2 * k, x0 + lato + 2 * k, y0 + lato + 2 * k], radius=4 * k,
-                        fill=(92, 170, 255, 255))
-    img.alpha_composite(_testa(skins[chi]).resize((lato, lato), Image.NEAREST), (x0, y0))
-    nome, ruolo = PERSONAGGI[chi]
-    parole = nome.split(" ", 1)
-    fn = font("Poppins-Bold", 12 * k)
-    while max(d.textlength(p, font=fn) for p in parole) > sx - 10 * k:
-        fn = font("Poppins-Bold", fn.size - k)
-    cx = (sx + 3 * k) // 2
-    for i, parola in enumerate(parole):
-        d.text((cx, (45 + i * 11.5) * k), parola, font=fn, fill=BIANCO, anchor="mm")
-    d.text((cx, 69 * k), ruolo.upper(), font=font("Poppins-Medium", int(5.4 * k)), fill=(140, 196, 255, 255), anchor="mm")
-    # testo
-    tx, largo = sx + 9 * k, w - sx - 17 * k
-    ft = font("Poppins-Medium", int(10 * k))
-    righe = _a_capo(d, testo, ft, largo)
-    if len(righe) > 4:
-        ft = font("Poppins-Medium", int(8.6 * k))
-        righe = _a_capo(d, testo, ft, largo)
+    _scrivi(d, 8, 8, PERSONAGGI[chi][0].upper(), BIANCO, 2)
+    righe = _a_capo(testo.upper(), BOX_W - 16)
+    assert len(righe) <= 3, (chi, testo)
     for i, r in enumerate(righe):
-        d.text((tx, (8 + i * 12) * k), r, font=ft, fill=(236, 242, 255, 255))
-    fp = font("Poppins-Medium", int(6.2 * k))
-    if scelta is None:
-        d.text((w - 9 * k, h - 8 * k), "CLIC SINISTRO per continuare  »", font=fp, fill=(140, 196, 255, 255), anchor="rm")
-    else:
-        fb = font("Poppins-Bold", int(10 * k))
-        for i, (scritta, colore) in enumerate((("SÌ", (40, 176, 96)), ("NO", (206, 60, 70)))):
-            bx = tx + i * 52 * k
-            acceso = scelta == i
-            d.rounded_rectangle([bx, 55 * k, bx + 44 * k, 70 * k], radius=4 * k,
-                                fill=colore + (255,) if acceso else (40, 48, 74, 255),
-                                outline=BIANCO if acceso else (92, 104, 140, 255), width=int(1.3 * k))
-            d.text((bx + 22 * k, 62.5 * k), scritta, font=fb, fill=BIANCO, anchor="mm")
-        d.text((w - 9 * k, 59 * k), "rotella: cambia", font=fp, fill=(140, 196, 255, 255), anchor="rm")
-        d.text((w - 9 * k, 68 * k), "clic sinistro: conferma", font=fp, fill=(140, 196, 255, 255), anchor="rm")
-    return img.resize((BOX_W * SC, BOX_H * SC), Image.LANCZOS)
+        _scrivi(d, 8, 28 + i * 10, r, (224, 230, 244, 255))
+    aiuto = "ROTELLA E CLIC SINISTRO" if scelta else "CLIC SINISTRO"
+    _scrivi(d, BOX_W - 8 - _largo(aiuto), BOX_H - 9, aiuto, (63, 193, 255, 255))
+    return img
+
+
+def riquadro_scelta(scelta):
+    """il piccolo riquadro SI / NO di fianco al dialogo."""
+    img = Image.new("RGBA", (46, BOX_H), (0, 0, 0, 0))
+    _lastra(img, 0, 0, 46, BOX_H)
+    d = ImageDraw.Draw(img)
+    for i, (scritta, colore) in enumerate((("SÌ", (52, 160, 84)), ("NO", (176, 60, 70)))):
+        y = 7 + i * 28
+        d.rectangle([6, y, 39, y + 23], fill=colore + (255,) if scelta == i else (38, 44, 66, 220))
+        if scelta == i:
+            d.rectangle([6, y, 39, y + 23], outline=BIANCO)
+        _scrivi(d, 23 - _largo(scritta, 2) // 2, y + 6, scritta, BIANCO if scelta == i else (150, 158, 176, 255), 2)
+    return img
 
 
 # id tappa: (titolo, cosa fare)
 OBIETTIVI = {
-    "volo": ("IN VOLO", "Goditi il panorama, stiamo per atterrare"),
-    "documenti": ("I TUOI DATI", "Compila nome, cognome, età, sesso e altezza"),
-    "cibo": ("LA TUA PREFERENZA", "Scegli il cibo e la bevanda che ti piacciono"),
-    "dogana": ("CONTROLLO DOCUMENTI", "Segui le frecce verdi e parla con l'addetta (tasto destro)"),
-    "scanner": ("SICUREZZA", "Segui le frecce e passa sotto lo scanner"),
-    "carabinieri": ("CONTROLLO DEI CARABINIERI", "Parla con i Carabinieri (tasto destro)"),
-    "turista": ("CONSIGLI PER LA CITTÀ", "Parla con il turista (tasto destro)"),
-    "business": ("IL MONDO DEGLI AFFARI", "Parla con l'imprenditore (tasto destro)"),
-    "informatore": ("UNA VOCE DALLA STRADA", "Parla con il tipo incappucciato (tasto destro)"),
-    "uscita": ("BENVENUTO IN CITTÀ", "Segui le frecce e attraversa le porte"),
+    "volo": ("IN VOLO", "STIAMO PER ATTERRARE"),
+    "documenti": ("I TUOI DATI", "COMPILA NOME, COGNOME, ETÀ, SESSO E ALTEZZA"),
+    "cibo": ("PREFERITI", "SCEGLI CIBO E BEVANDA"),
+    "dogana": ("CONTROLLO DOCUMENTI", "SEGUI LE FRECCE E PARLA CON L'ADDETTA"),
+    "scanner": ("SICUREZZA", "PASSA SOTTO LO SCANNER"),
+    "carabinieri": ("CARABINIERI", "PARLA CON I CARABINIERI (TASTO DESTRO)"),
+    "turista": ("CONSIGLI", "PARLA CON IL TURISTA (TASTO DESTRO)"),
+    "business": ("AFFARI", "PARLA CON L'IMPRENDITORE (TASTO DESTRO)"),
+    "informatore": ("DALLA STRADA", "PARLA CON IL TIPO INCAPPUCCIATO"),
+    "uscita": ("USCITA", "SEGUI LE FRECCE E ATTRAVERSA LE PORTE"),
 }
 NUMERATE = [k for k in OBIETTIVI if k != "volo"]
-OB_W, OB_H = 232, 40
+OB_H = 32
 
 
 def obiettivo(tappa):
-    k = SC * 2
-    w, h = OB_W * k, OB_H * k
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle([0, 0, w - 1, h - 1], radius=8 * k, fill=(12, 15, 26, 228), outline=(60, 220, 120, 255),
-                        width=int(1.2 * k))
+    """due riquadri come quelli in alto nella HUD: icona + titolo e passo, sotto cosa fare."""
+    from interfaccia import ICONE, _arte
     titolo, cosa = OBIETTIVI[tappa]
-    n = NUMERATE.index(tappa) + 1 if tappa in NUMERATE else 0
-    d.rounded_rectangle([5 * k, 6 * k, 33 * k, 34 * k], radius=6 * k, fill=(40, 176, 96, 255))
-    d.text((19 * k, 18 * k), f"{n}", font=font("Poppins-Bold", 13 * k), fill=BIANCO, anchor="mm")
-    d.text((19 * k, 29 * k), f"di {len(NUMERATE)}", font=font("Poppins-Medium", int(5.5 * k)), fill=BIANCO, anchor="mm")
-    d.text((39 * k, 12 * k), titolo, font=font("Poppins-Bold", int(10 * k)), fill=BIANCO, anchor="lm")
-    f = font("Poppins-Medium", int(7.4 * k))
-    while d.textlength(cosa, font=f) > w - 45 * k:
-        f = font("Poppins-Medium", f.size - 1)
-    d.text((39 * k, 26 * k), cosa, font=f, fill=(190, 240, 210, 255), anchor="lm")
-    return img.resize((OB_W * SC, OB_H * SC), Image.LANCZOS)
+    if tappa in NUMERATE:
+        titolo += f"  {NUMERATE.index(tappa) + 1}/{len(NUMERATE)}"
+    w1, w2 = 18 + _largo(titolo) + 6, 12 + _largo(cosa)
+    largo = max(w1, w2)
+    img = Image.new("RGBA", (largo, OB_H), (0, 0, 0, 0))
+    x1, x2 = (largo - w1) // 2, (largo - w2) // 2
+    _lastra(img, x1, 0, w1, 15)
+    _lastra(img, x2, 17, w2, 15)
+    icona = Image.new("RGBA", (11, 11), (0, 0, 0, 0))
+    ImageDraw.Draw(icona).rectangle([0, 1, 10, 9], fill=(52, 160, 84, 255))
+    ImageDraw.Draw(icona).rectangle([1, 0, 9, 10], fill=(52, 160, 84, 255))
+    icona.alpha_composite(_arte(ICONE[5][1]), (2, 2))
+    img.alpha_composite(icona, (x1 + 3, 2))
+    d = ImageDraw.Draw(img)
+    _scrivi(d, x1 + 18, 4, titolo, BIANCO)
+    _scrivi(d, x2 + 6, 21, cosa, (98, 222, 134, 255))
+    return img
 
 
 def _spazi():
@@ -521,22 +537,31 @@ def _glifi(img, nome, carattere, ascent, altezza):
     return fornitori, testo
 
 
-def dialoghi(skins):
+def _avanti(n):
+    """spazio (anche negativo) fatto con i caratteri del font."""
+    base = 0xF800 if n >= 0 else 0xF810
+    return "".join(chr(base + k) for k in range(8) if abs(n) >> k & 1)
+
+
+def dialoghi():
     voci, fornitori = {}, [{"type": "space", "advances": _spazi()}]
     carattere = 0xE000
+    scelte = []
+    for v in (0, 1):
+        f, t = _glifi(riquadro_scelta(v), f"scelta_{v}", carattere, ASCENT, BOX_H)
+        carattere += 4
+        fornitori += f
+        scelte.append(t)
     for did, pagine in DIALOGHI.items():
         chi = VOCE.get(did, did)
         lista = []
         for i, testo in enumerate(pagine):
             scelta = SCELTA.get(did) == i
-            immagini = [pagina(chi, testo, skins, 0), pagina(chi, testo, skins, 1)] if scelta \
-                else [pagina(chi, testo, skins)]
-            scritte = []
-            for v, img in enumerate(immagini):
-                f, t = _glifi(img, f"d_{did}_{i}_{v}", carattere, ASCENT, BOX_H)
-                carattere += 4
-                fornitori += f
-                scritte.append(t)
+            f, t = _glifi(pagina(chi, testo, scelta), f"d_{did}_{i}", carattere, ASCENT, BOX_H)
+            carattere += 4
+            fornitori += f
+            # il riquadro SI/NO sta a destra senza spostare il dialogo: lo spazio che occupa si annulla
+            scritte = [t + _avanti(4) + s_ + _avanti(-50) for s_ in scelte] if scelta else [t]
             lista.append(dict(scelta=scelta, testo=scritte))
         voci[did] = dict(chi=chi, pagine=lista)
     scrivi(f"{RP}/font/dialogo.json", {"providers": fornitori})
@@ -548,8 +573,9 @@ def dialoghi(skins):
         fornitori += f
         obiettivi[tappa] = t
     scrivi(f"{RP}/font/obiettivo.json", {"providers": fornitori})
+    larghezze = guida()
     dati = dict(personaggi={k: dict(nome=v[0], ruolo=v[1]) for k, v in PERSONAGGI.items()},
-                dialoghi=voci, obiettivi=obiettivi,
+                dialoghi=voci, obiettivi=obiettivi, guida=larghezze,
                 titoli={k: v[0] for k, v in OBIETTIVI.items()})
     cartella = f"{ROOT}/moduli/tutorial/src/main/resources"
     os.makedirs(cartella, exist_ok=True)
@@ -558,149 +584,210 @@ def dialoghi(skins):
         yaml.safe_dump(dati, f, sort_keys=False, allow_unicode=False, width=100000)
 
 
+def guida():
+    """il riquadro "dove andare" sopra la hotbar: pezzi come quelli della HUD, composti dal plugin."""
+    from hud import RIQUADRO, ALTO, _capo
+    from interfaccia import LETTERE, _arte
+    fornitori = [{"type": "space", "advances": _spazi()}]
+    larghezze = {32: 4}
+
+    def glifo(ch, img, file, giu):
+        tela = Image.new("RGBA", (img.width, ALTO), (0, 0, 0, 0))
+        tela.alpha_composite(img, (0, giu))
+        scrivi(f"{RP}/textures/tutorial/{file}.png", tela)
+        fornitori.append({"type": "bitmap", "file": f"rp:tutorial/{file}.png", "ascent": 4, "height": ALTO, "chars": [ch]})
+
+    glifo(chr(0xE100), _capo(False), "g_sx", 0)
+    glifo(chr(0xE101), _capo(True), "g_dx", 0)
+    for k in range(8):
+        glifo(chr(0xE110 + k), Image.new("RGBA", (2 ** k, ALTO), RIQUADRO), f"g_p{k}", 0)
+    for n, (c, g) in enumerate(LETTERE.items()):
+        img = _arte(g)
+        if img.getchannel("A").getbbox() is None:
+            continue
+        glifo(c, img, f"g_l{n}", 4)
+        larghezze[ord(c)] = img.getchannel("A").getbbox()[2] + 1
+    # otto direzioni, in un quadratino verde
+    su = ["...#...", "..###..", ".#.#.#.", "#..#..#", "...#...", "...#...", "...#..."]
+    obl = ["..#####", ".....##", "....#.#", "...#..#", "..#...#", ".#.....", "#......"]
+    base = {0: su, 1: obl}
+    for i in range(8):
+        a = Image.new("RGBA", (7, 7), (0, 0, 0, 0))
+        for y, r in enumerate(base[i % 2]):
+            for x, b in enumerate(r):
+                if b == "#":
+                    a.putpixel((x, y), BIANCO)
+        a = a.rotate(-90 * (i // 2))
+        q = Image.new("RGBA", (11, 11), (52, 160, 84, 255))
+        for p in ((0, 0), (10, 0), (0, 10), (10, 10)):
+            q.putpixel(p, (0, 0, 0, 0))
+        q.alpha_composite(a, (2, 2))
+        glifo(chr(0xE120 + i), q, f"g_f{i}", 2)
+    scrivi(f"{RP}/font/guida.json", {"providers": fornitori})
+    return larghezze
+
+
 # ====================================================================== FINESTRINO DELL'AEREO
-VW, VH = 480, 270
+# disegnato a blocchi come il gioco: 240x135 pixel, ogni pixel con la sua grana
+VW, VH = 240, 135
 GIRO, ATTERRAGGIO = 48, 24
 
 
-def _rumore(w, h, cella_x, cella_y, seme):
-    """rumore morbido che si ripete in orizzontale ogni w pixel."""
-    rng = np.random.default_rng(seme)
-    gx, gy = max(1, w // cella_x), h // cella_y + 3
-    g = rng.random((gy, gx))
-    x = np.arange(w) * gx / w
-    y = np.arange(h) / cella_y
-    x0, y0 = x.astype(int), y.astype(int)
-    fx, fy = x - x0, y - y0
-    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
-    a = g[y0][:, x0 % gx]; b = g[y0][:, (x0 + 1) % gx]
-    c = g[y0 + 1][:, x0 % gx]; e = g[y0 + 1][:, (x0 + 1) % gx]
-    return (a * (1 - fx) + b * fx) * (1 - fy[:, None]) + (c * (1 - fx) + e * fx) * fy[:, None]
+def _grana(img, box, colore, forza=.07, seme=0, lato=2):
+    """riempie un rettangolo come una texture di blocco: quadretti con tinte un po' diverse."""
+    rng = random.Random(seme)
+    d = ImageDraw.Draw(img)
+    x0, y0, x1, y1 = box
+    for y in range(y0, y1, lato):
+        for x in range(x0, x1, lato):
+            k = 1 + rng.uniform(-forza, forza)
+            d.rectangle([x, y, min(x1, x + lato) - 1, min(y1, y + lato) - 1],
+                        fill=tuple(min(255, int(v * k)) for v in colore) + (255,))
 
 
-def _nuvole(periodo, h, seme, base):
-    n = sum(_rumore(periodo, h, base >> i, max(2, (base >> i) // 3), seme + i) / 2 ** i for i in range(4))
-    return n / 1.875
-
-
-def _strato(periodo, offset, h, seme, base, soglia, morbido):
-    n = _nuvole(periodo, h, seme, base)
-    n = np.tile(n, (1, VW // periodo + 3))[:, offset % periodo: offset % periodo + VW]
-    return np.clip((n - soglia) / morbido, 0, 1)
+def _nuvole(strato, offset, periodo, cella, y0, y1, soglia, seme, alfa):
+    """nuvole a lastroni, come quelle di Minecraft."""
+    rng = random.Random(seme)
+    d = ImageDraw.Draw(strato)
+    cw, ch = cella
+    colonne = periodo // cw
+    griglia = [[rng.random() for _ in range(colonne)] for _ in range((y1 - y0) // ch)]
+    for r, riga in enumerate(griglia):
+        for c in range(colonne):
+            if (riga[c] + riga[(c + 1) % colonne] + riga[c - 1]) / 3 < soglia:
+                continue
+            for giro in range(-1, VW // periodo + 2):
+                x = c * cw - offset % periodo + giro * periodo
+                if -cw < x < VW:
+                    d.rectangle([x, y0 + r * ch, x + cw - 1, y0 + r * ch + ch - 1], fill=(255, 255, 255, alfa))
 
 
 def _citta():
-    """la costa di Scirocca vista dall'alto."""
-    img = Image.new("RGB", (VW * 2, VH * 2), (36, 118, 168))
-    d = ImageDraw.Draw(img)
+    """Scirocca vista dall'alto, un blocco ogni 8 pixel."""
+    img = Image.new("RGBA", (VW * 2, VH * 2), (0, 0, 0, 255))
     rng = random.Random(7)
-    for _ in range(1400):
-        x, y = rng.randrange(VW * 2), rng.randrange(VH * 2)
-        d.line([x, y, x + rng.randrange(3, 9), y], fill=(52, 138, 188))
-    costa = [(0, 250), (120, 214), (240, 236), (380, 170), (520, 196), (660, 130), (800, 160), (960, 104),
-             (960, 540), (0, 540)]
-    d.polygon(costa, fill=(228, 208, 158))
-    d.polygon([(x, y + 16) for x, y in costa[:-2]] + [(960, 540), (0, 540)], fill=(96, 148, 82))
-    for gy in range(268, 540, 22):
-        for gx in range(120, 900, 26):
-            if rng.random() < .82:
-                tetto = rng.choice(((214, 108, 78), (232, 226, 214), (176, 84, 64), (240, 200, 130), (150, 166, 186)))
-                alto = rng.randrange(8, 16)
-                d.rectangle([gx + 5, gy + 5, gx + 19, gy + 5 + alto], fill=(54, 84, 52))
-                d.rectangle([gx, gy, gx + rng.randrange(12, 20), gy + alto], fill=tetto)
-    for x0, y0, x1, y1 in ((0, 330, 960, 340), (0, 440, 960, 448), (340, 250, 350, 540), (640, 190, 650, 540)):
-        d.rectangle([x0, y0, x1, y1], fill=(92, 96, 104))
-    d.line([(60, 500), (420, 300)], fill=(70, 74, 82), width=26)          # la pista
-    for i in range(14):
-        t = (i + .2) / 14
-        d.line([(60 + 360 * t, 500 - 200 * t), (60 + 360 * (t + .03), 500 - 200 * (t + .03))], fill=(236, 236, 230), width=3)
+    colonne, righe = VW * 2 // 8, VH * 2 // 8 + 1
+    for r in range(righe):
+        for c in range(colonne):
+            costa = 12 - c // 7 + (1 if c % 5 == 0 else 0)
+            colore = (58, 112, 214) if r < costa else (219, 207, 163) if r < costa + 2 else (110, 164, 72)
+            _grana(img, (c * 8, r * 8, c * 8 + 8, r * 8 + 8), colore, .08, r * 97 + c)
+            if r >= costa + 3:
+                if c % 7 == 3 or r % 6 == 2:
+                    _grana(img, (c * 8, r * 8, c * 8 + 8, r * 8 + 8), (108, 110, 116), .06, r + c * 31)
+                elif rng.random() < .55:
+                    tetto = rng.choice(((150, 74, 56), (214, 214, 208), (160, 128, 80), (96, 100, 108), (186, 96, 70)))
+                    ImageDraw.Draw(img).rectangle([c * 8 + 2, r * 8 + 2, c * 8 + 8, r * 8 + 8], fill=(60, 94, 44, 255))
+                    _grana(img, (c * 8, r * 8, c * 8 + 6, r * 8 + 6), tetto, .1, c * 13 + r)
+    for i in range(0, 90, 2):                                        # la pista in diagonale
+        x, y = 40 + i * 2, 250 - i
+        _grana(img, (x, y, x + 12, y + 10), (70, 72, 78), .05, i)
+        if i % 8 == 0:
+            _grana(img, (x + 4, y + 4, x + 8, y + 6), (236, 236, 230), .02, i)
     return img
 
 
+def _riga_ovale(y, x0, y0, x1, y1, r):
+    """estremi della riga y di un rettangolo con gli angoli tondi, a scalini di 2 pixel."""
+    if y < y0 or y >= y1:
+        return None
+    dy = max(0, y0 + r - y, y - (y1 - 1 - r))
+    rientro = r - int(math.sqrt(max(0, r * r - dy * dy)))
+    rientro = rientro // 2 * 2
+    return x0 + rientro, x1 - rientro
+
+
 def _cabina():
-    """parete interna con il finestrino ovale (trasparente al centro)."""
-    k = 3
-    img = Image.new("RGBA", (VW * k, VH * k), (0, 0, 0, 255))
+    img = Image.new("RGBA", (VW, VH), (0, 0, 0, 255))
+    _grana(img, (0, 0, VW, VH), (222, 220, 214), .045, 3)               # pannelli di quarzo
+    for x in (24, 214):
+        _grana(img, (x, 0, x + 2, VH), (150, 148, 144), .05, x)
+    for y, c in ((0, (150, 148, 142)), (112, (196, 192, 186))):
+        _grana(img, (0, y, VW, y + 4), c, .05, y + 1)
     d = ImageDraw.Draw(img)
-    for y in range(VH * k):
-        t = y / (VH * k)
-        d.line([0, y, VW * k, y], fill=(int(214 - 90 * t), int(212 - 92 * t), int(206 - 92 * t), 255))
-    for x in (46, 434):                                      # giunture dei pannelli
-        d.line([x * k, 0, x * k, VH * k], fill=(128, 126, 122, 255), width=2 * k)
-        d.line([(x + 2) * k, 0, (x + 2) * k, VH * k], fill=(236, 234, 228, 255), width=k)
 
-    def ovale(m, colore):
-        d.rounded_rectangle([(112 - m) * k, (26 - m) * k, (368 + m) * k, (232 + m) * k], radius=(92 + m) * k, fill=colore)
+    def ovale(m, colore, seme):
+        box = (58 - m, 14 - m, 182 + m, 116 + m, 40 + m)
+        for y in range(0, VH, 2):
+            e = _riga_ovale(y, *box)
+            if e is None:
+                continue
+            if colore is None:
+                d.rectangle([e[0], y, e[1] - 1, y + 1], fill=(0, 0, 0, 0))
+            else:
+                _grana(img, (e[0], y, e[1], y + 2), colore, .06, seme + y)
 
-    ovale(24, (150, 146, 140, 255))
-    ovale(21, (232, 230, 224, 255))
-    ovale(12, (186, 182, 176, 255))
-    ovale(9, (244, 242, 238, 255))
-    ovale(3, (70, 74, 84, 255))
-    ovale(0, (0, 0, 0, 0))
-    # tendina in alto e bocchetta
-    d.rounded_rectangle([150 * k, 10 * k, 330 * k, 20 * k], radius=4 * k, fill=(170, 166, 160, 255))
-    d.rounded_rectangle([226 * k, 13 * k, 254 * k, 17 * k], radius=2 * k, fill=(110, 108, 104, 255))
-    # schienale del sedile davanti
-    d.rounded_rectangle([-40 * k, 188 * k, 74 * k, 330 * k], radius=24 * k, fill=(30, 46, 92, 255))
-    d.rounded_rectangle([-40 * k, 196 * k, 62 * k, 330 * k], radius=18 * k, fill=(44, 66, 128, 255))
-    d.rounded_rectangle([406 * k, 206 * k, 520 * k, 330 * k], radius=24 * k, fill=(30, 46, 92, 255))
-    return img.resize((VW, VH), Image.LANCZOS)
+    ovale(12, (120, 118, 112), 100)
+    ovale(10, (236, 234, 228), 200)
+    ovale(6, (168, 166, 160), 300)
+    ovale(4, (244, 242, 236), 400)
+    ovale(2, (58, 62, 72), 500)
+    ovale(0, None, 0)
+    _grana(img, (88, 2, 152, 8), (140, 136, 130), .06, 9)                # tendina e maniglia
+    _grana(img, (114, 4, 126, 6), (80, 80, 84), .03, 10)
+    for x0, x1, y0 in ((-6, 38, 94), (206, 246, 104)):                    # sedili di lana blu
+        _grana(img, (max(0, x0), y0, min(VW, x1), VH), (38, 52, 108), .14, x0 + 50)
+        _grana(img, (max(0, x0) + 4, y0 + 6, min(VW, x1) - 4, VH), (52, 74, 146), .16, x0 + 90)
+        _grana(img, (max(0, x0) + 8, y0 + 10, min(VW, x1) - 8, y0 + 18), (232, 232, 236), .05, x0 + 11)
+    return img
 
 
 def _ala(img):
-    k = 3
-    ala = Image.new("RGBA", (VW * k, VH * k), (0, 0, 0, 0))
-    d = ImageDraw.Draw(ala)
-    p = lambda punti: [(x * k, y * k) for x, y in punti]
-    d.polygon(p([(380, 168), (150, 214), (146, 222), (380, 252)]), fill=(196, 202, 212, 255))
-    d.polygon(p([(380, 168), (150, 214), (380, 188)]), fill=(232, 236, 242, 255))
-    d.polygon(p([(150, 214), (132, 186), (142, 185), (166, 211)]), fill=(214, 44, 56, 255))
-    d.line(p([(380, 214), (186, 218)]), fill=(150, 156, 168, 255), width=k)
-    d.rounded_rectangle([262 * k, 216 * k, 322 * k, 236 * k], radius=9 * k, fill=(150, 158, 172, 255))
-    d.ellipse([258 * k, 217 * k, 272 * k, 235 * k], fill=(60, 66, 80, 255))
-    img.alpha_composite(ala.resize((VW, VH), Image.LANCZOS))
+    """ala a gradini di cemento bianco, con la punta rossa e il motore."""
+    for i in range(0, 28):                                           # da destra (fusoliera) verso la punta
+        x = 190 - i * 4
+        alto = max(3, 22 - i * 2 // 3)
+        y = 90 + i * 3 // 5
+        y = (y // 2) * 2
+        y = 116 - y + 90 - 22                                         # la punta sale
+        y = 108 - alto - i // 2
+        _grana(img, (x, y, x + 4, y + alto), (206, 212, 222), .05, i)
+        _grana(img, (x, y, x + 4, y + 2), (240, 243, 248), .03, i + 40)
+        _grana(img, (x, y + alto - 2, x + 4, y + alto), (150, 156, 170), .05, i + 80)
+    _grana(img, (78, 80, 86, 92), (196, 44, 52), .08, 5)
+    _grana(img, (74, 76, 80, 84), (196, 44, 52), .08, 6)
+    _grana(img, (134, 100, 164, 114), (128, 136, 150), .08, 7)
+    _grana(img, (130, 102, 136, 112), (52, 56, 68), .1, 8)
+    _grana(img, (138, 100, 160, 102), (196, 204, 216), .04, 9)
 
 
 def fotogramma(n, cabina, citta):
     giu = max(0, n - GIRO)
     p = giu / (ATTERRAGGIO - 1)
-    y = np.linspace(0, 1, VH)[:, None, None]
-    cielo = np.array((44, 108, 200)) * (1 - y) + np.array((186, 222, 250)) * y
-    scena = np.repeat(cielo, VW, axis=1)
-    sole = np.hypot(np.arange(VW) - 306, np.arange(VH)[:, None] - 70)
-    scena += (np.clip(1 - sole / 90, 0, 1) ** 2)[..., None] * np.array((120, 100, 60))
-
-    def metti(alfa, colore):
-        nonlocal scena
-        scena = scena * (1 - alfa[..., None]) + np.array(colore) * alfa[..., None]
-
-    if giu:                                                   # la citta' si avvicina dal basso
-        z = 1 + .55 * p
+    img = Image.new("RGBA", (VW, VH))
+    d = ImageDraw.Draw(img)
+    for y in range(VH):                                               # il cielo di Minecraft, a fasce
+        t = (y // 6 * 6) / VH
+        d.line([0, y, VW, y], fill=tuple(int(a + (b - a) * t) for a, b in zip((104, 150, 255), (188, 214, 255))) + (255,))
+    d.rectangle([146, 28, 161, 43], fill=(255, 250, 214, 255))          # sole quadrato
+    d.rectangle([149, 31, 158, 40], fill=(255, 255, 255, 255))
+    if giu:
+        z = 1 + .5 * p
         w, h = int(VW * 2 / z), int(VH * 2 / z)
-        cy = max(h // 2, 330 - int(60 * p))
-        vista = citta.crop(((VW * 2 - w) // 2, cy - h // 2, (VW * 2 + w) // 2, cy - h // 2 + h)) \
-            .resize((VW, VH), Image.LANCZOS)
-        orizzonte = int(190 - 140 * min(1, p * 1.5))
-        maschera = np.clip((np.arange(VH) - orizzonte) / 26, 0, 1)[:, None] * min(1, .25 + p * 1.5)
-        maschera = np.repeat(maschera, VW, axis=1)
-        scena = scena * (1 - maschera[..., None]) + np.array(vista, float) * maschera[..., None]
-    velo = 1 - .85 * min(1, p * 1.6) if giu else 1
-    metti(_strato(288, n * 6, VH, 11, 144, .50, .22) * np.clip((np.arange(VH) - 80) / 90, 0, 1)[:, None] * velo * .9,
-          (222, 236, 252))
-    metti(_strato(576, n * 12, VH, 31, 192, .55, .18) * np.clip((np.arange(VH) - 130) / 70, 0, 1)[:, None] * velo,
-          (255, 255, 255))
-    metti(_strato(288, n * 18, VH, 57, 96, .64, .14) * velo * .55, (255, 255, 255))
-    img = Image.fromarray(np.clip(scena, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+        cy = max(h // 2, 170 - int(30 * p))
+        vista = citta.crop(((VW * 2 - w) // 2, cy - h // 2, (VW * 2 + w) // 2, cy - h // 2 + h)).resize((VW, VH), Image.NEAREST)
+        orizzonte = max(24, 100 - int(150 * p))
+        img.paste(vista.crop((0, orizzonte, VW, VH)), (0, orizzonte))
+        for k in range(5):                                            # foschia all'orizzonte
+            velo = Image.new("RGBA", (VW, 3), (188, 214, 255, 220 - k * 44))
+            img.alpha_composite(velo, (0, orizzonte + k * 3))
+    forza = 1 - min(1, p * 1.5)
+    for passo, periodo, cella, y0, y1, soglia, alfa in ((5, 240, (12, 4), 56, 80, .56, 150),
+                                                         (10, 480, (24, 6), 72, 120, .55, 225),
+                                                         (5, 240, (16, 5), 22, 42, .66, 190)):
+        strato = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
+        _nuvole(strato, n * passo, periodo, cella, y0, y1, soglia, periodo + y0, int(alfa * forza))
+        img.alpha_composite(strato)
     _ala(img)
-    sobbalzo = (0, 0, 1, 0, 0, -1)[n % 6]
-    img = img.transform(img.size, Image.AFFINE, (1, 0, 0, 0, 1, sobbalzo))
+    sobbalzo = (0, 0, 1, 0, 0, 0)[n % 6]
+    img = img.transform(img.size, Image.AFFINE, (1, 0, 0, 0, 1, sobbalzo), resample=Image.NEAREST)
     img.alpha_composite(cabina)
-    d = ImageDraw.Draw(img)                                    # riflesso del vetro
-    riflesso = Image.new("RGBA", img.size, (0, 0, 0, 0))
-    ImageDraw.Draw(riflesso).polygon([(168, 52), (196, 40), (140, 160), (126, 136)], fill=(255, 255, 255, 34))
-    img.alpha_composite(riflesso)
-    return img.convert("RGB").quantize(160, dither=Image.NONE)
+    vetro = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    v = ImageDraw.Draw(vetro)
+    for i in range(0, 40, 2):                                          # riflesso a scalini
+        v.rectangle([100 - i // 2 - 14, 30 + i, 100 - i // 2 - 8, 31 + i], fill=(255, 255, 255, 46))
+    img.alpha_composite(vetro)
+    return img.convert("RGB").quantize(128, dither=Image.NONE)
 
 
 def volo():
@@ -750,46 +837,122 @@ class Cubi:
                                            "oversized_in_gui": True})
 
 
+FRECCIA = [
+    ".......oo.......",
+    "......oGGo......",
+    ".....oGGGGo.....",
+    "....oGGggGGo....",
+    "...oGGggggGGo...",
+    "..oGGggggggGGo..",
+    ".oGGggggggggGGo.",
+    "oGGGGGggggGGGGGo",
+    "ooooogggggggoooo",
+    "....oggggggDo...",
+    "....oggggggDo...",
+    "....oggggggDo...",
+    "....oggggggDo...",
+    "....oggggggDo...",
+    "....oDDDDDDDo...",
+    "....ooooooooo...",
+]
+
+
 def freccia(accesa):
-    """freccia a doppia punta stesa per terra, rivolta a nord (nel mondo: la direzione di chi la mette)."""
-    m = Cubi()
-    verde = (90, 255, 140) if accesa else (36, 176, 90)
-    bordo = (220, 255, 230) if accesa else (16, 96, 50)
-    for base in (1, 8):                                       # due punte, una dietro l'altra
-        for i in range(6):                                    # a gradini: larghezza crescente andando indietro
-            z, meta, spessa = base + i, 1.2 + i * 1.2, 2.6
-            if i < 2:
-                m.box((8 - meta, 7.9, z), (8 + meta, 8.3, z + 1), verde, luce=15)
-            else:
-                m.box((8 - meta, 7.9, z), (8 - meta + spessa, 8.3, z + 1), verde, luce=15)
-                m.box((8 + meta - spessa, 7.9, z), (8 + meta, 8.3, z + 1), verde, luce=15)
-            m.box((8 - meta - .4, 7.8, z), (8 - meta, 8.2, z + 1), bordo, luce=15)
-            m.box((8 + meta, 7.8, z), (8 + meta + .4, 8.2, z + 1), bordo, luce=15)
-    return m
+    """una freccia grande quanto un blocco, stesa sul pavimento e rivolta a nord (cioe' dove guarda chi la mette)."""
+    colori = {"o": (14, 70, 34), "G": (120, 240, 140), "g": (62, 200, 96), "D": (36, 140, 66)}
+    if accesa:
+        colori = {"o": (30, 130, 60), "G": (226, 255, 230), "g": (140, 255, 170), "D": (86, 220, 120)}
+    rng = random.Random(5)
+    tex = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, riga in enumerate(FRECCIA):
+        riga = riga[:8] + riga[:8][::-1]                                  # perfettamente simmetrica
+        for x, c in enumerate(riga):
+            if c in colori:
+                k = 1 + rng.uniform(-.07, .07)
+                tex.putpixel((x, y), tuple(min(255, int(v * k)) for v in colori[c]) + (255,))
+    return tex
+
+
+def salva_freccia(nome, accesa):
+    scrivi(f"{RP}/textures/item/{nome}.png", freccia(accesa))
+    scrivi(f"{RP}/models/item/{nome}.json", {
+        "textures": {"t": f"rp:item/{nome}", "particle": f"rp:item/{nome}"},
+        "elements": [{"from": [0, 8, 0], "to": [16, 8.02, 16], "light_emission": 15,
+                      "faces": {"up": {"uv": [0, 0, 16, 16], "texture": "#t"}}}],
+        "display": {"gui": {"rotation": [90, 0, 0], "scale": [1, 1, 1]},
+                    "firstperson_righthand": {"rotation": [60, 0, 0], "translation": [0, 3, 0], "scale": [.6, .6, .6]},
+                    "thirdperson_righthand": {"rotation": [30, 0, 0], "translation": [0, 3, 0], "scale": [.5, .5, .5]}}})
+    scrivi(f"{RP}/items/{nome}.json", {"model": {"type": "minecraft:model", "model": f"rp:item/{nome}"}, "oversized_in_gui": True})
+
+
+# ---- scanner e porta: stesso motore e stessa grana della pompa di benzina (1 unita' = 1 pixel di mondo)
+def _insegna(testo, fondo, colore, k):
+    def disegna(d, W, H):
+        d.rectangle([0, 0, W - 1, H - 1], fill=fondo + (255,))
+        d.rectangle([0, 0, W - 1, H - 1], outline=(20, 22, 28, 255))
+        _scrivi(d, (W - _largo(testo, k)) // 2, (H - 7 * k) // 2 + (1 if "À" in testo else 0), testo, colore + (255,), k)
+    return disegna
 
 
 def scanner(stato):
-    """arco metal detector: largo 2 blocchi, alto 3 (y da -16 a 32), passaggio di 1,25."""
-    m = Cubi()
-    scocca, fascia, nero = (216, 222, 232), (74, 84, 104), (30, 34, 44)
-    led = {"fermo": (80, 170, 255), "verde": (70, 255, 130), "rosso": (255, 70, 70)}[stato]
-    for x0, x1, dentro in ((-8, -2, -2), (18, 24, 17.6)):
-        m.box((x0, -16, 4), (x1, 27, 12), scocca)
-        m.box((x0 - .5, -16, 3.5), (x1 + .5, -13, 12.5), nero)
-        m.box((x0 + 2, -8, 3.7), (x1 - 2, 20, 12.3), fascia)
-        for y in range(-6, 20, 4):                            # file di led sul lato interno
-            m.box((dentro, y, 5.5), (dentro + .4, y + 2, 10.5), led, luce=15)
-        m.box((x0 + 2.4, 22, 3.6), (x1 - 2.4, 24, 12.4), led, luce=15)
-    m.box((-8, 27, 4), (24, 32, 12), scocca)
-    m.box((-2, 26.4, 5), (18, 27, 11), led, luce=15)
-    # schermo sopra il passaggio, da entrambi i lati
-    schermo = Image.new("RGBA", (128, 32), (16, 20, 30, 255))
-    d = ImageDraw.Draw(schermo)
-    testo = {"fermo": "SICUREZZA", "verde": "OK - AVANTI", "rosso": "CONTROLLO"}[stato]
-    d.text((64, 16), testo, font=font("Poppins-Bold", 17), fill=led + (255,), anchor="mm")
-    uv = m.disegno(schermo)
-    m.box((-1, 27.6, 3.8), (17, 31.4, 4.2), nero, north=uv, luce=12)
-    m.box((-1, 27.6, 11.8), (17, 31.4, 12.2), nero, south=uv, luce=12)
+    """arco largo 2 blocchi e alto 3, passaggio di 20 pixel."""
+    from motore import Model, flat
+    from pompa import decalco, righe
+    m = Model(24)
+    led = {"fermo": "3fc1ff", "verde": "3ce27a", "rosso": "ff4a4a"}[stato]
+    rgb = tuple(int(led[i:i + 2], 16) for i in (0, 2, 4))
+    for s in (-1, 1):
+        m.box(s * 10, s * 16, 0, 2, -5, 5, flat("1d1d1f"))
+        m.box(s * 10.4, s * 15.6, 2, 3.4, -4.4, 4.4, righe("f0bd1c", "1d1d1f", 2.0))
+        m.box(s * 10.5, s * 15.5, 3.4, 40, -4, 4, flat("e8e8e6"))
+        m.box(s * 11.8, s * 14.2, 6, 34, -4.3, 4.3, flat("9aa0a8"))
+        for y in range(8, 34, 5):                                   # led sul lato interno
+            m.box(s * 9.9, s * 10.5, y, y + 2.4, -2, 2, flat(led, ao=.4, rim=False))
+        m.box(s * 12.2, s * 13.8, 35, 37.4, -4.6, 4.6, flat(led, ao=.4, rim=False))
+    m.box(-16, 16, 40, 48, -4.4, 4.4, flat("e8e8e6"))
+    m.box(-16.2, 16.2, 47, 48.2, -4.6, 4.6, flat("c9ccd1"))
+    m.box(-10, 10, 39.4, 40, -3, 3, flat(led, ao=.4, rim=False))
+    testo = {"fermo": "SICUREZZA", "verde": "AVANTI", "rosso": "CONTROLLO"}[stato]
+    for f in (1, -1):
+        decalco(m, -13, 13, 41, 46.6, f * 4.5, _insegna(testo, (16, 22, 34), rgb, 1), lucido=True)
+    return m
+
+
+def porta_telaio():
+    """cornice della porta scorrevole: 4 blocchi di larghezza, 3,5 di altezza."""
+    from motore import Model, flat
+    from pompa import decalco, righe
+    m = Model(28)
+    for s in (-1, 1):
+        m.box(s * 24, s * 32, 0, 2.4, -4.6, 4.6, flat("1d1d1f"))
+        m.box(s * 24, s * 31.6, 2.4, 48, -3.6, 3.6, flat("c9ccd1"))
+        m.box(s * 26.5, s * 29.5, 4, 46, -3.9, 3.9, flat("303134"))
+        m.box(s * 27.4, s * 28.6, 20, 28, -4.1, 4.1, flat("3ce27a", ao=.4, rim=False))
+    m.box(-32, 32, 48, 56, -4.6, 4.6, flat("303134"))
+    m.box(-32, 32, 47.2, 48.4, -5, 5, flat("c9ccd1"))
+    m.box(-32.2, 32.2, 55.4, 56.2, -4.8, 4.8, flat("c9ccd1"))
+    for f in (1, -1):
+        decalco(m, -28, 28, 49.2, 54.8, f * 4.75, _insegna("USCITA - SCIROCCA CITTÀ", (16, 52, 116), (255, 255, 255), 1), lucido=True)
+    m.box(-3, 3, 45.6, 47.2, -5.2, 5.2, flat("1d1d1f"))              # sensore
+    m.box(-1, 1, 46, 46.8, -5.4, 5.4, flat("ff4a4a", ao=.3, rim=False))
+    return m
+
+
+def porta_anta(sinistra):
+    """un'anta di vetro: 1,5 x 3 blocchi."""
+    from motore import Model, flat
+    m = Model(24)
+    for x0, x1 in ((-12, -10.4), (10.4, 12)):
+        m.box(x0, x1, 0, 48, -.8, .8, flat("d4d8de"))
+    m.box(-10.4, 10.4, 0, 3.2, -.8, .8, flat("d4d8de"))
+    m.box(-10.4, 10.4, 46, 48, -.8, .8, flat("d4d8de"))
+    m.box(-10.4, 10.4, 3.2, 46, 0, 0, flat("8fd0ee", ao=.6, rim=False, a=96))
+    m.box(-10.4, 10.4, 21, 23.4, -.2, .2, flat("3f8fe0", ao=.5, rim=False, a=220))
+    for k in range(4):                                              # riflessi sul vetro
+        m.box(-7 + k * 1.6, -5.6 + k * 1.6, 31 + k * 1.6, 32.6 + k * 1.6, -.1, .1, flat("e8f8ff", rim=False, a=150))
+    # la maniglia sta verso il centro della porta (il modello e' specchiato rispetto allo spostamento)
+    x = -8.6 if sinistra else 8.6
+    m.box(x - .7, x + .7, 16, 32, -1.8, 1.8, flat("303134"))
     return m
 
 
@@ -798,44 +961,6 @@ def raggio():
     for z in (7.6,):
         m.box((-2, 7.7, 5), (18, 8.3, 11), (80, 255, 150, 90), luce=15)
         m.box((-2, 7.85, z), (18, 8.15, z + .8), (180, 255, 210, 220), luce=15)
-    return m
-
-
-def porta_telaio():
-    """cornice della porta scorrevole (si vede ingrandita 2 volte): larga 4 blocchi, alta 3,5."""
-    m = Cubi()
-    acciaio, scuro = (176, 186, 200), (62, 70, 86)
-    for x0, x1 in ((-8, -4), (20, 24)):
-        m.box((x0, -6, 6), (x1, 18, 10), acciaio)
-        m.box((x0 + 1.5, -6, 5.8), (x1 - 1.5, 18, 10.2), scuro)
-        m.box((x0 - .3, -6, 5.6), (x1 + .3, -4.6, 10.4), scuro)
-        m.box((x0 + 1.7, 2, 5.5), (x1 - 1.7, 5, 10.5), (70, 255, 140), luce=15)
-    m.box((-8, 18, 5), (24, 22, 11), scuro)
-    m.box((-8, 17.6, 5.4), (24, 18, 10.6), acciaio)
-    insegna = Image.new("RGBA", (256, 32), (14, 40, 92, 255))
-    d = ImageDraw.Draw(insegna)
-    d.text((128, 16), "USCITA  ·  SCIROCCA CITTÀ  »", font=font("Poppins-Bold", 17), fill=BIANCO, anchor="mm")
-    d.rectangle([0, 29, 255, 31], fill=(60, 220, 120, 255))
-    uv = m.disegno(insegna)
-    m.box((-6, 18.5, 4.6), (22, 21.8, 5), scuro, north=uv, luce=12)
-    m.box((-6, 18.5, 11), (22, 21.8, 11.4), scuro, south=uv, luce=12)
-    m.box((6.5, 17, 4.8), (9.5, 18, 11.2), (24, 24, 28))      # sensore di movimento
-    m.box((7.5, 17.2, 4.7), (8.5, 17.7, 11.3), (255, 70, 70), luce=15)
-    return m
-
-
-def porta_anta(sinistra):
-    """un'anta di vetro (ingrandita 2 volte: 1,5 x 3 blocchi)."""
-    m = Cubi()
-    cornice, vetro = (206, 214, 226), (150, 210, 245, 92)
-    m.box((2, -4, 7.4), (2.8, 20, 8.6), cornice)
-    m.box((13.2, -4, 7.4), (14, 20, 8.6), cornice)
-    m.box((2.8, -4, 7.4), (13.2, -2.4, 8.6), cornice)
-    m.box((2.8, 19, 7.4), (13.2, 20, 8.6), cornice)
-    m.box((2.8, -2.4, 7.9), (13.2, 19, 8.1), vetro)
-    m.box((2.8, 6.4, 7.7), (13.2, 7.4, 8.3), (92, 170, 255, 210))
-    mx = (11.4, 12.2) if sinistra else (3.8, 4.6)
-    m.box((mx[0], 3, 7), (mx[1], 11, 9), (96, 104, 120))
     return m
 
 
@@ -863,23 +988,24 @@ DISPLAY_PISTOLA = {
     "ground": {"translation": [0, 2, 0], "scale": [.6, .6, .6]}}
 
 
-def modelli():
-    yield "freccia", freccia(False), None
-    yield "freccia_on", freccia(True), None
-    for stato in ("fermo", "verde", "rosso"):
-        yield f"scanner_{stato}", scanner(stato), None
-    yield "raggio", raggio(), None
-    yield "porta_telaio", porta_telaio(), None
-    yield "porta_sx", porta_anta(True), None
-    yield "porta_dx", porta_anta(False), None
-    yield "pistola_ordinanza", pistola(), DISPLAY_PISTOLA
+def pixel_art():
+    """scanner e porta, salvati come la pompa (modello nel namespace dei veicoli, voce "rp:")."""
+    from motore import PACK as P, NS, bake, save_item
+    elenco = [(f"scanner_{x}", scanner(x)) for x in ("fermo", "verde", "rosso")]
+    elenco += [("porta_telaio", porta_telaio()), ("porta_sx", porta_anta(True)), ("porta_dx", porta_anta(False))]
+    for nome, m in elenco:
+        save_item(nome, *bake(m, 256))
+        scrivi(f"{RP}/items/{nome}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{nome}"},
+                                           "oversized_in_gui": True})
 
 
 def genera():
-    skins = {k: skin(v) for k, v in SKIN.items()}
-    for nome, img in skins.items():
-        scrivi(f"{RP}/textures/entity/npc/{nome}.png", img)
-    dialoghi(skins)
+    for nome, v in SKIN.items():
+        scrivi(f"{RP}/textures/entity/npc/{nome}.png", skin(v))
+    dialoghi()
     volo()
-    for nome, m, display in modelli():
-        m.salva(nome, display)
+    salva_freccia("freccia", False)
+    salva_freccia("freccia_on", True)
+    pixel_art()
+    raggio().salva("raggio")
+    pistola().salva("pistola_ordinanza", DISPLAY_PISTOLA)

@@ -263,13 +263,11 @@ public final class TutorialPlugin extends JavaPlugin implements Listener, Percor
     }
 
     /** "dove andare": freccia rispetto a dove si guarda e distanza. */
-    private static Component indicazione(Player p, Location a, String titolo) {
+    private Component indicazione(Player p, Location a, String titolo) {
         Location da = p.getLocation();
         double angolo = Math.toDegrees(Math.atan2(-(a.getX() - da.getX()), a.getZ() - da.getZ())) - da.getYaw();
-        String[] frecce = {"↑", "↗", "→", "↘", "↓", "↙", "←", "↖"};
-        String freccia = frecce[Math.floorMod((int) Math.round(angolo / 45), 8)];
-        return Component.text(freccia + "  ", Testo.VERDE).append(Testo.t(titolo.toLowerCase(), NamedTextColor.WHITE))
-                .append(Component.text("  " + Math.round(da.distance(a)) + " m", Testo.VERDE));
+        int direzione = Math.floorMod((int) Math.round(angolo / 45), 8);
+        return testi.guida(direzione, titolo + "  " + Math.round(da.distance(a)) + " M");
     }
 
     private void giro() {
@@ -284,7 +282,10 @@ public final class TutorialPlugin extends JavaPlugin implements Listener, Percor
                     && p.getLocation().distanceSquared(uscio) < 12) {
                 porta = true;
             }
-            if (giri % 8 == 2) scena.visibilita(p, t, false);
+            if (giri % 8 == 2) {
+                Tappa inMano = bacchettaInMano(p);
+                scena.visibilita(p, inMano != null ? inMano : t, false);
+            }
             if (dialoghi.parla(p)) {
                 dialoghi.rinfresca(p);
                 continue;
@@ -520,14 +521,20 @@ public final class TutorialPlugin extends JavaPlugin implements Listener, Percor
     private ItemStack bacchetta(Tappa t) {
         ItemStack item = new ItemStack(Material.STICK);
         ItemMeta m = item.getItemMeta();
-        m.setItemModel(new NamespacedKey("rp", "freccia_on"));
+        m.setItemModel(new NamespacedKey("rp", "freccia"));
         m.displayName(Testo.t("frecce verso: " + t.id(), Testo.VERDE));
-        m.lore(List.of(Testo.t("destro su un blocco: metti una freccia", Testo.GRIGIO),
-                Testo.t("accovacciato + destro: togli la piu' vicina", Testo.GRIGIO),
+        m.lore(List.of(Testo.t("destro su un blocco: la freccia si attacca sopra", Testo.GRIGIO),
+                Testo.t("sinistro su quel blocco: la togli", Testo.GRIGIO),
                 Testo.t("la freccia punta dove stai guardando", Testo.GRIGIO)));
         m.getPersistentDataContainer().set(chiaveFreccia, PersistentDataType.STRING, t.id());
         item.setItemMeta(m);
         return item;
+    }
+
+    private Tappa bacchettaInMano(Player p) {
+        ItemStack item = p.getInventory().getItemInMainHand();
+        if (item.getType() != Material.STICK || !item.hasItemMeta()) return null;
+        return Tappa.di(item.getItemMeta().getPersistentDataContainer().get(chiaveFreccia, PersistentDataType.STRING));
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -537,27 +544,23 @@ public final class TutorialPlugin extends JavaPlugin implements Listener, Percor
         if (e.getHand() != EquipmentSlot.HAND || item == null || !item.hasItemMeta()) return;
         Tappa t = Tappa.di(item.getItemMeta().getPersistentDataContainer().get(chiaveFreccia, PersistentDataType.STRING));
         if (t == null || !p.hasPermission("scirocca.admin")) return;
-        if (e.getAction() != Action.RIGHT_CLICK_BLOCK && e.getAction() != Action.RIGHT_CLICK_AIR) return;
         e.setCancelled(true);
+        var blocco = e.getClickedBlock();
+        if (blocco == null || e.getAction() == Action.PHYSICAL) return;
+        // la freccia sta al centro della faccia superiore del blocco, girata sui quattro lati
+        Location l = blocco.getLocation().add(0.5, blocco.getBoundingBox().getHeight() > 0
+                ? blocco.getBoundingBox().getMaxY() - blocco.getY() : 1, 0.5);
+        l.setYaw(Math.floorMod(Math.round(p.getLocation().getYaw() / 90f), 4) * 90f);
         List<Location> elenco = dati.frecce(t);
-        if (p.isSneaking()) {
-            Location vicina = null;
-            for (Location l : elenco) {
-                if (l.getWorld().equals(p.getWorld()) && (vicina == null
-                        || l.distanceSquared(p.getLocation()) < vicina.distanceSquared(p.getLocation()))) vicina = l;
-            }
-            if (vicina == null) return;
-            elenco.remove(vicina);
-        } else {
-            if (e.getClickedBlock() == null) return;
-            Location l = e.getClickedBlock().getLocation().add(0.5, e.getClickedBlock().getBoundingBox().getHeight(), 0.5);
-            l.setYaw(Math.round(p.getLocation().getYaw() / 45f) * 45f);
-            elenco.add(l);
-        }
+        boolean cera = elenco.removeIf(x -> x.getWorld().equals(l.getWorld()) && x.getBlockX() == l.getBlockX()
+                && x.getBlockZ() == l.getBlockZ() && Math.abs(x.getY() - l.getY()) < 0.6);
+        if (e.getAction() == Action.RIGHT_CLICK_BLOCK) elenco.add(l);      // destro: mette (o rigira)
+        else if (!cera) return;
+        p.playSound(l, e.getAction() == Action.RIGHT_CLICK_BLOCK ? Sound.BLOCK_STONE_PLACE : Sound.BLOCK_STONE_BREAK, 1f, 1.2f);
         dati.frecce(t, elenco);
         scena.togli();
         scena.aggiorna();
-        for (Location l : elenco) p.spawnParticle(org.bukkit.Particle.HAPPY_VILLAGER, l.clone().add(0, 0.3, 0), 4, 0.2, 0.1, 0.2, 0);
+        scena.visibilita(p, t, false);       // chi le piazza le vede subito
         p.sendActionBar(Testo.t("frecce " + t.id() + ": " + elenco.size(), Testo.VERDE));
     }
 

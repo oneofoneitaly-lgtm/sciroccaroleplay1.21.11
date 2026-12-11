@@ -39,145 +39,197 @@ dialoghi:
     pagine:
     - scelta: false
       testo:
-      - "\uE000\uF810\uE001\uF810\uE002\uF810"
+      - "\uE008\uF810"
     - scelta: false
       testo:
-      - "\uE004\uF810\uE005\uF810\uE006\uF810"
+      - "\uE00C\uF810"
     - scelta: false
       testo:
-      - "\uE008\uF810\uE009\uF810\uE00A\uF810"
+      - "\uE010\uF810"
     - scelta: false
       testo:
-      - "\uE00C\uF810\uE00D\uF810\uE00E\uF810"
+      - "\uE014\uF810"
     - scelta: true
       testo:
-      - "\uE010\uF810\uE011\uF810\uE012\uF810"
-      - "\uE014\uF810\uE015\uF810\uE016\uF810"
+      - "\uE018\uF810\uF802\uE000\uF810\uF811\uF814\uF815"
+      - "\uE018\uF810\uF802\uE004\uF810\uF811\uF814\uF815"
   dogana_no:
     chi: dogana
     pagine:
     - scelta: true
       testo:
-      - "\uE018\uF810\uE019\uF810\uE01A\uF810"
-      - "\uE01C\uF810\uE01D\uF810\uE01E\uF810"
+      - "\uE01C\uF810\uF802\uE000\uF810\uF811\uF814\uF815"
+      - "\uE01C\uF810\uF802\uE004\uF810\uF811\uF814\uF815"
   carabiniere1:
     chi: carabiniere1
     pagine:
     - scelta: false
       testo:
-      - "\uE020\uF810\uE021\uF810\uE022\uF810"
+      - "\uE020\uF810"
     - scelta: false
       testo:
-      - "\uE024\uF810\uE025\uF810\uE026\uF810"
+      - "\uE024\uF810"
     - scelta: false
       testo:
-      - "\uE028\uF810\uE029\uF810\uE02A\uF810"
+      - "\uE028\uF810"
     - scelta: false
       testo:
-      - "\uE02C\uF810\uE02D\uF810\uE02E\uF810"
+      - "\uE02C\uF810"
   turista:
     chi: turista
     pagine:
     - scelta: false
       testo:
-      - "\uE030\uF810\uE031\uF810\uE032\uF810"
+      - "\uE030\uF810"
     - scelta: false
       testo:
-      - "\uE034\uF810\uE035\uF810\uE036\uF810"
+      - "\uE034\uF810"
     - scelta: false
       testo:
-      - "\uE038\uF810\uE039\uF810\uE03A\uF810"
+      - "\uE038\uF810"
     - scelta: false
       testo:
-      - "\uE03C\uF810\uE03D\uF810\uE03E\uF810"
+      - "\uE03C\uF810"
     - scelta: false
       testo:
-      - "\uE040\uF810\uE041\uF810\uE042\uF810"
+      - "\uE040\uF810"
   business:
     chi: business
     pagine:
     - scelta: false
       testo:
-      - "\uE044\uF810\uE045\uF810\uE046\uF810"
+      - "\uE044\uF810"
     - scelta: false
       testo:
-      - "\uE048\uF810\uE049\uF810\uE04A\uF810"
+      - "\uE048\uF810"
     - scelta: false
       testo:
-      - "\uE04C\uF810\uE04D\uF810\uE04E\uF810"
+      - "\uE04C\uF810"
     - scelta: false
       testo:
-      - "\uE050\uF810\uE051\uF810\uE052\uF810"
+      - "\uE050\uF810"
   informatore:
     chi: informatore
     pagine:
     - scelta: false
       testo:
-      - "\uE054\uF810\uE055\uF810\uE056\uF810"
+      - "\uE054\uF810"
     - scelta: false
       testo:
-      - "\uE058\uF810\uE059\uF810\uE05A\uF810"
+      - "\uE058\uF810"
     - scelta: false
       testo:
-      - "\uE05C\uF810\uE05D\uF810\uE05E\uF810"
+      - "\uE05C\uF810"
     - scelta: false
       testo:
-      - "\uE060\uF810\uE061\uF810\uE062\uF810"
+      - "\uE060\uF810"
   fine:
     chi: informatore
     pagine:
     - scelta: false
       testo:
-      - "\uE064\uF810\uE065\uF810\uE066\uF810"
+      - "\uE064\uF810"
   hostess:
     chi: hostess
     pagine:
     - scelta: false
       testo:
-      - "\uE068\uF810\uE069\uF810\uE06A\uF810"
+      - "\uE068\uF810"
   pilota:
     chi: pilota
     pagine:
     - scelta: false
       testo:
-      - "\uE06C\uF810\uE06D\uF810\uE06E\uF810"
+      - "\uE06C\uF810"
   guardia:
     chi: guardia
     pagine:
     - scelta: false
       testo:
-      - "\uE070\uF810\uE071\uF810\uE072\uF810"
+      - "\uE070\uF810"
   viaggiatrice:
     chi: viaggiatrice
     pagine:
     - scelta: false
       testo:
-      - "\uE074\uF810\uE075\uF810\uE076\uF810"
+      - "\uE074\uF810"
   pulizie:
     chi: pulizie
     pagine:
     - scelta: false
       testo:
-      - "\uE078\uF810\uE079\uF810\uE07A\uF810"
+      - "\uE078\uF810"
 obiettivi:
-  volo: "\uE000\uF810\uE001\uF810"
-  documenti: "\uE004\uF810\uE005\uF810"
-  cibo: "\uE008\uF810\uE009\uF810"
-  dogana: "\uE00C\uF810\uE00D\uF810"
-  scanner: "\uE010\uF810\uE011\uF810"
-  carabinieri: "\uE014\uF810\uE015\uF810"
-  turista: "\uE018\uF810\uE019\uF810"
-  business: "\uE01C\uF810\uE01D\uF810"
-  informatore: "\uE020\uF810\uE021\uF810"
-  uscita: "\uE024\uF810\uE025\uF810"
+  volo: "\uE000\uF810"
+  documenti: "\uE004\uF810"
+  cibo: "\uE008\uF810"
+  dogana: "\uE00C\uF810"
+  scanner: "\uE010\uF810"
+  carabinieri: "\uE014\uF810"
+  turista: "\uE018\uF810"
+  business: "\uE01C\uF810"
+  informatore: "\uE020\uF810"
+  uscita: "\uE024\uF810"
+guida:
+  32: 4
+  48: 6
+  49: 6
+  50: 6
+  51: 6
+  52: 6
+  53: 6
+  54: 6
+  55: 6
+  56: 6
+  57: 6
+  37: 6
+  47: 6
+  65: 6
+  66: 6
+  67: 6
+  68: 6
+  69: 6
+  72: 6
+  73: 4
+  75: 6
+  77: 6
+  78: 6
+  80: 6
+  82: 6
+  83: 6
+  84: 6
+  86: 6
+  90: 6
+  70: 6
+  71: 6
+  74: 6
+  76: 6
+  79: 6
+  81: 6
+  85: 6
+  87: 6
+  88: 6
+  89: 6
+  46: 2
+  44: 3
+  58: 2
+  45: 4
+  43: 4
+  39: 2
+  33: 2
+  63: 6
+  40: 3
+  41: 3
+  95: 5
+  8364: 6
 titoli:
   volo: IN VOLO
   documenti: I TUOI DATI
-  cibo: LA TUA PREFERENZA
+  cibo: PREFERITI
   dogana: CONTROLLO DOCUMENTI
   scanner: SICUREZZA
-  carabinieri: CONTROLLO DEI CARABINIERI
-  turista: "CONSIGLI PER LA CITT\xC0"
-  business: IL MONDO DEGLI AFFARI
-  informatore: UNA VOCE DALLA STRADA
-  uscita: "BENVENUTO IN CITT\xC0"
+  carabinieri: CARABINIERI
+  turista: CONSIGLI
+  business: AFFARI
+  informatore: DALLA STRADA
+  uscita: USCITA
