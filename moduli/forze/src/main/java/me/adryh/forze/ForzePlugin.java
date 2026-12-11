@@ -196,6 +196,11 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
             togli(a.manette);
             return false;
         }
+        // a manette gia' chiuse l'azione si conclude comunque
+        if (a.tipo == Tipo.MANETTE && a.tick >= 75) {
+            a.tick++;
+            return manettando(a, agente, preso);
+        }
         if (!agente.getWorld().equals(preso.getWorld()) || agente.getLocation().distance(preso.getLocation()) > DISTANZA) {
             annulla(a, "si e' allontanato");
             return false;
