@@ -734,7 +734,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
 
     // ------------------------------------------------------------------ arresto
 
-    private static final int[] PENE = {5, 10, 20, 30, 60};
+    private static final int[] PENE = {5, 10, 15};
     private static final String[] REATI = {"furto", "aggressione", "rapina", "omicidio", "resistenza a pubblico ufficiale",
             "porto d'armi abusivo", "guida pericolosa"};
 
@@ -763,7 +763,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
         List<Integer> posti = m.zona("elenco");
         for (int i = 0; i < PENE.length; i++) {
             int minuti = PENE[i];
-            m.metti(posti.get(8 + i), Oggetti.icona("btn_info", Testo.t(minuti + " minuti", Testo.ORO)), c -> {
+            m.metti(posti.get(9 + i), Oggetti.icona("btn_info", Testo.t(minuti + " minuti", Testo.ORO)), c -> {
                 agente.closeInventory();
                 arresta(agente, preso, minuti, reato);
             });
@@ -785,8 +785,8 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
             return;
         }
         libera(preso);
-        dice(preso, agente, "ti ha arrestato", Testo.ROSSO);
-        dice(agente, preso, "e' in cella", Testo.VERDE);
+        agente.sendMessage(Testo.msg("arrestato: ", Testo.VERDE).append(Testo.n(nome(preso), NamedTextColor.WHITE))
+                .append(Testo.t(" (" + Math.min(15, minuti) + " minuti)", Testo.VERDE)));
     }
 
     // ------------------------------------------------------------------ comandi
@@ -836,7 +836,7 @@ public final class ForzePlugin extends JavaPlugin implements Listener {
                 // resta 0: si mostra l'uso
             }
             if (!agente(p) || bloccato(p)) p.sendMessage(Testo.msg("solo le forze dell'ordine in servizio", Testo.ROSSO));
-            else if (t == null || t == p || minuti < 1 || minuti > 120) p.sendMessage(Testo.msg("/arresta <giocatore> <minuti 1-120> [motivo]", Testo.GRIGIO));
+            else if (t == null || t == p || minuti < 1 || minuti > 15) p.sendMessage(Testo.msg("/arresta <giocatore> <minuti 1-15> [motivo]", Testo.GRIGIO));
             else arresta(p, t, minuti, a.length > 2 ? String.join(" ", java.util.Arrays.copyOfRange(a, 2, a.length)) : "reato");
             return true;
         }

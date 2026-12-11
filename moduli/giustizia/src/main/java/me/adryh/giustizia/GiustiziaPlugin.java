@@ -43,11 +43,11 @@ import java.util.UUID;
 
 /** Il lavoro della giustizia: sentenze del giudice, fedina penale, istanze degli avvocati - @Adryh01 */
 public final class GiustiziaPlugin extends JavaPlugin implements Listener {
-    private static final int[] PENE = {5, 15, 30, 60};
+    private static final int[] PENE = {5, 10, 15};
     private static final int[] MULTE = {100, 500, 1000, 5000};
-    private static final String[] CODICE = {"furto:5-15 minuti, multa 100", "aggressione:10 minuti, multa 500",
-            "rapina:30 minuti, multa 1000", "omicidio:60 minuti, multa 5000", "resistenza:10 minuti, multa 500",
-            "porto d'armi abusivo:20 minuti, multa 1000", "guida pericolosa:multa 500"};
+    private static final String[] CODICE = {"furto:5-10 minuti, multa 100", "aggressione:10 minuti, multa 500",
+            "rapina:15 minuti, multa 1000", "omicidio:15 minuti, multa 5000", "resistenza:10 minuti, multa 500",
+            "porto d'armi abusivo:15 minuti, multa 1000", "guida pericolosa:multa 500"};
 
     private final Map<UUID, Long> clic = new HashMap<>();
     private BasePlugin base;

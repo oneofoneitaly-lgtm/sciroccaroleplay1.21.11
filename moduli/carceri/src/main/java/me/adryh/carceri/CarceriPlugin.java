@@ -36,6 +36,9 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
     private static final Set<String> PERMESSI = Set.of("urla", "sussurra", "sussura", "msg", "r", "tell", "w", "pena", "salute");
     private static final Set<String> FORZE = Set.of("polizia", "carabinieri", "finanza", "militare", "giudice");
 
+    /** Nessuna pena puo' superare questi minuti, anche sommando le condanne. */
+    private static final int MASSIMO = 15;
+
     private final Random caso = new Random();
     private File archivio;
     private YamlConfiguration dati;
@@ -111,9 +114,10 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
         String cella = detenuto(preso.getUniqueId()) ? dati.getString(chiave + ".cella") : null;
         if (cella == null || leggi("celle." + cella) == null) cella = sceglie();
         if (cella == null) return false;
+        minuti = Math.max(1, Math.min(MASSIMO, minuti));
         dati.set(chiave + ".nome", preso.getName());
         dati.set(chiave + ".cella", cella);
-        dati.set(chiave + ".resta", Math.max(1, minuti) * 60);
+        dati.set(chiave + ".resta", minuti * 60);
         dati.set(chiave + ".motivo", motivo);
         dati.set(chiave + ".agente", chiArresta);
         salva();
@@ -121,7 +125,7 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
         preso.closeInventory();
         preso.teleport(leggi("celle." + cella));
         preso.playSound(preso.getLocation(), Sound.BLOCK_IRON_DOOR_CLOSE, 1f, 0.8f);
-        preso.sendMessage(Testo.msg("sei in cella " + cella + " per " + minuti + " minuti: " + motivo, Testo.ROSSO));
+        preso.sendMessage(Testo.msg("sei stato arrestato: " + minuti + " minuti", Testo.ROSSO));
         return true;
     }
 
@@ -133,7 +137,7 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
         p.leaveVehicle();
         p.teleport(uscita != null ? uscita : p.getWorld().getSpawnLocation());
         p.playSound(p.getLocation(), Sound.BLOCK_IRON_DOOR_OPEN, 1f, 1f);
-        p.sendMessage(Testo.msg("sei libero: hai scontato la tua pena", Testo.VERDE));
+        p.sendMessage(Testo.msg("sei libero", Testo.VERDE));
     }
 
     // ------------------------------------------------------------------ chi e' dentro resta dentro
@@ -150,10 +154,10 @@ public final class CarceriPlugin extends JavaPlugin implements Listener, Prigion
                 p.leaveVehicle();
                 p.teleport(l);
             }
-            int resta = dati.getInt(chiave + ".resta");
+            int resta = Math.min(MASSIMO * 60, dati.getInt(chiave + ".resta"));
             if (secondi % 2 == 0) dati.set(chiave + ".resta", --resta);
             if (resta <= 0) scarcera(p);
-            else if (secondi % 4 == 0) p.sendActionBar(Testo.t("cella " + cella + " · esci tra " + tempo(resta), Testo.ORO));
+            else if (secondi % 4 == 0) p.sendActionBar(Testo.t("esci tra " + tempo(resta), Testo.ORO));
         }
         if (secondi % 60 == 0) salva();
     }
