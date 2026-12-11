@@ -33,6 +33,24 @@ personaggi:
   pulizie:
     nome: Giuseppe Costa
     ruolo: Addetto alle pulizie
+  noleggiatore:
+    nome: Matteo Rizzo
+    ruolo: Noleggio scooter
+  minatore:
+    nome: Piero Ferri
+    ruolo: Compro minerali
+  boscaiolo:
+    nome: Bruno Dalbosco
+    ruolo: Compro legna
+  telefonista:
+    nome: Sara Villa
+    ruolo: Negozio Iliad
+  commesso:
+    nome: Paolo Neri
+    ruolo: Leroy Merlin
+  chef:
+    nome: Lorenzo
+    ruolo: Chef di Da Cracco
 composizione:
   scatola: 
   continua: 
@@ -51,6 +69,12 @@ composizione:
     guardia: 
     viaggiatrice: 
     pulizie: 
+    noleggiatore: 
+    minatore: 
+    boscaiolo: 
+    telefonista: 
+    commesso: 
+    chef: 
   caratteri: '!"%''()+,-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz«»ÀÈÉÌÒÙàèéìòù’…€'
   passi:
   - 2
@@ -398,6 +422,127 @@ dialoghi:
       colori:
       - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
       - wwwwwww
+  noleggio:
+    chi: noleggiatore
+    pagine:
+    - scelta: false
+      righe:
+      - Ciao! Qui noleggi uno scooter per girare in
+      - città senza pensieri.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwww
+    - scelta: false
+      righe:
+      - Paghi dalla banca e lo scooter è tuo per 1
+      - ora. Sali con il destro, guidi con W A S D.
+      colori:
+      - wwwwwwwwwwwwgggggwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+    - scelta: false
+      righe:
+      - 'Allo scadere dell''ora lo ritiriamo noi: ti'
+      - avviso 5 minuti prima.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwww
+    - scelta: true
+      righe:
+      - Vuoi noleggiarlo adesso?
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwww
+  noleggio_no:
+    chi: noleggiatore
+    pagine:
+    - scelta: false
+      righe:
+      - Va bene, quando ti serve sono qui.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+  minatore:
+    chi: minatore
+    pagine:
+    - scelta: false
+      righe:
+      - Compro carbone, ferro, rame, oro e
+      - diamanti. Scava con un piccone e torna da
+      - me.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - www
+  minatore_no:
+    chi: minatore
+    pagine:
+    - scelta: false
+      righe:
+      - Come vuoi. Il prezzo resta buono, ripassa
+      - quando vuoi.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwww
+  boscaiolo:
+    chi: boscaiolo
+    pagine:
+    - scelta: false
+      righe:
+      - Compro la legna. Prendi un'ascia, taglia gli
+      - alberi e portami i tronchi.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwww
+  boscaiolo_no:
+    chi: boscaiolo
+    pagine:
+    - scelta: false
+      righe:
+      - Come vuoi. Il prezzo resta buono, ripassa
+      - quando vuoi.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwww
+  telefonista:
+    chi: telefonista
+    pagine:
+    - scelta: false
+      righe:
+      - Benvenuto nel negozio Iliad! Ti servono un
+      - telefono e una SIM.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwooooowwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwww
+    - scelta: false
+      righe:
+      - Il base ha le app essenziali, il Pro ne ha di
+      - più, il Pro Max le ha tutte.
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwww
+    - scelta: true
+      righe:
+      - Vuoi vedere i modelli?
+      colori:
+      - wwwwwwwwwwwwwwwwwwwwww
+  commesso:
+    chi: commesso
+    pagine:
+    - scelta: false
+      righe:
+      - Benvenuto da Leroy Merlin! Qui trovi
+      - materiali e fai da te per la tua casa.
+      colori:
+      - wwwwwwwwwwwwwoooooooooooowwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
+  chef:
+    chi: chef
+    pagine:
+    - scelta: false
+      righe:
+      - 'Benvenuto da Cracco. Si accomodi: oggi la'
+      - cucina propone piatti speciali.
+      colori:
+      - wwwwwwwwwwwwwoooooowwwwwwwwwwwwwwwwwwwwww
+      - wwwwwwwwwwwwwwwwwwwwwwwwwwwwwww
 obiettivi:
   volo: 
   documenti: 

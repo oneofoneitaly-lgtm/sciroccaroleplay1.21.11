@@ -40,15 +40,19 @@ public class Menu implements InventoryHolder {
 
     public Menu(String id, String titolo) {
         forma = layout.getConfigurationSection(id);
+        inventario = Bukkit.createInventory(this, forma.getInt("righe") * 9, sfondo(id, titolo));
+    }
+
+    /** Il titolo che disegna lo sfondo di un menu (anche per finestre fatte da altri, come il cestino). */
+    public static Component sfondo(String id, String titolo) {
         // lo sfondo HD e' diviso in 4 riquadri: le spaziature del font li rimettono insieme
-        char c = (char) forma.getInt("carattere");
+        char c = (char) layout.getInt(id + ".carattere");
         String riquadri = "\uF808" + c + "\uF80A" + (char) (c + 1) + "\uF80B" + (char) (c + 2) + "\uF80A" + (char) (c + 3) + "\uF809";
-        Component sfondo = Component.text()
+        return Component.text()
                 .append(Component.text(riquadri)
                         .font(Key.key("rp", "gui")).color(NamedTextColor.WHITE).shadowColor(ShadowColor.none()))
                 .append(Component.text(Testo.sc(titolo), NamedTextColor.WHITE))
                 .build();
-        inventario = Bukkit.createInventory(this, forma.getInt("righe") * 9, sfondo);
     }
 
     @Override

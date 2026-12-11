@@ -12,6 +12,8 @@ def vehicle(vid, x=0, z=0, yaw=0, pitch=0, roll=0, steer=0, spin=0, y=0, colore=
     c = CFG[vid]; base = np.array([x,y,z], float)
     Y = Ry(-yaw)
     quads = instance(vid, Y @ Rx(-pitch) @ Rz(roll), base + np.array([0, c["pivot"], 0]), colore)
+    if c.get("ruote-nel-modello"):
+        return quads
     if c["moto"]:
         piv = np.array([0, c["pivot"], 0]); Rb = Y @ Rx(-pitch) @ Rz(roll)
         axle = np.array([0, c["pivot"], c["ruote"][0][2]])

@@ -61,6 +61,33 @@ MENU["scambio"] = dict(righe=6, mie=[r * 9 + c for r in range(4) for c in range(
 MENU["rapina"] = dict(righe=6, bottino=list(range(36)), presi=[39, 40, 41], fine=[47, 48, 49, 50, 51])
 MENU["scheda"] = dict(righe=6, persona=[4], identita=[19], passaporto=[22], visto=[25], chiudi=[48, 49, 50])
 MENU["arredi"] = dict(righe=6, schede=[1, 2, 3, 5, 6, 7], elenco=list(range(18, 45)), chiudi=[49])
+# citta': aziende, cartina, distributore, telefono, cestino (disegnati in citta_pack.py)
+_AZ = [r * 9 + c for r in range(1, 5) for c in range(1, 8)]
+MENU["lavori"]["elenco"] = [r * 9 + c for r in range(4) for c in range(1, 8)]
+
+
+def _citta_menu():
+    def blocco(r0, c0, h, w):
+        return [r * 9 + c for r in range(r0, r0 + h) for c in range(c0, c0 + w)]
+    return {
+        "azienda": dict(righe=6, info=[13], deposita=[19, 20, 21], preleva=[23, 24, 25], dipendenti=[37], assumi=[40],
+                        movimenti=[43], chiudi=[49]),
+        "az_importo": dict(righe=4, saldo=[4], importi=[10, 11, 12, 13, 14, 15, 16], indietro=[31]),
+        "elenco28": dict(righe=6, elenco=_AZ, indietro=[45], avanti=[53], chiudi=[49]),
+        "az_scheda": dict(righe=3, persona=[4], promuovi=[11], retrocedi=[13], licenzia=[15], indietro=[22]),
+        "negozio": dict(righe=6, elenco=_AZ, chiudi=[49]),
+        "cartina": dict(righe=6, **{f"d{i}": blocco(3 * (i // 3), 3 * (i % 3), 3, 3) for i in range(6)}),
+        "distributore": dict(righe=6, p0=blocco(0, 0, 2, 2), p1=blocco(0, 2, 2, 2), p2=blocco(3, 0, 2, 2),
+                             p3=blocco(3, 2, 2, 2), display=[5, 6, 7], tasti=[14, 15, 16, 23, 24, 25, 32, 33, 34],
+                             chiudi=[49]),
+        "telefono": dict(righe=6, info=[4], app=[r * 9 + c for r in (1, 2, 3, 4) for c in (2, 3, 4, 5, 6)],
+                         chiudi=[49]),
+        "cestino": dict(righe=3, elenco=list(range(27))),
+    }
+
+
+CITTA = _citta_menu()
+MENU.update(CITTA)
 for i, k in enumerate(MENU):
     MENU[k]["carattere"] = 0xE000 + i * 4
 
@@ -143,6 +170,9 @@ STOP = ["###.###.###.###", "#....#..#.#.#.#", "###..#..#.#.###", "..#..#..#.#.#.
 
 
 def sfondo(nome):
+    if nome in CITTA:
+        import citta_pack
+        return citta_pack.sfondo(nome, MENU[nome])
     if nome.startswith("atm_"):
         import banca_pack
         return banca_pack.sfondo(nome)
@@ -477,6 +507,18 @@ def icone():
             ("ristorante", CAPPELLO, None), ("taxi", AUTO, None),
             ("benzinaio", TANICA, {"r": (72, 168, 72), "R": (36, 104, 40)})):
         poni("lavoro_" + nome, righe, cambia=cambia)
+    for nome, righe, cambia in (
+            ("leroymerlin", CASA, {"r": (110, 190, 60), "R": (66, 128, 36)}), ("cracco", CAPPELLO, {"w": (250, 220, 130), "l": (206, 160, 60)}),
+            ("bar", CIOTOLA, {"m": (230, 230, 236), "M": (160, 164, 180)}), ("farmacia", MEDKIT, {"r": (60, 170, 80)}),
+            ("avvocato", FOGLIO, {"k": (128, 40, 40)}), ("giornalista", PIUMA, {"b": (60, 60, 70)}),
+            ("edilizia", CHIAVE, {"l": (240, 180, 50), "g": (180, 126, 30)}), ("immobiliare", CASA, None),
+            ("discoteca", STELLA, {"e": (170, 80, 230), "r": (240, 80, 170)})):
+        poni("lavoro_" + nome, righe, cambia=cambia)
+    poni("voce_cracco", PIATTO)
+    poni("voce_bar", CIOTOLA)
+    poni("voce_farmacia", MEDKIT)
+    for nome in ("leroymerlin", "avvocato", "giornalista", "edilizia", "immobiliare", "discoteca"):
+        poni("voce_" + nome, FOGLIO)
 
     # voci dei listini
     poni("voce_ristorante", PIATTO)
@@ -748,6 +790,8 @@ def genera():
         scrivi(f"{RP}/models/item/{nome}.json", {"textures": {"t": f"rp:item/{nome}", "particle": f"rp:item/{nome}"},
                                                   "elements": m.elementi, "display": display})
         definizione(nome)
+    import citta_pack
+    citta_pack.genera_scooter()
     from anteprime import CFG
     for vid in CFG:
         img = icona_veicolo(vid)
@@ -767,6 +811,7 @@ def genera():
     barre.genera()
     import arredi_pack
     arredi_pack.genera()
+    citta_pack.genera()
     with open(f"{ROOT}/moduli/base/src/main/resources/gui.yml", "w") as f:
         f.write("# generato da tools/server_pack.py\n")
         yaml.safe_dump(MENU, f, sort_keys=False, default_flow_style=None)

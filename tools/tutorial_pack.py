@@ -46,6 +46,13 @@ PERSONAGGI = {
     "guardia": ("Davide Conti", "Sicurezza aeroporto"),
     "viaggiatrice": ("Chiara Russo", "In partenza"),
     "pulizie": ("Giuseppe Costa", "Addetto alle pulizie"),
+    # citta'
+    "noleggiatore": ("Matteo Rizzo", "Noleggio scooter"),
+    "minatore": ("Piero Ferri", "Compro minerali"),
+    "boscaiolo": ("Bruno Dalbosco", "Compro legna"),
+    "telefonista": ("Sara Villa", "Negozio Iliad"),
+    "commesso": ("Paolo Neri", "Leroy Merlin"),
+    "chef": ("Lorenzo", "Chef di Da Cracco"),
 }
 
 # Ogni dialogo: una pagina per voce. L'ultima pagina di "dogana" e' la scelta SI / NO.
@@ -89,9 +96,28 @@ DIALOGHI = {
     "guardia": ["Passa sotto lo scanner con calma, un passo alla volta."],
     "viaggiatrice": ["Io riparto stasera... Scirocca mi mancherà. Divertiti!"],
     "pulizie": ["Attento al pavimento bagnato, l'ho appena lavato!"],
+    "noleggio": [
+        "Ciao! Qui noleggi uno scooter per girare in città senza pensieri.",
+        "Paghi dalla banca e lo scooter è tuo per 1 ora. Sali con il destro, guidi con W A S D.",
+        "Allo scadere dell'ora lo ritiriamo noi: ti avviso 5 minuti prima.",
+        "Vuoi noleggiarlo adesso?",
+    ],
+    "noleggio_no": ["Va bene, quando ti serve sono qui."],
+    "minatore": ["Compro carbone, ferro, rame, oro e diamanti. Scava con un piccone e torna da me."],
+    "minatore_no": ["Come vuoi. Il prezzo resta buono, ripassa quando vuoi."],
+    "boscaiolo": ["Compro la legna. Prendi un'ascia, taglia gli alberi e portami i tronchi."],
+    "boscaiolo_no": ["Come vuoi. Il prezzo resta buono, ripassa quando vuoi."],
+    "telefonista": [
+        "Benvenuto nel negozio Iliad! Ti servono un telefono e una SIM.",
+        "Il base ha le app essenziali, il Pro ne ha di più, il Pro Max le ha tutte.",
+        "Vuoi vedere i modelli?",
+    ],
+    "commesso": ["Benvenuto da Leroy Merlin! Qui trovi materiali e fai da te per la tua casa."],
+    "chef": ["Benvenuto da Cracco. Si accomodi: oggi la cucina propone piatti speciali."],
 }
-SCELTA = {"dogana": 4, "dogana_no": 0}          # pagina con i bottoni SI / NO
-VOCE = {"dogana_no": "dogana", "fine": "informatore"}
+SCELTA = {"dogana": 4, "dogana_no": 0, "noleggio": 3, "telefonista": 2}          # pagina con i bottoni SI / NO
+VOCE = {"dogana_no": "dogana", "fine": "informatore", "noleggio": "noleggiatore", "noleggio_no": "noleggiatore",
+        "minatore_no": "minatore", "boscaiolo_no": "boscaiolo"}
 
 
 # ====================================================================== SKIN 64x64
@@ -381,6 +407,22 @@ SKIN = {
     "pulizie": dict(seme=11, pelle=SCURA, capelli=(60, 60, 62), taglio="corto", barba=True, camicia=(70, 160, 110),
                     calzoni=(56, 70, 66), scarpe=(40, 40, 42),
                     extra=[gilet((44, 130, 90), (190, 240, 200)), berretto((44, 130, 90))]),
+    "noleggiatore": dict(seme=12, pelle=MEDIA, capelli=(60, 38, 24), taglio="corto", camicia=(42, 167, 184),
+                         maniche_corte=True, calzoni=(40, 46, 62), scarpe=(236, 236, 238),
+                         extra=[berretto((42, 167, 184), (240, 240, 244))]),
+    "minatore": dict(seme=13, pelle=MEDIA, capelli=(90, 70, 50), taglio="corto", barba=True, camicia=(150, 90, 50),
+                     calzoni=(60, 66, 80), scarpe=(60, 40, 28),
+                     extra=[gilet((230, 126, 34), (240, 230, 160)), berretto((240, 190, 30), (180, 130, 20), (255, 250, 210))]),
+    "boscaiolo": dict(seme=14, pelle=CHIARA, capelli=(150, 84, 40), taglio="corto", barba=True, camicia=(170, 40, 40),
+                      calzoni=(56, 74, 110), scarpe=(84, 54, 30), extra=[hawaiana, berretto((46, 90, 52))]),
+    "telefonista": dict(seme=15, pelle=CHIARA, capelli=(40, 24, 20), taglio="lungo", labbra=(196, 70, 80),
+                        camicia=(206, 30, 52), maniche_corte=True, calzoni=(30, 32, 40), scarpe=(24, 24, 28),
+                        extra=[distintivo((255, 255, 255))]),
+    "commesso": dict(seme=16, pelle=MEDIA, capelli=(30, 22, 18), taglio="rasato", camicia=(236, 236, 240),
+                     calzoni=(46, 54, 70), scarpe=(30, 30, 34), extra=[gilet((110, 190, 50), (70, 128, 30))]),
+    "chef": dict(seme=17, pelle=CHIARA, capelli=(110, 100, 94), taglio="corto", barba=True, camicia=(246, 246, 248),
+                 calzoni=(30, 32, 40), scarpe=(20, 20, 22),
+                 extra=[giacca((246, 246, 248)), foulard((170, 30, 40)), berretto((250, 250, 252), (220, 220, 224))]),
 }
 
 
@@ -544,7 +586,7 @@ MINUSCOLE = {
     ";": "..|..|.#|..|..|.#|#.", "/": "....#|...#.|...#.|..#..|.#...|.#...|#....",
 }
 # parole colorate, come nei dialoghi dei server
-COLORATE = (("o", r"Scirocca|documenti|carabinieri|criminali|business|quartieri[^,.!?]*|sicurezza|aeroporto|Discord"),
+COLORATE = (("o", r"Scirocca|Iliad|Leroy Merlin|Cracco|documenti|carabinieri|criminali|business|quartieri[^,.!?]*|sicurezza|aeroporto|Discord"),
             ("g", r"\d+[\d.]* ?(?:€|euro)|soldi|lavoro|banca"))
 
 

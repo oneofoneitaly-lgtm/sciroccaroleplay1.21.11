@@ -1,4 +1,4 @@
-saldo-iniziale: 5000
+saldo-iniziale: 500
 fattura-scade-minuti: 10
 
 # Listini del POS per i lavori che vendono (formato "Nome:prezzo").
@@ -10,6 +10,15 @@ listini:
   segretario: ["Carta d'identita':22", "Certificato di residenza:16", "Passaggio di proprieta':120"]
   taxi: ["Corsa in citta':12", "Corsa fuori citta':30", "Aeroporto:50"]
   benzinaio: ["Caffe':1.2", "Acqua:1.5", "Panino:5", "Olio motore:18", "Lavaggio auto:12"]
+  cracco: ["Amuse-bouche:15", "Risotto allo zafferano:32", "Uovo marinato:28", "Filetto:45", "Pescato del giorno:42", "Dessert dello chef:18", "Champagne:90", "Acqua:5", "Caffe':4", "Coperto:6"]
+  leroymerlin: ["Consulenza:20", "Montaggio:45", "Consegna a domicilio:25", "Taglio su misura:12"]
+  bar: ["Caffe':1.2", "Cappuccino:1.8", "Cornetto:1.5", "Spritz:6", "Birra:5", "Panino:5", "Acqua:1.5"]
+  farmacia: ["Cerotti:4", "Antidolorifico:8", "Sciroppo:11", "Kit di pronto soccorso:25"]
+  avvocato: ["Consulenza legale:80", "Difesa in tribunale:450", "Scrittura di un contratto:150"]
+  giornalista: ["Intervista:50", "Annuncio sul giornale:35", "Servizio fotografico:90"]
+  edilizia: ["Sopralluogo:40", "Piccoli lavori:150", "Ristrutturazione:900"]
+  immobiliare: ["Visita guidata:20", "Pratica d'affitto:120", "Provvigione di vendita:700"]
+  discoteca: ["Ingresso:15", "Cocktail:10", "Tavolo riservato:150"]
 
 # --- lista TAB
 tab:
@@ -45,6 +54,15 @@ tag:
     trattoria: 250
     taxi: 220
     benzinaio: 200
+    cracco: 270
+    leroymerlin: 240
+    bar: 230
+    farmacia: 390
+    avvocato: 370
+    giornalista: 320
+    edilizia: 230
+    immobiliare: 290
+    discoteca: 220
     cittadino: 100
 
 # --- sete: 20 mezze gocce; a zero non si corre

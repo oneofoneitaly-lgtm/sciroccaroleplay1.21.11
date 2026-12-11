@@ -48,6 +48,10 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import io.papermc.paper.datacomponent.item.ResolvableProfile;
+import net.kyori.adventure.key.Key;
+import org.bukkit.entity.Mannequin;
+import java.util.function.Consumer;
 import java.io.File;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -78,6 +82,46 @@ public final class TutorialPlugin extends JavaPlugin implements Listener, Percor
 
     Testi testi() {
         return testi;
+    }
+
+    // ------------------------------------------------------------------ per gli altri plugin (citta')
+
+    public boolean parlando(Player p) {
+        return dialoghi.parla(p);
+    }
+
+    /** Un dialogo gia' scritto (tools/tutorial_pack.py), con la grafica sopra la hotbar. */
+    public void dialogo(Player p, String id, Consumer<Boolean> fine) {
+        if (!dialoghi.parla(p)) dialoghi.apri(p, testi.pagine(id), fine);
+    }
+
+    /** Un dialogo composto al volo: al massimo 3 righe corte, "chi" e' l'id del personaggio. */
+    public void dialogo(Player p, String chi, List<String> righe, boolean scelta, Consumer<Boolean> fine) {
+        if (dialoghi.parla(p)) return;
+        List<String> colori = righe.stream().map(r -> "w".repeat(r.length())).toList();
+        dialoghi.apri(p, List.of(new Testi.Pagina(chi, scelta, righe, colori)), fine);
+    }
+
+    /** Un NPC con la skin del pacchetto; chi lo crea lo toglie. */
+    public Mannequin personaggio(Location l, String npc) {
+        return l.getWorld().spawn(l, Mannequin.class, m -> {
+            m.setPersistent(false);
+            m.setImmovable(true);
+            m.setInvulnerable(true);
+            m.setGravity(false);
+            m.setSilent(true);
+            m.setDescription(null);
+            m.customName(Component.text(testi.nome(npc), NamedTextColor.WHITE));
+            m.setCustomNameVisible(true);
+            m.setProfile(ResolvableProfile.resolvableProfile()
+                    .skinPatch(skin -> skin.body(Key.key("rp", "entity/npc/" + npc)))
+                    .build());
+        });
+    }
+
+    /** La freccia "dove andare" sopra la hotbar. */
+    public void guida(Player p, Location meta, String titolo) {
+        p.sendActionBar(indicazione(p, meta, titolo));
     }
     private BasePlugin base;
     private int giri;

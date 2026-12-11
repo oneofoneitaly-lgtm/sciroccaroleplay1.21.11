@@ -48,7 +48,11 @@ TARGHETTE = [
     ("finanza", "FINANZA", (214, 184, 20)), ("militare", "ESERCITO", (92, 112, 44)), ("ambulanza", "OSPEDALE", (214, 58, 58)),
     ("banca", "BANCA", (50, 150, 220)), ("meccanico", "MECCANICO", (34, 36, 44)), ("concessionario", "CONCESSIONARIA", (96, 102, 118)),
     ("iliad", "ILIAD", (170, 24, 48)), ("ristorante", "RISTORANTE", (150, 66, 52)), ("trattoria", "TRATTORIA", (210, 122, 30)),
-    ("taxi", "TAXI", (222, 176, 24)), ("benzinaio", "BENZINAIO", (34, 148, 76)), ("cittadino", "CITTADINO", (108, 112, 124)),
+    ("taxi", "TAXI", (222, 176, 24)), ("benzinaio", "BENZINAIO", (34, 148, 76)),
+    ("cracco", "DA CRACCO", (150, 110, 30)), ("leroymerlin", "LEROY MERLIN", (88, 156, 40)), ("bar", "BAR", (150, 90, 50)),
+    ("farmacia", "FARMACIA", (30, 150, 90)), ("avvocato", "AVVOCATO", (110, 40, 56)), ("giornalista", "STAMPA", (70, 80, 150)),
+    ("edilizia", "EDILIZIA", (206, 130, 20)), ("immobiliare", "IMMOBILI", (40, 130, 150)), ("discoteca", "DISCOTECA", (170, 50, 170)),
+    ("cittadino", "CITTADINO", (108, 112, 124)),
 ]
 
 
@@ -89,6 +93,9 @@ def targhetta(scritta, colore):
     ombra = tuple(int(c * .42) for c in colore) + (255,)
     x = 3
     for c in scritta:
+        if c == " ":
+            x += larghezza(c)
+            continue
         g = LETTERE[c]
         img.alpha_composite(_arte(g, ombra), (x + 1, 1))   # le lettere partono dalla riga 2: qui y = 3
         img.alpha_composite(_arte(g), (x, 0))

@@ -8,3 +8,4 @@ commands:
   lavoro: { description: Centro per l'impiego, aliases: [lavori] }
   servizio: { description: Entra o esci dal servizio }
   annuncio: { description: Annuncio del presidente }
+  azienda: { description: Gestisci la tua azienda (direttore), aliases: [aziende] }

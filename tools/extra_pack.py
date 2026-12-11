@@ -121,6 +121,9 @@ def converti(pack, j, nome):
             shutil.copyfile(sorgente + ".mcmeta", dest + ".mcmeta")
         tex[k] = f"veicoli:{nuovo}"
     elementi = [{k: e[k] for k in ("from", "to", "rotation", "faces") if k in e} for e in j["elements"]]
+    # una faccia senza texture (#missing) fa scartare l'intero modello al client
+    for e in elementi:
+        e["faces"] = {n: f for n, f in e.get("faces", {}).items() if f.get("texture", "")[1:] in tex}
     scrivi(f"{USCITA}/assets/veicoli/models/item/{nome}.json", {"textures": tex, "elements": elementi})
     scrivi(f"{USCITA}/assets/veicoli/items/{nome}.json",
            {"model": {"type": "minecraft:model", "model": f"veicoli:item/{nome}"}})

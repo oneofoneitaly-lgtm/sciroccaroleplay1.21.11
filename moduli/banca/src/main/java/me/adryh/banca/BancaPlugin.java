@@ -199,7 +199,7 @@ public final class BancaPlugin extends JavaPlugin implements Listener {
         p.sendMessage(Testo.msg("atm rimosso", Testo.VERDE));
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onAtm(PlayerInteractEntityEvent e) {
         if (!(e.getRightClicked() instanceof Interaction i)
                 || !i.getPersistentDataContainer().has(chiaveAtm, PersistentDataType.STRING)) return;

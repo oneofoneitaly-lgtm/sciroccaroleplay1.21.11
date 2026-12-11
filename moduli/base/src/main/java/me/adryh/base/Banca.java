@@ -27,7 +27,7 @@ public final class Banca {
     }
 
     private long iniziale() {
-        return Math.round(plugin.getConfig().getDouble("saldo-iniziale", 5000) * 100);
+        return Math.round(plugin.getConfig().getDouble("saldo-iniziale", 500) * 100);
     }
 
     public void versa(UUID chi, double euro) {

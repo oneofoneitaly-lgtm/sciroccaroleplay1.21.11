@@ -38,6 +38,16 @@ public final class Fatture {
         }
     }
 
+    /** Chi incassa al posto del venditore (le aziende). */
+    public interface Imprese {
+        /** true se ha gia' diviso lui i soldi tra azienda e dipendente. */
+        boolean incassa(Fattura f, double quota);
+
+        /** Soldi entrati in un'azienda senza un dipendente (negozi automatici, distributori). */
+        void accredita(String lavoro, double euro, String motivo);
+    }
+
+    private Imprese imprese;
     private final BasePlugin plugin;
     private final File file;
     private final Map<String, Fattura> aperte = new LinkedHashMap<>();
@@ -62,6 +72,14 @@ public final class Fatture {
 
     public void gestore(String tipo, Gestore g) {
         gestori.put(tipo, g);
+    }
+
+    public void imprese(Imprese i) {
+        imprese = i;
+    }
+
+    public void accredita(String lavoro, double euro, String motivo) {
+        if (imprese != null) imprese.accredita(lavoro, euro, motivo);
     }
 
     private void salva() {
@@ -194,7 +212,8 @@ public final class Fatture {
             cliente.sendMessage(Testo.msg("consegna non riuscita: sei stato rimborsato", Testo.ROSSO));
             return;
         }
-        banca.versa(f.venditore, f.importo * g.quotaVenditore(f));
+        double quota = f.importo * g.quotaVenditore(f);
+        if (quota > 0 && (imprese == null || !imprese.incassa(f, quota))) banca.versa(f.venditore, quota);
         if (f.voce.startsWith("Acqua")) Sete.dai(cliente, 1);
         ItemStack scontrino = scontrino(f, extra);
         dai(cliente, scontrino);

@@ -101,7 +101,7 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         ConfigurationSection s = y.getConfigurationSection("veicoli");
         for (String id : s.getKeys(false)) {
             ConfigurationSection c = s.getConfigurationSection(id);
-            if (!tutti && !FORZE.contains(c.getString("categoria"))) continue;
+            if (!tutti && !FORZE.contains(c.getString("categoria")) && !"noleggio".equals(c.getString("categoria"))) continue;
             tipi.put(id, Tipo.load(id, c, getConfig().getConfigurationSection("prestazioni." + id)));
         }
     }
@@ -316,6 +316,18 @@ public final class VeicoliPlugin extends JavaPlugin implements Listener {
         v.fuori = false;
         salva();
         return true;
+    }
+
+    /** Cancella un mezzo (fine di un noleggio): scende chi c'e' sopra e il libretto sparisce. */
+    public void elimina(Veicolo v) {
+        v.despawn();
+        veicoli.remove(v.id);
+        salva();
+    }
+
+    /** Il mezzo con questo libretto, null se non c'e' piu'. */
+    public Veicolo daId(UUID id) {
+        return veicoli.get(id);
     }
 
     public void vernicia(Veicolo v, String hex) {

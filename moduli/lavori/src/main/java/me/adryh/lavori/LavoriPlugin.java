@@ -39,6 +39,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
     private static final List<String> MULTANO = List.of("polizia", "carabinieri", "finanza");
 
     private BasePlugin base;
+    private Aziende aziende;
     private File archivio;
     private final Map<UUID, Impiego> impieghi = new LinkedHashMap<>();
     private final Set<UUID> servizio = new HashSet<>();
@@ -58,6 +59,8 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         for (String k : y.getKeys(false)) {
             impieghi.put(UUID.fromString(k), new Impiego(y.getString(k + ".lavoro"), y.getInt(k + ".grado")));
         }
+        aziende = new Aziende(this, base);
+        base.fatture().imprese(aziende);
         getServer().getServicesManager().register(Occupazioni.class, this, this, ServicePriority.Normal);
         getServer().getPluginManager().registerEvents(this, this);
         for (String forza : MULTANO) {
@@ -80,11 +83,18 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
 
     /** I lavori arrivati dopo il primo avvio vanno aggiunti al config che c'e' gia'. */
     private void aggiungiLavoriNuovi() {
-        if (getConfig().isSet("lavori.banca") || getConfig().getDefaults() == null) return;
-        ConfigurationSection banca = getConfig().getDefaults().getConfigurationSection("lavori.banca");
-        if (banca == null) return;
-        banca.getValues(false).forEach((k, v) -> getConfig().set("lavori.banca." + k, v));
-        saveConfig();
+        if (getConfig().getDefaults() == null) return;
+        ConfigurationSection tutti = getConfig().getDefaults().getConfigurationSection("lavori");
+        if (tutti == null) return;
+        boolean cambiato = false;
+        for (String id : tutti.getKeys(false)) {
+            if (getConfig().isSet("lavori." + id)) continue;
+            for (var v : tutti.getConfigurationSection(id).getValues(false).entrySet()) {
+                getConfig().set("lavori." + id + "." + v.getKey(), v.getValue());
+            }
+            cambiato = true;
+        }
+        if (cambiato) saveConfig();
     }
 
     private List<Listino.Voce> multe() {
@@ -113,7 +123,20 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         return getConfig().getString("lavori." + lavoro + ".nome", lavoro);
     }
 
-    private List<String> gradi(String lavoro) {
+    boolean esiste(String lavoro) {
+        return getConfig().isConfigurationSection("lavori." + lavoro);
+    }
+
+    int grado(UUID chi) {
+        return Math.max(0, Math.min(impieghi.getOrDefault(chi, NESSUNO).grado(), gradi(lavoro(chi)).size() - 1));
+    }
+
+    List<UUID> dipendenti(String lavoro) {
+        return impieghi.entrySet().stream().filter(e -> e.getValue().lavoro().equals(lavoro))
+                .sorted((a, b) -> b.getValue().grado() - a.getValue().grado()).map(Map.Entry::getKey).toList();
+    }
+
+    List<String> gradi(String lavoro) {
         List<String> g = getConfig().getStringList("lavori." + lavoro + ".gradi");
         return g.isEmpty() ? List.of("Base") : g;
     }
@@ -195,7 +218,7 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
         m.apri(p);
     }
 
-    private void assumi(UUID chi, Player online, String lavoro, int grado) {
+    void assumi(UUID chi, Player online, String lavoro, int grado) {
         servizio.remove(chi);
         if (lavoro.equals("cittadino")) impieghi.remove(chi);
         else impieghi.put(chi, new Impiego(lavoro, Math.max(0, Math.min(grado, gradi(lavoro).size() - 1))));
@@ -227,6 +250,13 @@ public final class LavoriPlugin extends JavaPlugin implements Listener, Occupazi
                 getServer().showTitle(Title.title(Testo.t("il presidente", Testo.ORO), testo));
                 getServer().sendMessage(Testo.msg("annuncio del presidente: ", Testo.ORO).append(testo));
                 getServer().getOnlinePlayers().forEach(p -> p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1f));
+            }
+            return true;
+        }
+        if (cmd.getName().equals("azienda")) {
+            if (s instanceof Player p) {
+                String l = a.length > 0 && p.hasPermission("scirocca.admin") ? a[0].toLowerCase() : lavoro(p.getUniqueId());
+                aziende.apri(p, l);
             }
             return true;
         }

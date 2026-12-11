@@ -30,12 +30,19 @@ final class Dialoghi {
     }
 
     /** Il testo si scrive da solo, due lettere per tick, con il ticchettio. */
+    private int giri;
+
     private void batti() {
+        giri++;
         for (var voce : aperte.entrySet()) {
             Sessione s = voce.getValue();
             Testi.Pagina pag = s.pagine.get(s.pagina);
             Player p = plugin.getServer().getPlayer(voce.getKey());
-            if (p == null || s.lettere >= pag.lettere()) continue;
+            if (p == null) continue;
+            if (s.lettere >= pag.lettere()) {
+                if (giri % 20 == 0) mostra(p, s);       // il testo sopra la hotbar svanisce: si rimanda
+                continue;
+            }
             s.lettere = Math.min(pag.lettere(), s.lettere + 2);
             p.playSound(p.getLocation(), Sound.BLOCK_WOODEN_BUTTON_CLICK_ON, 0.22f,
                     1.6f + (float) Math.random() * 0.4f);

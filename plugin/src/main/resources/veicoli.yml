@@ -918,3 +918,26 @@ veicoli:
     ruote:
       - [0.0000, 0.5625, 1.3750, true]
       - [0.0000, 0.5625, -1.2500, false]
+  scooter:
+    nome: "Scooter"
+    categoria: noleggio
+    prezzo: 0
+    moto: true
+    velocita: 70
+    scatto: 9.0
+    sirena: false
+    suono: yz125
+    marce: 1
+    colore: ""
+    sterzo: 34
+    pivot: 0.7500
+    raggio-ruota: 0.3200
+    sedile: [0.0000, 0.8400, -0.4500]
+    lunghezza: 2.200
+    larghezza: 0.950
+    altezza: 1.550
+    scala: 2.0
+    ruote-nel-modello: true
+    ruote:
+      - [0.0000, 0.3200, 0.7200, true]
+      - [0.0000, 0.3200, -0.6200, false]

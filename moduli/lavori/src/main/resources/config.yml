@@ -1,6 +1,10 @@
 # minuti tra uno stipendio e l'altro (solo chi e' in servizio)
 stipendio-ogni-minuti: 20
 
+# quota di ogni scontrino che va a chi lo fa; il resto va sul conto dell'azienda (/azienda)
+aziende:
+  percentuale-dipendente: 10
+
 # multe del POS di polizia, carabinieri e finanza
 multe:
   - "Eccesso di velocita':170"
@@ -111,3 +115,57 @@ lavori:
     stipendio: 180
     libero: true
     gradi: ["Addetto", "Gestore"]
+  leroymerlin:
+    nome: "Leroy Merlin"
+    descrizione: "Mercato di materiali e fai da te"
+    stipendio: 220
+    libero: true
+    gradi: ["Magazziniere", "Commesso", "Capo reparto", "Direttore"]
+  cracco:
+    nome: "Ristorante Da Cracco"
+    descrizione: "Alta cucina"
+    stipendio: 240
+    libero: false
+    gradi: ["Cameriere", "Cuoco", "Sous chef", "Direttore"]
+  bar:
+    nome: "Bar"
+    descrizione: "Colazioni e aperitivi"
+    stipendio: 190
+    libero: true
+    gradi: ["Barista", "Responsabile", "Direttore"]
+  farmacia:
+    nome: "Farmacia"
+    descrizione: "Medicine e consigli"
+    stipendio: 260
+    libero: false
+    gradi: ["Commesso", "Farmacista", "Direttore"]
+  avvocato:
+    nome: "Studio legale"
+    descrizione: "Difese, contratti e consulenze"
+    stipendio: 300
+    libero: false
+    gradi: ["Praticante", "Avvocato", "Direttore"]
+  giornalista:
+    nome: "Redazione"
+    descrizione: "Notizie e interviste"
+    stipendio: 220
+    libero: false
+    gradi: ["Cronista", "Inviato", "Direttore"]
+  edilizia:
+    nome: "Impresa edile"
+    descrizione: "Costruisce e ristruttura"
+    stipendio: 230
+    libero: true
+    gradi: ["Manovale", "Muratore", "Capocantiere", "Direttore"]
+  immobiliare:
+    nome: "Agenzia immobiliare"
+    descrizione: "Case in vendita e in affitto"
+    stipendio: 230
+    libero: false
+    gradi: ["Agente", "Consulente", "Direttore"]
+  discoteca:
+    nome: "Discoteca"
+    descrizione: "Serate, musica e tavoli"
+    stipendio: 200
+    libero: false
+    gradi: ["Buttafuori", "Barman", "DJ", "Direttore"]

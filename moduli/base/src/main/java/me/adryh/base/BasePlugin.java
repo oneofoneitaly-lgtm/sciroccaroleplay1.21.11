@@ -45,6 +45,7 @@ public final class BasePlugin extends JavaPlugin implements Listener {
     public void onEnable() {
         istanza = this;
         saveDefaultConfig();
+        aggiornaConfig();
         Menu.carica();
         banca = new Banca(this);
         fatture = new Fatture(this);
@@ -65,6 +66,30 @@ public final class BasePlugin extends JavaPlugin implements Listener {
         getServer().getPluginManager().registerEvents(cassa, this);
         interfaccia = new Interfaccia(this);
         getServer().getPluginManager().registerEvents(interfaccia, this);
+    }
+
+    /** Porta nel config gia' creato le novita': 500 euro di partenza, listini e pesi dei nuovi lavori. */
+    private void aggiornaConfig() {
+        boolean cambiato = false;
+        if (!getConfig().isSet("saldo-500")) {
+            getConfig().set("saldo-iniziale", 500);
+            getConfig().set("saldo-500", true);
+            cambiato = true;
+        }
+        var nuovi = getConfig().getDefaults();
+        if (nuovi != null) {
+            for (String sezione : new String[]{"listini", "tag.pesi"}) {
+                var s = nuovi.getConfigurationSection(sezione);
+                if (s == null) continue;
+                for (String k : s.getKeys(false)) {
+                    if (!getConfig().isSet(sezione + "." + k)) {
+                        getConfig().set(sezione + "." + k, s.get(k));
+                        cambiato = true;
+                    }
+                }
+            }
+        }
+        if (cambiato) saveConfig();
     }
 
     @Override

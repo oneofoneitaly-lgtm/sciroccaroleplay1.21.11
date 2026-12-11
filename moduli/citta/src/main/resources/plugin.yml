@@ -1,0 +1,11 @@
+name: SciroccaCitta
+version: 1.0.0
+main: me.adryh.citta.CittaPlugin
+api-version: "1.21.11"
+author: "@Adryh01"
+description: Noleggio, raccolta, negozi, telefono, cartina, cestino, distributore e rapine
+depend: [SciroccaBase, SciroccaTutorial, Veicoli]
+softdepend: [SciroccaLavori, SciroccaBanca, SciroccaGarage, WeaponMechanics]
+commands:
+  citta: { description: Piazza i punti della citta', permission: scirocca.admin }
+  gps: { description: Spegne il navigatore }

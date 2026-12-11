@@ -84,7 +84,8 @@ cavi:
   carattere: 57392
 lavori:
   righe: 6
-  elenco: [11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24, 25, 29, 30, 31, 32, 33, 34]
+  elenco: [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24,
+    25, 28, 29, 30, 31, 32, 33, 34]
   servizio: [39, 40, 41]
   stato: [37]
   chiudi: [49]
@@ -192,3 +193,71 @@ arredi:
     36, 37, 38, 39, 40, 41, 42, 43, 44]
   chiudi: [49]
   carattere: 57448
+azienda:
+  righe: 6
+  info: [13]
+  deposita: [19, 20, 21]
+  preleva: [23, 24, 25]
+  dipendenti: [37]
+  assumi: [40]
+  movimenti: [43]
+  chiudi: [49]
+  carattere: 57452
+az_importo:
+  righe: 4
+  saldo: [4]
+  importi: [10, 11, 12, 13, 14, 15, 16]
+  indietro: [31]
+  carattere: 57456
+elenco28:
+  righe: 6
+  elenco: &id002 [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29,
+    30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+  indietro: [45]
+  avanti: [53]
+  chiudi: [49]
+  carattere: 57460
+az_scheda:
+  righe: 3
+  persona: [4]
+  promuovi: [11]
+  retrocedi: [13]
+  licenzia: [15]
+  indietro: [22]
+  carattere: 57464
+negozio:
+  righe: 6
+  elenco: *id002
+  chiudi: [49]
+  carattere: 57468
+cartina:
+  righe: 6
+  d0: [0, 1, 2, 9, 10, 11, 18, 19, 20]
+  d1: [3, 4, 5, 12, 13, 14, 21, 22, 23]
+  d2: [6, 7, 8, 15, 16, 17, 24, 25, 26]
+  d3: [27, 28, 29, 36, 37, 38, 45, 46, 47]
+  d4: [30, 31, 32, 39, 40, 41, 48, 49, 50]
+  d5: [33, 34, 35, 42, 43, 44, 51, 52, 53]
+  carattere: 57472
+distributore:
+  righe: 6
+  p0: [0, 1, 9, 10]
+  p1: [2, 3, 11, 12]
+  p2: [27, 28, 36, 37]
+  p3: [29, 30, 38, 39]
+  display: [5, 6, 7]
+  tasti: [14, 15, 16, 23, 24, 25, 32, 33, 34]
+  chiudi: [49]
+  carattere: 57476
+telefono:
+  righe: 6
+  info: [4]
+  app: [11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29, 30, 31, 32, 33, 38, 39, 40, 41,
+    42]
+  chiudi: [49]
+  carattere: 57480
+cestino:
+  righe: 3
+  elenco: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+    21, 22, 23, 24, 25, 26]
+  carattere: 57484

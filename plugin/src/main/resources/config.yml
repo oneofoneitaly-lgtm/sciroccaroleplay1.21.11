@@ -4,14 +4,14 @@ solo-proprietario: true
 # Se carichi Veicoli-ResourcePack.zip su un link diretto, mettilo qui e verra' inviato all'ingresso
 resource-pack:
   url: "https://raw.githubusercontent.com/oneofoneitaly-lgtm/sciroccaroleplay1.21.11/main/Veicoli-ResourcePack.zip"
-  sha1: "ba1c4d4e0b8fe238cd751f68d9942f5c883fd60c"
+  sha1: "dacd024e935948f708d27b732a93bc3107503373"
   obbligatorio: false
 
 # --- pacchetto extra (veicoli e armi): carica Scirocca-Extra-ResourcePack.zip su un link diretto
 # (per esempio mc-packs.net) e incolla qui il link. Finche' e' vuoto restano i veicoli di prima.
 resource-pack-extra:
   url: ""
-  sha1: ""            # facoltativo
+  sha1: "dacd024e935948f708d27b732a93bc3107503373"
 veicoli-extra: auto   # auto = attivi se c'e' il link qui sopra; si / no per forzare
 veicoli-originali: false   # true = in vendita anche i nostri civili di prima
 

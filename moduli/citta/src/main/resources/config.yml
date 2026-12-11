@@ -1,0 +1,81 @@
+# prezzi in euro, presi dal conto in banca
+noleggio:
+  prezzo: 25
+  minuti: 60
+
+attrezzi:
+  ascia: 10
+  piccone: 10
+
+telefoni:
+  sim: 10
+  base: 199
+  pro: 699
+  max: 1199
+
+# minatore e boscaiolo: quanto paga l'NPC per ogni pezzo; i blocchi tornano dopo "rigenera-secondi"
+raccolta:
+  rigenera-secondi: 60
+  legna: 3
+  minerali:
+    COAL: 4
+    RAW_COPPER: 2
+    RAW_IRON: 7
+    RAW_GOLD: 12
+    REDSTONE: 1
+    LAPIS_LAZULI: 1
+    QUARTZ: 3
+    EMERALD: 30
+    DIAMOND: 50
+
+# negozi: "MATERIALE:quantita:prezzo:Nome" (il nome si puo' omettere). I soldi vanno al conto dell'azienda.
+negozi:
+  leroymerlin:
+    - "OAK_PLANKS:16:8"
+    - "SPRUCE_PLANKS:16:8"
+    - "STONE_BRICKS:16:10"
+    - "BRICKS:16:14"
+    - "WHITE_CONCRETE:16:16"
+    - "GRAY_CONCRETE:16:16"
+    - "BLACK_CONCRETE:16:16"
+    - "GLASS:16:12"
+    - "GLASS_PANE:16:7"
+    - "QUARTZ_BLOCK:16:28"
+    - "SMOOTH_STONE:16:10"
+    - "TERRACOTTA:16:10"
+    - "WHITE_WOOL:8:8"
+    - "RED_CARPET:8:6"
+    - "OAK_DOOR:2:8"
+    - "IRON_DOOR:1:25"
+    - "OAK_FENCE:8:7"
+    - "LADDER:8:5"
+    - "LANTERN:4:12"
+    - "TORCH:16:5"
+    - "FLOWER_POT:4:6"
+    - "PAINTING:2:10"
+    - "CHEST:2:12"
+    - "CRAFTING_TABLE:1:6"
+    - "WHITE_BED:1:40"
+    - "BUCKET:1:9"
+    - "SHEARS:1:7"
+  cracco:
+    - "BREAD:1:12:Amuse-bouche"
+    - "MUSHROOM_STEW:1:32:Risotto allo zafferano"
+    - "COOKED_BEEF:1:45:Filetto"
+    - "COOKED_SALMON:1:42:Pescato del giorno"
+    - "GOLDEN_CARROT:1:28:Uovo marinato"
+    - "PUMPKIN_PIE:1:18:Dessert dello chef"
+
+# distributore automatico: codice -> prodotto ("MATERIALE:prezzo:Nome"; ACQUA = bottiglia che disseta)
+distributore:
+  12A: "ACQUA:2:Acqua"
+  21B: "COOKIE:3:Biscotti"
+  22C: "BREAD:5:Panino"
+  32D: "HONEY_BOTTLE:4:Succo"
+
+rapina:
+  secondi: 45
+  attesa-minuti: 15
+  bottino-minimo: 800
+  bottino-massimo: 2000
+  fdo-minime: 0
