@@ -18,7 +18,8 @@ def benvenuto():
         t = (y // 4 * 4) / H
         d.line([4, y, W - 5, y], fill=(int(8 + 10 * t), int(30 + 22 * t), int(62 + 34 * t), 208))
     for y in range(6, H - 6, 4):                                   # righine da ologramma
-        d.line([6, y, W - 7, y], fill=(90, 200, 255, 26))
+        riga = Image.new("RGBA", (W - 12, 1), (90, 200, 255, 30))        # sopra il vetro, senza bucarlo
+        img.alpha_composite(riga, (6, y))
     ciano, chiaro = (70, 200, 255, 255), (190, 240, 255, 255)
     d.rectangle([4, 2, W - 5, 3], fill=ciano)
     d.rectangle([4, H - 4, W - 5, H - 3], fill=ciano)

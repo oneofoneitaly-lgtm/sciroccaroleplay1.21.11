@@ -4,7 +4,7 @@ solo-proprietario: true
 # Se carichi Veicoli-ResourcePack.zip su un link diretto, mettilo qui e verra' inviato all'ingresso
 resource-pack:
   url: "https://raw.githubusercontent.com/oneofoneitaly-lgtm/sciroccaroleplay1.21.11/main/Veicoli-ResourcePack.zip"
-  sha1: "8cae67b279afc844d22968689c7da165be9587ed"
+  sha1: "db42ec60386c6c993b4446791f93d80810bb2bf8"
   obbligatorio: false
 
 # --- HUD, suoni, guasti e benzina
